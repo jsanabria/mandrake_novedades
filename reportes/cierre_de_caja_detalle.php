@@ -202,15 +202,15 @@ class PDF extends FPDF
 ///////////////////////////////////
 		$sql = "SELECT 
 					metodo_pago, COUNT(id) AS cantidad, -- SUM(monto_bs) AS monto_bs, SUM(monto_usd) AS monto_usd, 
-					SUM(IF(metodo_pago='PF' OR metodo_pago='PC' OR metodo_pago='DV' OR metodo_pago='NC' OR metodo_pago='ND', (-1), 1)*monto_bs) AS monto_bs, 
-					SUM(IF(metodo_pago='PF' OR metodo_pago='PC' OR metodo_pago='DV' OR metodo_pago='NC' OR metodo_pago='ND', (-1), 1)*monto_usd) AS monto_usd
+					SUM(IF(metodo_pago='EE' OR metodo_pago='PF' OR metodo_pago='PC' OR metodo_pago='DV' OR metodo_pago='NC' OR metodo_pago='ND', (-1), 1)*monto_bs) AS monto_bs, 
+					SUM(IF(metodo_pago='EE' OR metodo_pago='PF' OR metodo_pago='PC' OR metodo_pago='DV' OR metodo_pago='NC' OR metodo_pago='ND', (-1), 1)*monto_usd) AS monto_usd
 				FROM recarga WHERE fecha BETWEEN '$fecha 00:00:00' AND '$fecha2 23:59:59' 
 					AND (monto_usd > 0  OR (reverso = 'S' AND monto_usd < 0)) " . str_replace("xy.", "", $where) . " 
 				GROUP BY metodo_pago
 				UNION ALL SELECT 
 					metodo_pago, COUNT(id) AS cantidad, -- SUM(monto_bs) AS monto_bs, SUM(monto_usd) AS monto_usd, 
-					SUM(IF(metodo_pago='PF' OR metodo_pago='PC' OR metodo_pago='DV' OR metodo_pago='NC' OR metodo_pago='ND', (-1), 1)*monto_bs) AS monto_bs, 
-					SUM(IF(metodo_pago='PF' OR metodo_pago='PC' OR metodo_pago='DV' OR metodo_pago='NC' OR metodo_pago='ND', (-1), 1)*monto_usd) AS monto_usd
+					SUM(IF(metodo_pago='EE' OR metodo_pago='PF' OR metodo_pago='PC' OR metodo_pago='DV' OR metodo_pago='NC' OR metodo_pago='ND', (-1), 1)*monto_bs) AS monto_bs, 
+					SUM(IF(metodo_pago='EE' OR metodo_pago='PF' OR metodo_pago='PC' OR metodo_pago='DV' OR metodo_pago='NC' OR metodo_pago='ND', (-1), 1)*monto_usd) AS monto_usd
 				FROM recarga2 WHERE fecha BETWEEN '$fecha 00:00:00' AND '$fecha2 23:59:59' 
 					AND (monto_usd > 0  OR (reverso = 'S' AND monto_usd < 0)) " . str_replace("xy.", "", $where) . " 
 				GROUP BY metodo_pago;"; 
@@ -568,6 +568,60 @@ class PDF extends FPDF
 			}
 			$this->Cell(10, 5);
 			$this->Cell(180, 5, "Total Reversos de Abonos: $cant", 1, 0, 'R');
+
+			// --- SECCIÓN: PAGOS MOVIL EN VEZ DE ABONOS ESCALA DE EXITO ---
+			$this->Ln(5); // Espacio de separación
+			$this->SetFont('Arial', 'B', 8);
+			$this->Cell(10, 5);
+			$this->Cell(180, 5, "PAGOS MOVIL EN VEZ DE ABONOS ESCALA DE EXITO", 1, 0, 'C');
+			$this->Ln();
+
+			// Encabezados de tabla
+			$this->Cell(10, 5);
+			$this->Cell(30, 5, "Nro. Documento", 1, 0, 'L');
+			$this->Cell(100, 5, "Concepto / Detalle", 1, 0, 'L');
+			$this->Cell(25, 5, "Fecha", 1, 0, 'L');
+			$this->Cell(25, 5, "Monto PM", 1, 0, 'R');
+			$this->Ln();
+
+			$this->SetFont('Arial', '', 8);
+
+			// Preparar consulta corregida
+			$sql_pm = "SELECT nro_documento, fecha, monto_pm 
+			           FROM pagos_movil_ne 
+			           WHERE fecha BETWEEN '$fecha 00:00:00' AND '$fecha2 23:59:59'";
+
+			$cant_pm = 0;
+			$total_monto_pm = 0;
+			$rs_pm = mysqli_query($link, $sql_pm);
+
+			while ($row_pm = mysqli_fetch_array($rs_pm)) {
+			    $this->Cell(10, 4);
+			    // Nro Documento con padding si es necesario
+			    $this->Cell(30, 4, $row_pm["nro_documento"], 0, 0, 'L');
+			    
+			    // Concepto genérico o puedes traerlo de otra tabla si existe
+			    $this->Cell(100, 4, utf8_decode("Pago Móvil Sustitutivo Escala Éxito"), 0, 0, 'L');
+			    
+			    // Fecha (puedes formatearla si viene con hora)
+			    $fecha_formateada = date("d/m/Y", strtotime($row_pm["fecha"]));
+			    $this->Cell(25, 4, $fecha_formateada, 0, 0, 'L');
+			    
+			    // Monto
+			    $monto_val = floatval($row_pm["monto_pm"]);
+			    $this->Cell(25, 4, number_format($monto_val, 2, ',', '.'), 0, 0, 'R');
+			    
+			    $total_monto_pm += $monto_val;
+			    $cant_pm++;
+			    $this->Ln();
+			}
+
+			// Pie de sección con total
+			$this->SetFont('Arial', 'B', 8);
+			$this->Cell(10, 5);
+			$this->Cell(180, 5, utf8_decode("Cant: $cant_pm  |  Total Pagos Móvil: ") . number_format($total_monto_pm, 2, ',', '.'), 1, 0, 'R');
+			$this->Ln();
+			// --- FIN SECCIÓN ---
 		}
 
 		if($GLOBALS["canjes"]) { 
@@ -873,7 +927,7 @@ $sql = "SELECT
 			CONCAT(b.nombre, ' - ', SUBSTRING(IFNULL(a.nota, ''), 45, 30)) AS cliente, 
 			IF(a.metodo_pago='RC', 
 				'EXCEDENTE EN PAGO',  
-				IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', 
+				IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', 
 					(SELECT valor2 FROM parametro WHERE codigo = '009' AND valor1 = a.metodo_pago), 
 					'ABONO')
 			) AS metodo_pago, 
@@ -883,8 +937,8 @@ $sql = "SELECT
 			a.tasa_moneda, 
 			a.tasa_usd, 
 			(SELECT nro_recibo FROM abono WHERE id = a.abono) AS nro_recibo, 
-			IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_bs AS monto_bs, 
-			IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_usd AS monto_usd, 
+			IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_bs AS monto_bs, 
+			IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_usd AS monto_usd, 
 			a.metodo_pago AS tipo_pago, 
 			a.reverso, a.monto_usd as rv_monto_usd 
 		FROM 
@@ -898,7 +952,7 @@ $sql = "SELECT
 			CONCAT(b.nombre, ' - ', SUBSTRING(IFNULL(a.nota, ''), 47, 15)) AS cliente, 
 			IF(a.metodo_pago='RC', 
 				'EXCEDENTE EN PAGO',
-				IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', 
+				IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', 
 					(SELECT valor2 FROM parametro WHERE codigo = '009' AND valor1 = a.metodo_pago), 
 					'ABONO')
 			) AS metodo_pago, 
@@ -908,8 +962,8 @@ $sql = "SELECT
 			a.tasa_moneda, 
 			a.tasa_usd, 
 			(SELECT nro_recibo FROM abono WHERE id = a.abono) AS nro_recibo, 
-			IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_bs AS monto_bs, 
-			IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_usd AS monto_usd, 
+			IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_bs AS monto_bs, 
+			IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_usd AS monto_usd, 
 			a.metodo_pago AS tipo_pago, 
 			a.reverso, a.monto_usd as rv_monto_usd 
 		FROM 
@@ -923,7 +977,7 @@ $sql = "SELECT
 			CONCAT(b.nombre, ' - ', SUBSTRING(IFNULL(a.nota, ''), 45, 30)) AS cliente, 
 			IF(a.metodo_pago='RC', 
 				'EXCEDENTE EN PAGO',  
-				IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', 
+				IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', 
 					(SELECT valor2 FROM parametro WHERE codigo = '009' AND valor1 = a.metodo_pago), 
 					'ABONO')
 			) AS metodo_pago, 
@@ -933,8 +987,8 @@ $sql = "SELECT
 			a.tasa_moneda, 
 			a.tasa_usd, 
 			(SELECT nro_recibo FROM abono WHERE id = a.abono) AS nro_recibo, 
-			IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_bs AS monto_bs, 
-			IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_usd AS monto_usd, 
+			IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_bs AS monto_bs, 
+			IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_usd AS monto_usd, 
 			a.metodo_pago AS tipo_pago, 
 			a.reverso, a.monto_usd as rv_monto_usd 
 		FROM 
@@ -948,7 +1002,7 @@ $sql = "SELECT
 			CONCAT(b.nombre, ' - ', SUBSTRING(IFNULL(a.nota, ''), 47, 15)) AS cliente, 
 			IF(a.metodo_pago='RC', 
 				'EXCEDENTE EN PAGO',
-				IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', 
+				IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', 
 					(SELECT valor2 FROM parametro WHERE codigo = '009' AND valor1 = a.metodo_pago), 
 					'ABONO')
 			) AS metodo_pago, 
@@ -958,8 +1012,8 @@ $sql = "SELECT
 			a.tasa_moneda, 
 			a.tasa_usd, 
 			(SELECT nro_recibo FROM abono WHERE id = a.abono) AS nro_recibo, 
-			IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_bs AS monto_bs, 
-			IF(a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_usd AS monto_usd, 
+			IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_bs AS monto_bs, 
+			IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', (-1), 1)*a.monto_usd AS monto_usd, 
 			a.metodo_pago AS tipo_pago, 
 			a.reverso, a.monto_usd as rv_monto_usd 
 		FROM 
@@ -967,7 +1021,23 @@ $sql = "SELECT
 			JOIN cliente AS b ON b.id = a.cliente 
 		WHERE 
 			a.fecha BETWEEN '$fecha 00:00:00' AND '$fecha2 23:59:59' 
-			AND (a.monto_usd <= 0 OR a.reverso = 'S') AND a.metodo_pago IN ('NC', 'ND') " . str_replace("xy.", "a.", $where) . "
+			AND (a.monto_usd <= 0 OR a.reverso = 'S') AND a.metodo_pago IN ('NC', 'ND') " . str_replace("xy.", "a.", $where) . " 
+		UNION ALL 
+		SELECT 
+			DATE_FORMAT(fecha, '%d/%m/%Y') AS fecha, 
+			(SELECT cc.nombre FROM salidas AS ss JOIN cliente AS cc ON cc.id = ss.cliente WHERE ss.id  = id_documento) AS cliente, 
+			'PAGO MOVIL ESCALA DE EXITO' AS metodo_pago, 
+			nro_documento AS referencia, 'USD' AS moneda, 
+			monto_pm AS monto_moneda, 
+			0 AS tasa_moneda, 
+			0 AS tasa_usd, 
+			''  AS nro_recibo, 
+			0 AS monto_bs, 
+			monto_pm AS monto_usd, 
+			'PAGO MOVIL ESCALA DE EXITO' AS tipo_pago, 
+			'' AS reverso, 0 as rv_monto_usd 
+		FROM pagos_movil_ne 
+		WHERE fecha BETWEEN '$fecha 00:00:00' AND '$fecha2 23:59:59'		
 		ORDER BY metodo_pago, nro_recibo;"; 
 $rs = mysqli_query($link, $sql) or die(mysqli_error());
 $items = 0;
@@ -1153,7 +1223,7 @@ $sql = "SELECT
 				LEFT OUTER JOIN salidas AS c ON c.id = b.id_documento 
 				LEFT OUTER JOIN cliente AS d ON d.id = b.cliente 
 			WHERE 
-				a.metodo_pago NOT IN ('RC', 'RD', 'PF', 'PC', 'DV', 'NC', 'ND') 
+				a.metodo_pago NOT IN ('EE', 'RC', 'RD', 'PF', 'PC', 'DV', 'NC', 'ND') 
 				AND b.fecha BETWEEN '$fecha 00:00:00' AND '$fecha2 23:59:59' 
 				AND c.estatus = 'PROCESADO' AND IFNULL(c.pago_premio, 'N') = 'N' " . str_replace("xy.", "b.", $where) . "
 			UNION ALL 
@@ -1169,7 +1239,7 @@ $sql = "SELECT
 				recarga AS a 
 				LEFT OUTER JOIN cliente AS b ON b.id = a.cliente 
 			WHERE 
-				a.metodo_pago NOT IN ('RC', 'RD', 'PF', 'PC', 'DV', 'NC', 'ND') 
+				a.metodo_pago NOT IN ('EE', 'RC', 'RD', 'PF', 'PC', 'DV', 'NC', 'ND') 
 				AND a.fecha BETWEEN '$fecha 00:00:00' AND '$fecha2 23:59:59' 
 				AND (a.monto_usd > 0 OR a.reverso = 'S') " . str_replace("xy.", "a.", $where) . "
 			UNION ALL 
@@ -1185,7 +1255,7 @@ $sql = "SELECT
 				recarga2 AS a 
 				LEFT OUTER JOIN cliente AS b ON b.id = a.cliente 
 			WHERE 
-				a.metodo_pago NOT IN ('RC', 'RD', 'PF', 'PC', 'DV', 'NC', 'ND') 
+				a.metodo_pago NOT IN ('EE', 'RC', 'RD', 'PF', 'PC', 'DV', 'NC', 'ND') 
 				AND a.fecha BETWEEN '$fecha 00:00:00' AND '$fecha2 23:59:59' 
 				AND (a.monto_usd > 0 OR a.reverso = 'S') " . str_replace("xy.", "a.", $where) . "
 		) AS aa 

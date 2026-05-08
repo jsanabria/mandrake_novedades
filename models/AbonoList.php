@@ -2175,7 +2175,7 @@ class AbonoList extends Abono
         if ($this->RowType == ROWTYPE_VIEW) {
             // nro_recibo
             $this->nro_recibo->ViewValue = $this->nro_recibo->CurrentValue;
-            $this->nro_recibo->ViewValue = FormatNumber($this->nro_recibo->ViewValue, 0, -2, -2, -2);
+            $this->nro_recibo->ViewValue = FormatNumber($this->nro_recibo->ViewValue, 0, 0, 0, 0);
             $this->nro_recibo->ViewCustomAttributes = "";
 
             // cliente
@@ -2871,8 +2871,16 @@ class AbonoList extends Abono
         	$saldo = ExecuteScalar($sql);
         	$this->ListOptions["saldo"]->Body = '<a href="RecargaList?xCliente=' . $this->cliente->CurrentValue . '" target="_blank"><strong><i>' . number_format($saldo, 2, ".", ","). '</i></strong></a>';
         }
-        if($this->metodo_pago->CurrentValue == "IMPRIMIR")
-        	$this->ListOptions["print"]->Body = '<a class="btn btn-primary" target="_blank" href="reportes/rptRecibo.php?id=' . $this->id->CurrentValue . '"><span class="fas fa-print"></span></a>';
+    	if ($this->metodo_pago->CurrentValue == "IMPRIMIR") {
+    	    $this->ListOptions["print"]->Body = '<a class="btn btn-sm btn-secondary" target="_blank" title="Imprimir Recibo Estándar" href="reportes/rptRecibo.php?id=' . $this->id->CurrentValue . '"><span class="fas fa-print"></span></a>';
+    	}
+    	$sql = "SELECT COUNT(*) FROM recarga WHERE abono = " . intval($this->id->CurrentValue) . " AND metodo_pago = 'EE';";
+    	if (intval(ExecuteScalar($sql)) > 0) {
+    	    $this->ListOptions["print"]->Body = '<a class="btn btn-sm btn-success" target="_blank" title="Imprimir Premio Escala de Éxito" href="reportes/rptRecibo.php?id=' . $this->id->CurrentValue . '"><span class="fas fa-ticket-alt"></span></a>';
+    	} 
+    	if ($this->metodo_pago->CurrentValue != "IMPRIMIR" && intval(ExecuteScalar($sql)) == 0) {
+    	    $this->ListOptions["print"]->Body = "";
+    	}
     }
 
     // Row Custom Action event

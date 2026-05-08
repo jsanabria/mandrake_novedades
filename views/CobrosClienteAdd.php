@@ -385,5 +385,40 @@ loadjs.ready("load", function () {
     	$("#x_moneda").prop('readonly', true);
     	$("#r_moneda").hide();
     });
+
+    ////////////////
+    $("#btn-action").off("click").on("click", function(e) {
+        e.preventDefault();
+        var $fobj = $(this).closest("form");
+        var cliente = $("#x_cliente").val();
+        var id_compra = <?php echo isset($_GET["id_compra"]) ? intval($_GET["id_compra"]) : 0; ?>;
+
+        // Llamamos a nuestra API personalizada
+        $.get(ew.API_URL + "checkExito", { "cliente": cliente, "id_compra": id_compra }, function(res) {
+            if (res && res.valor_exito > 0) {
+                swal.fire({
+                    title: "Escala de Éxito",
+                    text: "Se detectó una escala de éxito de USD " + res.valor_exito + ". ¿Desea aplicar Abono o Pago Móvil?",
+                    icon: "info",
+                    showCancelButton: true,
+                    confirmButtonText: "Abono Éxito",
+                    cancelButtonText: "Pago Móvil",
+                }).then((result) => {
+                    var flag = result.isConfirmed ? "N" : "S";
+                    // Añadimos la bandera al formulario
+                    if ($("#pago_movil_flag").length) $("#pago_movil_flag").val(flag);
+                    else $fobj.append('<input type="hidden" name="pago_movil_flag" id="pago_movil_flag" value="' + flag + '">');
+                    if ($("#valor_exito_escala").length) $("#valor_exito_escala").val(res.valor_exito);
+                    else $fobj.append('<input type="hidden" name="valor_exito_escala" id="valor_exito_escala" value="' + res.valor_exito + '">');
+                    $fobj.submit();
+                });
+            } else {
+                $fobj.submit();
+            }
+        }).fail(function() {
+            // Si algo falla, dejamos que el formulario siga su curso normal
+            $fobj.submit();
+        });
+    });
 });
 </script>

@@ -1198,13 +1198,13 @@ SORTHTML;
             if ($this->tipo_pago->ViewValue === null) { // Lookup from database
                 $filterWrk = "`valor1`" . SearchString("=", $curVal, DATATYPE_STRING, "");
                 $lookupFilter = function() {
-                    return ($_REQUEST["pago_divisa"] ?? "N" == "S") 
+                    return (($_REQUEST["pago_divisa"] ?? "N") == "S") 
             ? "`codigo` = '009' AND valor1 IN ('EF','RD','ZL')" 
             : (isset($_REQUEST["dsc"]) 
                 ? ($_REQUEST["dsc"] >= 25 
                     ? "`codigo` = '009' AND valor1 IN ('EF','RD')" 
-                    : "`codigo` = '009' AND valor1 NOT IN ('PC','PF','DV','NC','ND')") 
-                : "`codigo` = '009' AND valor1 NOT IN ('PC','PF','DV','NC','ND')");
+                    : "`codigo` = '009' AND valor1 NOT IN ('PC','PF','DV','NC','ND','EE')") 
+                : "`codigo` = '009' AND valor1 NOT IN ('PC','PF','DV','NC','ND','EE')");
                 };
                 $lookupFilter = $lookupFilter->bindTo($this);
                 $sqlWrk = $this->tipo_pago->Lookup->getSql(false, $filterWrk, $lookupFilter, $this, true, true);
@@ -2229,6 +2229,7 @@ SORTHTML;
     	$sql = "SELECT nro_documento, total, IFNULL(pago_premio, 'N') AS pago_premio FROM salidas WHERE tipo_documento = 'TDCNET' AND id = " . $rsnew["id_documento"] . ";";
     	$row = ExecuteRow($sql);
         $nro_doc = trim($tienda) . "-" . trim($row["nro_documento"]);
+        $nro_documento = $row["nro_documento"];
         $monto = ($row["pago_premio"] == 'S' ? 0 : $row["total"]);
         $sql = "SELECT ci_rif, nombre FROM cliente WHERE id = " . $rsnew["cliente"] . ";";
         $row = ExecuteRow($sql);
@@ -2247,6 +2248,104 @@ SORTHTML;
             Log("Sincronización pendiente para ID $id: " . $resultado["message"]);
         }
     	/////////
+
+    	/** --- Se evalua los caso para Escala de Exito  --- **/
+    	if((ExecuteScalar("SELECT tarifa FROM cliente WHERE id = $cliente") ?? 3) == 3) {
+    		if((ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '085'") ?? "N") == "S") {
+    			$sql = "SELECT 
+    						SUM(ABS(a.cantidad_movimiento)) AS cantidad 
+    					FROM 
+    						entradas_salidas AS a 
+    						JOIN articulo AS b ON b.id = a.articulo 
+    					WHERE 
+    						a.id_documento = '" . $rsnew["id_documento"] . "'
+    						AND a.tipo_documento = 'TDCNET' 
+    						AND b.codigo_ims NOT LIKE 'CAT-%';";
+    			$cantidad = ExecuteScalar($sql) ?? 0;
+    			$valor_exito = 0;
+    			if($cantidad >= 12 and $cantidad < 19) {
+    				$valor_exito = 10;
+    			}
+    			else if($cantidad >= 19 and $cantidad < 36) {
+    				$valor_exito = 17;
+    			}
+    			else if($cantidad >= 36) {
+    				$valor_exito = 35;
+    			}
+    			else {
+    				$valor_exito = 0;
+    			}
+    			if($valor_exito > 0) {
+    				$esPagoMovil = Post("pago_movil_flag");
+    				$porcentajeExito = Post("valor_exito_escala");
+    				if ($esPagoMovil !== "S") {
+    					$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;";
+    					$nro_recibo = 0; //ExecuteScalar($sql);
+    					$sql = "INSERT INTO
+    								abono 
+    							SET 	
+    								id = NULL,
+    								cliente = $cliente,
+    								fecha = NOW(),
+    								metodo_pago = NULL,
+    								nro_recibo = $nro_recibo,
+    								nota = 'ABONO POR ESCALA DE EXITO N/E: $nro_documento',
+    								username = '" . CurrentUserName() . "';";
+    					Execute($sql);
+    					$sql = "SELECT LAST_INSERT_ID();";
+    					$Abono = ExecuteScalar($sql);
+    					$monto_bs = $valor_exito*$tasa_usd;
+    					$sql = "INSERT INTO recarga(
+    								id,
+    								cliente,
+    								fecha,
+    								metodo_pago,
+    								monto_moneda,
+    								moneda,
+    								tasa_moneda,
+    								monto_bs,
+    								tasa_usd,
+    								monto_usd,
+    								saldo,
+    								nota,
+    								username, reverso, abono, nota_entrega)
+    							VALUES (
+    								NULL,
+    								$cliente,
+    								NOW(),
+    								'EE',
+    								$valor_exito,
+    								'USD',
+    								$tasa_usd,
+    								$monto_bs,
+    								$tasa_usd,
+    								$valor_exito,
+    								0,
+    								'ABONO POR ESCALA DE EXITO N/E: $nro_documento',
+    								'$username', 'N', $Abono, " . $rsnew["id_documento"] . ")";
+    					Execute($sql);
+    					$sql = "SELECT LAST_INSERT_ID();";
+    					$id = ExecuteScalar($sql);
+    					$sql = "SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga
+    							WHERE cliente = $cliente;";
+    					$saldo = ExecuteScalar($sql);
+    					$sql = "UPDATE recarga SET saldo = $saldo WHERE id = $id;";
+    					Execute($sql);
+    					$sql = "SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;";
+    					$monto_abono = ExecuteScalar($sql);
+    					$sql = "UPDATE abono SET pago = $monto_abono WHERE id = $Abono";
+    					Execute($sql);
+    				}
+    				else {
+    					$sql = "INSERT INTO pagos_movil_ne
+    								(id, id_documento, nro_documento, fecha, monto_pm, username)
+    							VALUES (NULL, " . $rsnew["id_documento"] . ", '$nro_documento', '" . date("Y-m-d") . "', $porcentajeExito, '" . CurrentUserName() . "')";
+    					Execute($sql);
+    				}
+    			} 
+    		}
+    	}
+    	/** --- --- **/
     }
 
     // Row Updating event

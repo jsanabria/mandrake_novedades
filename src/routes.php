@@ -1290,6 +1290,23 @@ return function (App $app) {
         }
     );
 
+    // reporte_z
+    $app->any('/ReporteZList[/{id}]', ReporteZController::class . ':list')->add(PermissionMiddleware::class)->setName('ReporteZList-reporte_z-list'); // list
+    $app->any('/ReporteZAdd[/{id}]', ReporteZController::class . ':add')->add(PermissionMiddleware::class)->setName('ReporteZAdd-reporte_z-add'); // add
+    $app->any('/ReporteZView[/{id}]', ReporteZController::class . ':view')->add(PermissionMiddleware::class)->setName('ReporteZView-reporte_z-view'); // view
+    $app->any('/ReporteZEdit[/{id}]', ReporteZController::class . ':edit')->add(PermissionMiddleware::class)->setName('ReporteZEdit-reporte_z-edit'); // edit
+    $app->any('/ReporteZDelete[/{id}]', ReporteZController::class . ':delete')->add(PermissionMiddleware::class)->setName('ReporteZDelete-reporte_z-delete'); // delete
+    $app->group(
+        '/reporte_z',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '[/{id}]', ReporteZController::class . ':list')->add(PermissionMiddleware::class)->setName('reporte_z/list-reporte_z-list-2'); // list
+            $group->any('/' . Config("ADD_ACTION") . '[/{id}]', ReporteZController::class . ':add')->add(PermissionMiddleware::class)->setName('reporte_z/add-reporte_z-add-2'); // add
+            $group->any('/' . Config("VIEW_ACTION") . '[/{id}]', ReporteZController::class . ':view')->add(PermissionMiddleware::class)->setName('reporte_z/view-reporte_z-view-2'); // view
+            $group->any('/' . Config("EDIT_ACTION") . '[/{id}]', ReporteZController::class . ':edit')->add(PermissionMiddleware::class)->setName('reporte_z/edit-reporte_z-edit-2'); // edit
+            $group->any('/' . Config("DELETE_ACTION") . '[/{id}]', ReporteZController::class . ':delete')->add(PermissionMiddleware::class)->setName('reporte_z/delete-reporte_z-delete-2'); // delete
+        }
+    );
+
     // error
     $app->any('/error', OthersController::class . ':error')->add(PermissionMiddleware::class)->setName('error');
 

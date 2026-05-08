@@ -1047,6 +1047,10 @@ class TasaUsdAdd extends TasaUsd
     public function pageLoad()
     {
         //Log("Page Load");
+        // Si no existe una variable de sesión que confirme la autorización
+        if (!isset($_SESSION["AUTORIZADO_TASA"]) || $_SESSION["AUTORIZADO_TASA"] !== true) {
+        	$_SESSION["PEDIR_CLAVE_TASA"] = true;
+        }
     }
 
     // Page Unload event
@@ -1087,7 +1091,58 @@ class TasaUsdAdd extends TasaUsd
     public function pageDataRendering(&$header)
     {
         // Example:
-        //$header = "your header";
+        if (!isset($_SESSION["PEDIR_CLAVE_TASA"])) return;
+        echo <<<HTML
+        <div class="modal fade" id="ventanaModal" tabindex="-1" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Clave de Autorización Requerida</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <input type="text" class="form-control" id="xusername" placeholder="Usuario Autorizador">
+                        </div>
+                        <div class="form-group mb-3">
+                            <input type="password" class="form-control" id="xpassword" placeholder="Password">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="window.location.href='TasaUsdList';">Cancelar</button>
+                        <button type="button" class="btn btn-success" id="btnAceptar">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+        ew.ready("makerjs", "ventanaModal", function() {
+            var $ = jQuery;
+            $("#ventanaModal").modal("show");
+            $("#btnAceptar").click(function() {
+                var xuser = $("#xusername").val();
+                var xpass = $("#xpassword").val();
+                $.ajax({
+                    url: "include/Validar_Usuario.php", // Asegúrate que esta ruta sea correcta desde el Add
+                    type: "GET",
+                    data: { usernama: xuser, password: xpass, contexto: "TASA_ADD" }
+                })
+                .done(function(MyResult) {
+                	// Usamos trim() para evitar espacios en blanco accidentales
+                	if(MyResult.trim() == "S") { 
+                		// Éxito: recargamos para que Page_Loading detecte la sesión nueva
+                		location.reload();
+                	} else {
+                		alert("!!! NO AUTORIZADO !!!");
+                		window.location.href = "TasaUsdList";
+                	}
+                })
+                .fail(function() {
+                    alert("Error de comunicación con el servidor");
+                });
+            });
+        });
+        </script>
+    HTML;
     }
 
     // Page Data Rendered event

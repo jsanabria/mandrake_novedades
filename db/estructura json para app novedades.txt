@@ -1,0 +1,110 @@
+Mi evento principal: (venta_sync) con el que pasaría la venta en línea y el salgo de puntos de la sanera una vez esté procesando la compra
+{
+  "api_version": "1.0",
+  "event": "venta_sync",
+  "generated_at": "2026-04-23 14:30:00",
+  "data": {
+    "tienda": {
+      "codigo": "001",
+      "nombre": "Tienda CATIA"
+    },
+    "venta": {
+      "id_documento": 12587,
+      "tipo_documento": "TDCNET",
+      "fecha_documento": "2026-04-23",
+      "nro_documento": "001-00012587",
+      "monto": 45.50,
+      "moneda": "USD",
+      "username": "junior"
+    },
+    "cliente": {
+      "id_cliente": 344,
+      "ci_rif": "V12345678",
+      "nombre": "Juan Pérez"
+    },
+    "puntos": {
+      "saldo_actual": 120.75,
+      "ultima_transaccion": "2026-04-23 14:29:58"
+    },
+    "sync": {
+      "id_unico": "001-venta-12587"
+    }
+  }
+}
+
+Mi evento de exportación completa de puntos: (clientes_puntos_full) para actualizar la información del lado del backend del app del saldo de puntos de todas las saneras
+{
+  "api_version": "1.0",
+  "event": "clientes_puntos_full",
+  "generated_at": "2026-04-23 14:40:00",
+  "data": {
+    "tienda": {
+      "codigo": "001",
+      "nombre": "Tienda CATIA"
+    },
+    "total": 2,
+    "clientes": [
+      {
+        "id_cliente": 344,
+        "ci_rif": "V12345678",
+        "nombre": "Juan Pérez",
+        "saldo_puntos": 120.75,
+        "ultima_transaccion": "2026-04-23 14:29:58"
+      },
+      {
+        "id_cliente": 410,
+        "ci_rif": "V99887766",
+        "nombre": "María Gómez",
+        "saldo_puntos": 80.00,
+        "ultima_transaccion": "2026-04-21 09:10:33"
+      }
+    ]
+  }
+}
+
+
+Mi json de exportación de ventas por lote: (ventas_batch) para recuperación parcial por rango de fechas de las compras de cada sanera.
+{
+  "api_version": "1.0",
+  "event": "ventas_batch",
+  "generated_at": "2026-04-23 14:45:00",
+  "data": {
+    "tienda": {
+      "codigo": "001",
+      "nombre": "Tienda Centro"
+    },
+    "filters": {
+      "desde_fecha": "2026-04-01 00:00:00",
+      "hasta_fecha": "2026-04-23 23:59:59"
+    },
+    "total": 2,
+    "ventas": [
+      {
+        "id_documento": 12587,
+        "tipo_documento": "TDCNET",
+        "fecha_documento": "2026-04-23",
+        "nro_documento": "001-00012587",
+        "id_cliente": 344,
+        "ci_cliente": "V12345678",
+        "nombre_cliente": "Juan Pérez",
+        "monto": 45.50,
+        "moneda": "USD",
+        "username": "junior",
+        "sync_id": "001-venta-12587"
+      },
+      {
+        "id_documento": 12588,
+        "tipo_documento": "TDCNET",
+        "fecha_documento": "2026-04-23",
+        "nro_documento": "001-00012588",
+        "id_cliente": 410,
+        "ci_cliente": "V99887766",
+        "nombre_cliente": "María Gómez",
+        "monto": 33.10,
+        "moneda": "USD",
+        "username": "junior",
+        "sync_id": "001-venta-12588"
+      }
+    ]
+  }
+}

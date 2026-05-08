@@ -226,7 +226,7 @@ loadjs.ready(["fabonolistsrch"], function() {
         <label for="x_fecha" class="ew-search-caption ew-label"><?= $Page->fecha->caption() ?></label>
         <span class="ew-search-operator">
 <?= $Language->phrase("<=") ?>
-<input type="hidden" name="z_fecha" id="z_fecha" value="<=">
+<input type="hidden" name="z_fecha" id="z_fecha" value="&lt;=">
 </span>
         <span id="el_abono_fecha" class="ew-search-field">
 <input type="<?= $Page->fecha->getInputTextType() ?>" data-table="abono" data-field="x_fecha" data-format="7" name="x_fecha" id="x_fecha" maxlength="10" placeholder="<?= HtmlEncode($Page->fecha->getPlaceHolder()) ?>" value="<?= $Page->fecha->EditValue ?>"<?= $Page->fecha->editAttributes() ?>>

@@ -2401,11 +2401,47 @@ class TasaUsdList extends TasaUsd
         //Log("Page Render");
     }
 
-    // Page Data Rendering event
     public function pageDataRendering(&$header)
     {
-        // Example:
-        //$header = "your header";
+        $header = '
+        <div class="mb-3">
+            <button type="button" class="btn btn-info" onclick="consultarTasa()">
+                <i class="fas fa-sync-alt"></i> Consultar Tasa BCV
+            </button>
+        </div>
+        <div class="modal fade" id="modalTasa" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Confirmar Tasa de Cambio</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div id="contenidoTasa" class="modal-body text-center">
+                 <div class="spinner-border text-primary" role="status"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <script>
+
+        function consultarTasa() {
+            $("#modalTasa").modal("show");
+            $("#contenidoTasa").html(\'<div class="spinner-border text-primary"></div><p>Consultando Google Sheets...</p>\');
+            $.get("include/tasa_bcv_google_spreadsheets.php?accion=consultar", function(data) {
+                $("#contenidoTasa").html(data);
+            });
+        }
+
+        function registrarTasa(valor, fecha) {
+            if(!confirm("¿Desea registrar esta tasa en la base de datos?")) return;
+            $.post("include/tasa_bcv_google_spreadsheets.php?accion=registrar", {tasa: valor, fecha: fecha}, function(res) {
+                ew.alert(res);
+                $("#modalTasa").modal("hide");
+                location.reload(); // Recarga la página para ver los cambios
+            });
+        }
+        </script>
+        ';
     }
 
     // Page Data Rendered event

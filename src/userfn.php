@@ -119,17 +119,69 @@ function Menu_Rendered($menu)
 {
     // Clean up here
 }
+function Page_Loading() {
+    // Si es una petición API o Exportación, no evaluamos
+    if (Param("export") !== NULL || Post("api") !== NULL) return;
+    $fechaHoy = date('Y-m-d');
+    // Forzamos la consulta y limpiamos la variable de sesión
+    $existe = ExecuteScalar("SELECT COUNT(*) FROM tasa_usd WHERE fecha = '$fechaHoy'");
 
-// Page Loading event
-function Page_Loading()
-{
-    //Log("Page Loading");
+    // Si es 0 o falso, activamos la alerta
+    $_SESSION["FALTA_TASA_HOY"] = (intval($existe) === 0);
 }
+function Page_Rendering() {
+    // 1. Verificación de seguridad
+    if (Param("export") !== NULL || Post("api") !== NULL) return;
 
-// Page Rendering event
-function Page_Rendering()
-{
-    //Log("Page Rendering");
+    // 2. Si la sesión dice que la tasa existe, salir
+    if (!isset($_SESSION["FALTA_TASA_HOY"]) || $_SESSION["FALTA_TASA_HOY"] === false) return;
+
+    // 3. Imprimir usando HEREDOC para evitar errores de comillas
+    echo <<<HTML
+    <div class="modal fade" id="modalAutoTasa" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true" style="z-index: 9999;">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger shadow">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Tasa del Día Requerida</h5>
+          </div>
+          <div class="modal-body text-center">
+             <p class="fs-5">No se ha detectado la tasa para hoy.</p>
+             <hr>
+             <div id="resultadoConsulta">
+                <button type="button" class="btn btn-primary btn-lg" onclick="obtenerTasaAhora()">
+                    <i class="fas fa-sync"></i> Consultar BCV Online
+                </button>
+             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+    (function() {
+        var checkEw = setInterval(function() {
+            if (typeof ew !== "undefined" && typeof jQuery !== "undefined") {
+                clearInterval(checkEw);
+                ew.ready("makerjs", "modalAutoTasa", function() {
+                    var $ = jQuery;
+                    $("#modalAutoTasa").modal("show");
+                    window.obtenerTasaAhora = function() {
+                        $("#resultadoConsulta").html('<div class="spinner-border text-primary"></div>');
+                        $.get("include/tasa_bcv_google_spreadsheets.php?accion=consultar", function(data) {
+                            $("#resultadoConsulta").html(data);
+                        });
+                    };
+                    window.registrarTasa = function(valor, fecha) {
+                        $.post("include/tasa_bcv_google_spreadsheets.php?accion=registrar", {tasa: valor, fecha: fecha}, function(res) {
+                            alert(res);
+                            location.reload();
+                        });
+                    };
+                });
+            }
+        }, 100);
+    })();
+    </script>
+HTML;
 }
 
 // Page Unloaded event
@@ -170,15 +222,28 @@ function Route_Action($app)
 }
 
 // API Action event
-function Api_Action($app)
-{
-    // Example:
-    // $app->get('/myaction', function ($request, $response, $args) {
-    //    return $response->withJson(["name" => "myaction"]); // Note: Always return Psr\Http\Message\ResponseInterface object
-    // });
-    // $app->get('/myaction2', function ($request, $response, $args) {
-    //    return $response->withJson(["name" => "myaction2"]); // Note: Always return Psr\Http\Message\ResponseInterface object
-    // });
+function Api_Action($app) {
+    $app->get('/checkExito', function ($request, $response, $args) {
+        $clienteId = Param("cliente");
+        $idCompra = Param("id_compra");
+
+        // 1. Validar Tarifa
+        $tarifa = ExecuteScalar("SELECT tarifa FROM cliente WHERE id = '" . AdjustSql($clienteId) . "'") ?: 3;
+        $parametro = ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '085'") ?: "N";
+        $valorExito = 0;
+        if ($tarifa == 3 && $parametro == "S") {
+            $sql = "SELECT SUM(ABS(a.cantidad_movimiento)) FROM entradas_salidas AS a 
+                    JOIN articulo AS b ON b.id = a.articulo 
+                    WHERE a.id_documento = '$idCompra' AND a.tipo_documento = 'TDCNET' AND b.codigo_ims NOT LIKE 'CAT-%'";
+            $cantidad = ExecuteScalar($sql) ?: 0;
+            if ($cantidad >= 12 && $cantidad < 19) $valorExito = 10;
+            elseif ($cantidad >= 19 && $cantidad < 36) $valorExito = 17;
+            elseif ($cantidad >= 36) $valorExito = 35;
+        }
+
+        // Devolvemos el resultado como JSON
+        return $response->withJson(["valor_exito" => $valorExito]);
+    });
 }
 
 // Container Build event

@@ -27,7 +27,7 @@ case "ActTarifa":
 	        <h1 class="fw-light">Actualizar Tarifa</h1>
 	        <p class="lead text-muted">Este es un proceso irreversible; &iquest;Sequro que desea Actualizar la Tarifa <?php echo $tarifa_actualizar; ?> tomando como patr&oacute;n <?php echo $tarifa; ?>?</p>
 	        <p>
-	          <a href="<?php echo "ActualizarTarifaPatron?id=" . $id . "&patron=" . $patron; ?>" class="btn btn-primary my-2">Aceptar</a>
+	          <a href="<?php echo "ActualizarTarifaPatron?id=" . $id . "&patron=" . $patron; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>
 	          <a href="<?php echo "TarifaList"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -46,7 +46,7 @@ case "SyncTarifa":
 	        <h1 class="fw-light">Sincronizar Art&iacute;culos a Tarifa</h1>
 	        <p class="lead text-muted">Este es un proceso irreversible; &iquest;Est&aacute; seguro de agregar articulos nuevos a esta tarifa <?php echo $tarifa_actualizar; ?>?</p>
 	        <p>
-	          <a href="<?php echo "SyncItem?id=" . $id; ?>" class="btn btn-primary my-2">Aceptar</a>
+	          <a href="<?php echo "SyncItem?id=" . $id; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>
 	          <a href="<?php echo "TarifaList"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -65,7 +65,7 @@ case "TDCNRP":
 	        <h1 class="fw-light">Desea Procesar el Documento <?php echo $documento; ?></h1>
 	        <p class="lead text-muted">Este es un proceso irreversible; &iquest;Est&aacute; seguro de procear este documento?</p>
 	        <p>
-	          <a href="<?php echo "CrearNotaRecepcion?id=" . $id; ?>" class="btn btn-primary my-2">Aceptar</a>
+	          <a href="<?php echo "CrearNotaRecepcion?id=" . $id; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>
 	          <a href="<?php echo "ViewEntradasList?crear=TDCNRP"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -84,7 +84,7 @@ case "TDCFCC":
 	        <h1 class="fw-light">Desea Procesar el Documento <?php echo $documento; ?></h1>
 	        <p class="lead text-muted">Este es un proceso irreversible; &iquest;Est&aacute; seguro de procear este documento?</p>
 	        <p>
-	          <a href="<?php echo "CrearFacturaCompra?id=" . $id; ?>" class="btn btn-primary my-2">Aceptar</a>
+	          <a href="<?php echo "CrearFacturaCompra?id=" . $id; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>
 	          <a href="<?php echo "ViewEntradasList?crear=TDCFCC"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -103,7 +103,7 @@ case "TDCNET":
 	        <h1 class="fw-light">Desea Procesar el Documento <?php echo $documento; ?></h1>
 	        <p class="lead text-muted">Este es un proceso irreversible; &iquest;Est&aacute; seguro de procear este documento?</p>
 	        <p>
-	          <a href="<?php echo "CrearNotaEntrega?id=" . $id; ?>" class="btn btn-primary my-2">Aceptar</a>
+	          <a href="<?php echo "CrearNotaEntrega?id=" . $id; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>
 	          <a href="<?php echo "ViewEntradasList?crear=TDCNET"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -122,7 +122,7 @@ case "TDCFCV":
 	        <h1 class="fw-light">Desea Procesar el Documento <?php echo $documento; ?></h1>
 	        <p class="lead text-muted">Este es un proceso irreversible; &iquest;Est&aacute; seguro de procear este documento?</p>
 	        <p>
-	          <a href="<?php echo "CrearFacturaVenta?id=" . $id; ?>" class="btn btn-primary my-2">Aceptar</a>
+	          <a href="<?php echo "CrearFacturaVenta?id=" . $id; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>
 	          <a href="<?php echo "ViewEntradasList?crear=TDCFCV"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -141,7 +141,7 @@ case "TDCPDC":
 	        <h1 class="fw-light">Desea Procesar el Documento <?php echo $documento; ?></h1>
 	        <p class="lead text-muted">Este es un proceso irreversible; &iquest;Est&aacute; seguro de procear este documento?</p>
 	        <p>
-	          <a href="<?php echo "CrearFacturaCompra?id=" . $id; ?>" class="btn btn-primary my-2">Aceptar</a>
+	          <a href="<?php echo "CrearFacturaCompra?id=" . $id; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>
 	          <a href="<?php echo "EntradasList"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -160,7 +160,7 @@ case "TDCPDV":
 	        <h1 class="fw-light">Desea Procesar el Documento <?php echo $documento; ?></h1>
 	        <p class="lead text-muted">Este es un proceso irreversible; &iquest;Est&aacute; seguro de procear este documento?</p>
 	        <p>
-	          <a href="<?php echo "CrearFacturaVenta?id=" . $id; ?>" class="btn btn-primary my-2">Aceptar</a>
+	          <a href="<?php echo "CrearFacturaVenta?id=" . $id; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>
 	          <a href="<?php echo "SalidasList"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -179,7 +179,7 @@ case "TDCNET2":
 	        <h1 class="fw-light">Desea Procesar el Documento <?php echo $documento; ?></h1>
 	        <p class="lead text-muted">Este es un proceso irreversible; &iquest;Est&aacute; seguro de procear este documento?</p>
 	        <p>
-	          <a href="<?php echo "CrearNotaEntradaUpdate?id=" . $id; ?>" class="btn btn-primary my-2">Aceptar</a>
+	          <a href="<?php echo "CrearNotaEntradaUpdate?id=" . $id; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>
 	          <a href="<?php echo "SalidasList"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -217,8 +217,8 @@ case "REVERSO":
 	        <div class="text-right"><textarea class="form-control-plaintext" rows="3" id="txtNota" name="txtNota" placeholder="Indique por qu&eacute; est&aacute; realizando esta reverso. M&iacute;nimo 20 caracteres..." onkeyup="countChars(this);" style="border-color:red;"></textarea></div>
 	        </p>
 	        <p>
-	          <!--<a href="<?php echo "include/ProcesarReverso.php?id=" . $id; ?>" class="btn btn-primary my-2">Aceptar</a>-->
-	           <button class="btn btn-primary my-2" onclick="js:EnviarReverso(<?php echo $id ?>)">Aceptar</button>
+	          <!--<a href="<?php echo "include/ProcesarReverso.php?id=" . $id; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>-->
+	           <button class="btn btn-primary my-2" onclick="EnviarReverso(this, <?php echo $id ?>)">Aceptar</button>
 	          <a href="<?php echo "AbonoList"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -256,8 +256,8 @@ case "REVERSO2":
 	        <div class="text-right"><textarea class="form-control-plaintext" rows="3" id="txtNota" name="txtNota" placeholder="Indique por qu&eacute; est&aacute; realizando esta reverso. M&iacute;nimo 20 caracteres..." onkeyup="countChars(this);" style="border-color:red;"></textarea></div>
 	        </p>
 	        <p>
-	          <!--<a href="<?php echo "include/ProcesarReverso.php?id=" . $id; ?>" class="btn btn-primary my-2">Aceptar</a>-->
-	           <button class="btn btn-primary my-2" onclick="js:EnviarReverso2(<?php echo $id ?>)">Aceptar</button>
+	          <!--<a href="<?php echo "include/ProcesarReverso.php?id=" . $id; ?>" class="btn btn-primary my-2 btn-aceptar">Aceptar</a>-->
+	           <button class="btn btn-primary my-2" onclick="EnviarReverso2(this, <?php echo $id ?>)">Aceptar</button>
 	          <a href="<?php echo "Abono2List"; ?>" class="btn btn-secondary my-2">Cancelar</a>
 	        </p>
 	      </div>
@@ -276,15 +276,46 @@ function countChars(obj){
 		document.getElementById("charNum").innerHTML = '<b><font color="green">' + obj.value.length+' caracteres</font></b>';	
 }
 
-function EnviarReverso(id) {
-	// alert("include/ProcesarReverso.php?id=" + id + "&txtNota=" + document.getElementById("txtNota").value);
+let ejecutando = false;
+
+function EnviarReverso(btn, id) {
+	if (ejecutando) return;
+	ejecutando = true;
+
+	btn.disabled = true;
+	btn.innerText = "Procesando...";
+
 	window.location = "include/ProcesarReverso.php?id=" + id + "&txtNota=" + document.getElementById("txtNota").value;
 }
 
-function EnviarReverso2(id) {
-	// alert("include/ProcesarReverso.php?id=" + id + "&txtNota=" + document.getElementById("txtNota").value);
+function EnviarReverso2(btn, id) {
+	if (ejecutando) return;
+	ejecutando = true;
+
+	btn.disabled = true;
+	btn.innerText = "Procesando...";
+
 	window.location = "include/ProcesarReverso2.php?id=" + id + "&txtNota=" + document.getElementById("txtNota").value;
 }
+
+document.querySelectorAll(".btn-aceptar").forEach(btn => {
+	btn.addEventListener("click", function(e) {
+
+		// Si ya fue clickeado, bloquea
+		if (this.dataset.clicked === "true") {
+			e.preventDefault();
+			return;
+		}
+
+		// Marcar como clickeado
+		this.dataset.clicked = "true";
+
+		// Cambiar apariencia
+		this.classList.add("disabled");
+		this.style.pointerEvents = "none";
+		this.innerText = "Procesando...";
+	});
+});
 </script>
 
 <?= GetDebugMessage() ?>

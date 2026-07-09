@@ -487,7 +487,7 @@ class ArticuloEdit extends Articulo
         $this->lista_pedido->Visible = false;
         $this->unidad_medida_defecto->setVisibility();
         $this->cantidad_por_unidad_medida->setVisibility();
-        $this->foto->setVisibility();
+        $this->foto->Visible = false;
         $this->cantidad_minima->setVisibility();
         $this->cantidad_maxima->setVisibility();
         $this->cantidad_en_mano->Visible = false;
@@ -503,6 +503,12 @@ class ArticuloEdit extends Articulo
         $this->puntos_ventas->setVisibility();
         $this->puntos_premio->setVisibility();
         $this->sincroniza->setVisibility();
+        $this->foto2->setVisibility();
+        $this->foto2_tipo->setVisibility();
+        $this->foto2_nombre->setVisibility();
+        $this->foto2_size->setVisibility();
+        $this->foto2_hash->Visible = false;
+        $this->foto2_updated_at->Visible = false;
         $this->hideFieldsForAddEdit();
 
         // Do not use lookup cache
@@ -736,9 +742,11 @@ class ArticuloEdit extends Articulo
     protected function getUploadFiles()
     {
         global $CurrentForm, $Language;
-        $this->foto->Upload->Index = $CurrentForm->Index;
-        $this->foto->Upload->uploadFile();
-        $this->foto->CurrentValue = $this->foto->Upload->FileName;
+        $this->foto2->Upload->Index = $CurrentForm->Index;
+        $this->foto2->Upload->uploadFile();
+        $this->foto2_nombre->CurrentValue = $this->foto2->Upload->FileName;
+        $this->foto2_tipo->CurrentValue = $this->foto2->Upload->ContentType;
+        $this->foto2_size->CurrentValue = $this->foto2->Upload->FileSize;
     }
 
     // Load form values
@@ -1046,6 +1054,15 @@ class ArticuloEdit extends Articulo
         $this->puntos_ventas->setDbValue($row['puntos_ventas']);
         $this->puntos_premio->setDbValue($row['puntos_premio']);
         $this->sincroniza->setDbValue($row['sincroniza']);
+        $this->foto2->Upload->DbValue = $row['foto2'];
+        if (is_resource($this->foto2->Upload->DbValue) && get_resource_type($this->foto2->Upload->DbValue) == "stream") { // Byte array
+            $this->foto2->Upload->DbValue = stream_get_contents($this->foto2->Upload->DbValue);
+        }
+        $this->foto2_tipo->setDbValue($row['foto2_tipo']);
+        $this->foto2_nombre->setDbValue($row['foto2_nombre']);
+        $this->foto2_size->setDbValue($row['foto2_size']);
+        $this->foto2_hash->setDbValue($row['foto2_hash']);
+        $this->foto2_updated_at->setDbValue($row['foto2_updated_at']);
     }
 
     // Return a row with default values
@@ -1080,6 +1097,12 @@ class ArticuloEdit extends Articulo
         $row['puntos_ventas'] = null;
         $row['puntos_premio'] = null;
         $row['sincroniza'] = null;
+        $row['foto2'] = null;
+        $row['foto2_tipo'] = null;
+        $row['foto2_nombre'] = null;
+        $row['foto2_size'] = null;
+        $row['foto2_hash'] = null;
+        $row['foto2_updated_at'] = null;
         return $row;
     }
 
@@ -1186,6 +1209,18 @@ class ArticuloEdit extends Articulo
         // puntos_premio
 
         // sincroniza
+
+        // foto2
+
+        // foto2_tipo
+
+        // foto2_nombre
+
+        // foto2_size
+
+        // foto2_hash
+
+        // foto2_updated_at
         if ($this->RowType == ROWTYPE_VIEW) {
             // id
             $this->id->ViewValue = $this->id->CurrentValue;
@@ -1333,17 +1368,6 @@ class ArticuloEdit extends Articulo
             }
             $this->cantidad_por_unidad_medida->ViewCustomAttributes = "";
 
-            // foto
-            if (!EmptyValue($this->foto->Upload->DbValue)) {
-                $this->foto->ImageWidth = 120;
-                $this->foto->ImageHeight = 120;
-                $this->foto->ImageAlt = $this->foto->alt();
-                $this->foto->ViewValue = $this->foto->Upload->DbValue;
-            } else {
-                $this->foto->ViewValue = "";
-            }
-            $this->foto->ViewCustomAttributes = "";
-
             // cantidad_minima
             $this->cantidad_minima->ViewValue = $this->cantidad_minima->CurrentValue;
             $this->cantidad_minima->ViewValue = FormatNumber($this->cantidad_minima->ViewValue, 2, -1, -1, -1);
@@ -1448,6 +1472,41 @@ class ArticuloEdit extends Articulo
             }
             $this->sincroniza->ViewCustomAttributes = "";
 
+            // foto2
+            if (!EmptyValue($this->foto2->Upload->DbValue)) {
+                $this->foto2->ImageWidth = 120;
+                $this->foto2->ImageHeight = 120;
+                $this->foto2->ImageAlt = $this->foto2->alt();
+                $this->foto2->ViewValue = $this->id->CurrentValue;
+                $this->foto2->IsBlobImage = IsImageFile(ContentExtension($this->foto2->Upload->DbValue));
+                $this->foto2->Upload->FileName = $this->foto2_nombre->CurrentValue;
+            } else {
+                $this->foto2->ViewValue = "";
+            }
+            $this->foto2->ViewCustomAttributes = "";
+
+            // foto2_tipo
+            $this->foto2_tipo->ViewValue = $this->foto2_tipo->CurrentValue;
+            $this->foto2_tipo->ViewCustomAttributes = "";
+
+            // foto2_nombre
+            $this->foto2_nombre->ViewValue = $this->foto2_nombre->CurrentValue;
+            $this->foto2_nombre->ViewCustomAttributes = "";
+
+            // foto2_size
+            $this->foto2_size->ViewValue = $this->foto2_size->CurrentValue;
+            $this->foto2_size->ViewValue = FormatNumber($this->foto2_size->ViewValue, 0, -2, -2, -2);
+            $this->foto2_size->ViewCustomAttributes = "";
+
+            // foto2_hash
+            $this->foto2_hash->ViewValue = $this->foto2_hash->CurrentValue;
+            $this->foto2_hash->ViewCustomAttributes = "";
+
+            // foto2_updated_at
+            $this->foto2_updated_at->ViewValue = $this->foto2_updated_at->CurrentValue;
+            $this->foto2_updated_at->ViewValue = FormatDateTime($this->foto2_updated_at->ViewValue, 0);
+            $this->foto2_updated_at->ViewCustomAttributes = "";
+
             // codigo_ims
             $this->codigo_ims->LinkCustomAttributes = "";
             $this->codigo_ims->HrefValue = "";
@@ -1482,27 +1541,6 @@ class ArticuloEdit extends Articulo
             $this->cantidad_por_unidad_medida->LinkCustomAttributes = "";
             $this->cantidad_por_unidad_medida->HrefValue = "";
             $this->cantidad_por_unidad_medida->TooltipValue = "";
-
-            // foto
-            $this->foto->LinkCustomAttributes = "";
-            if (!EmptyValue($this->foto->Upload->DbValue)) {
-                $this->foto->HrefValue = GetFileUploadUrl($this->foto, $this->foto->htmlDecode($this->foto->Upload->DbValue)); // Add prefix/suffix
-                $this->foto->LinkAttrs["target"] = "_blank"; // Add target
-                if ($this->isExport()) {
-                    $this->foto->HrefValue = FullUrl($this->foto->HrefValue, "href");
-                }
-            } else {
-                $this->foto->HrefValue = "";
-            }
-            $this->foto->ExportHrefValue = $this->foto->UploadPath . $this->foto->Upload->DbValue;
-            $this->foto->TooltipValue = "";
-            if ($this->foto->UseColorbox) {
-                if (EmptyValue($this->foto->TooltipValue)) {
-                    $this->foto->LinkAttrs["title"] = $Language->phrase("ViewImageGallery");
-                }
-                $this->foto->LinkAttrs["data-rel"] = "articulo_x_foto";
-                $this->foto->LinkAttrs->appendClass("ew-lightbox");
-            }
 
             // cantidad_minima
             $this->cantidad_minima->LinkCustomAttributes = "";
@@ -1553,6 +1591,30 @@ class ArticuloEdit extends Articulo
             $this->sincroniza->LinkCustomAttributes = "";
             $this->sincroniza->HrefValue = "";
             $this->sincroniza->TooltipValue = "";
+
+            // foto2
+            $this->foto2->LinkCustomAttributes = "";
+            if (!empty($this->foto2->Upload->DbValue)) {
+                $this->foto2->HrefValue = GetFileUploadUrl($this->foto2, $this->id->CurrentValue);
+                $this->foto2->LinkAttrs["target"] = "_blank";
+                if ($this->foto2->IsBlobImage && empty($this->foto2->LinkAttrs["target"])) {
+                    $this->foto2->LinkAttrs["target"] = "_blank";
+                }
+                if ($this->isExport()) {
+                    $this->foto2->HrefValue = FullUrl($this->foto2->HrefValue, "href");
+                }
+            } else {
+                $this->foto2->HrefValue = "";
+            }
+            $this->foto2->ExportHrefValue = GetFileUploadUrl($this->foto2, $this->id->CurrentValue);
+            $this->foto2->TooltipValue = "";
+            if ($this->foto2->UseColorbox) {
+                if (EmptyValue($this->foto2->TooltipValue)) {
+                    $this->foto2->LinkAttrs["title"] = $Language->phrase("ViewImageGallery");
+                }
+                $this->foto2->LinkAttrs["data-rel"] = "articulo_x_foto2";
+                $this->foto2->LinkAttrs->appendClass("ew-lightbox");
+            }
         } elseif ($this->RowType == ROWTYPE_EDIT) {
             // codigo_ims
             $this->codigo_ims->EditAttrs["class"] = "form-control";
@@ -1679,24 +1741,6 @@ class ArticuloEdit extends Articulo
             }
             $this->cantidad_por_unidad_medida->PlaceHolder = RemoveHtml($this->cantidad_por_unidad_medida->caption());
 
-            // foto
-            $this->foto->EditAttrs["class"] = "form-control";
-            $this->foto->EditCustomAttributes = "";
-            if (!EmptyValue($this->foto->Upload->DbValue)) {
-                $this->foto->ImageWidth = 120;
-                $this->foto->ImageHeight = 120;
-                $this->foto->ImageAlt = $this->foto->alt();
-                $this->foto->EditValue = $this->foto->Upload->DbValue;
-            } else {
-                $this->foto->EditValue = "";
-            }
-            if (!EmptyValue($this->foto->CurrentValue)) {
-                $this->foto->Upload->FileName = $this->foto->CurrentValue;
-            }
-            if ($this->isShow()) {
-                RenderUploadField($this->foto);
-            }
-
             // cantidad_minima
             $this->cantidad_minima->EditAttrs["class"] = "form-control";
             $this->cantidad_minima->EditCustomAttributes = "";
@@ -1794,6 +1838,26 @@ class ArticuloEdit extends Articulo
             $this->sincroniza->EditValue = $this->sincroniza->options(true);
             $this->sincroniza->PlaceHolder = RemoveHtml($this->sincroniza->caption());
 
+            // foto2
+            $this->foto2->EditAttrs["class"] = "form-control";
+            $this->foto2->EditCustomAttributes = "";
+            if (!EmptyValue($this->foto2->Upload->DbValue)) {
+                $this->foto2->ImageWidth = 120;
+                $this->foto2->ImageHeight = 120;
+                $this->foto2->ImageAlt = $this->foto2->alt();
+                $this->foto2->EditValue = $this->id->CurrentValue;
+                $this->foto2->IsBlobImage = IsImageFile(ContentExtension($this->foto2->Upload->DbValue));
+                $this->foto2->Upload->FileName = $this->foto2_nombre->CurrentValue;
+            } else {
+                $this->foto2->EditValue = "";
+            }
+            if (!EmptyValue($this->foto2_nombre->CurrentValue)) {
+                $this->foto2->Upload->FileName = $this->foto2_nombre->CurrentValue;
+            }
+            if ($this->isShow()) {
+                RenderUploadField($this->foto2);
+            }
+
             // Edit refer script
 
             // codigo_ims
@@ -1823,19 +1887,6 @@ class ArticuloEdit extends Articulo
             // cantidad_por_unidad_medida
             $this->cantidad_por_unidad_medida->LinkCustomAttributes = "";
             $this->cantidad_por_unidad_medida->HrefValue = "";
-
-            // foto
-            $this->foto->LinkCustomAttributes = "";
-            if (!EmptyValue($this->foto->Upload->DbValue)) {
-                $this->foto->HrefValue = GetFileUploadUrl($this->foto, $this->foto->htmlDecode($this->foto->Upload->DbValue)); // Add prefix/suffix
-                $this->foto->LinkAttrs["target"] = "_blank"; // Add target
-                if ($this->isExport()) {
-                    $this->foto->HrefValue = FullUrl($this->foto->HrefValue, "href");
-                }
-            } else {
-                $this->foto->HrefValue = "";
-            }
-            $this->foto->ExportHrefValue = $this->foto->UploadPath . $this->foto->Upload->DbValue;
 
             // cantidad_minima
             $this->cantidad_minima->LinkCustomAttributes = "";
@@ -1876,6 +1927,22 @@ class ArticuloEdit extends Articulo
             // sincroniza
             $this->sincroniza->LinkCustomAttributes = "";
             $this->sincroniza->HrefValue = "";
+
+            // foto2
+            $this->foto2->LinkCustomAttributes = "";
+            if (!empty($this->foto2->Upload->DbValue)) {
+                $this->foto2->HrefValue = GetFileUploadUrl($this->foto2, $this->id->CurrentValue);
+                $this->foto2->LinkAttrs["target"] = "_blank";
+                if ($this->foto2->IsBlobImage && empty($this->foto2->LinkAttrs["target"])) {
+                    $this->foto2->LinkAttrs["target"] = "_blank";
+                }
+                if ($this->isExport()) {
+                    $this->foto2->HrefValue = FullUrl($this->foto2->HrefValue, "href");
+                }
+            } else {
+                $this->foto2->HrefValue = "";
+            }
+            $this->foto2->ExportHrefValue = GetFileUploadUrl($this->foto2, $this->id->CurrentValue);
         }
         if ($this->RowType == ROWTYPE_ADD || $this->RowType == ROWTYPE_EDIT || $this->RowType == ROWTYPE_SEARCH) { // Add/Edit/Search row
             $this->setupFieldTitles();
@@ -1929,11 +1996,6 @@ class ArticuloEdit extends Articulo
         if ($this->cantidad_por_unidad_medida->Required) {
             if (!$this->cantidad_por_unidad_medida->IsDetailKey && EmptyValue($this->cantidad_por_unidad_medida->FormValue)) {
                 $this->cantidad_por_unidad_medida->addErrorMessage(str_replace("%s", $this->cantidad_por_unidad_medida->caption(), $this->cantidad_por_unidad_medida->RequiredErrorMessage));
-            }
-        }
-        if ($this->foto->Required) {
-            if ($this->foto->Upload->FileName == "" && !$this->foto->Upload->KeepFile) {
-                $this->foto->addErrorMessage(str_replace("%s", $this->foto->caption(), $this->foto->RequiredErrorMessage));
             }
         }
         if ($this->cantidad_minima->Required) {
@@ -2002,6 +2064,11 @@ class ArticuloEdit extends Articulo
         if ($this->sincroniza->Required) {
             if (!$this->sincroniza->IsDetailKey && EmptyValue($this->sincroniza->FormValue)) {
                 $this->sincroniza->addErrorMessage(str_replace("%s", $this->sincroniza->caption(), $this->sincroniza->RequiredErrorMessage));
+            }
+        }
+        if ($this->foto2->Required) {
+            if ($this->foto2->Upload->FileName == "" && !$this->foto2->Upload->KeepFile) {
+                $this->foto2->addErrorMessage(str_replace("%s", $this->foto2->caption(), $this->foto2->RequiredErrorMessage));
             }
         }
 
@@ -2073,16 +2140,6 @@ class ArticuloEdit extends Articulo
             // cantidad_por_unidad_medida
             $this->cantidad_por_unidad_medida->setDbValueDef($rsnew, $this->cantidad_por_unidad_medida->CurrentValue, null, $this->cantidad_por_unidad_medida->ReadOnly);
 
-            // foto
-            if ($this->foto->Visible && !$this->foto->ReadOnly && !$this->foto->Upload->KeepFile) {
-                $this->foto->Upload->DbValue = $rsold['foto']; // Get original value
-                if ($this->foto->Upload->FileName == "") {
-                    $rsnew['foto'] = null;
-                } else {
-                    $rsnew['foto'] = $this->foto->Upload->FileName;
-                }
-            }
-
             // cantidad_minima
             $this->cantidad_minima->setDbValueDef($rsnew, $this->cantidad_minima->CurrentValue, 0, $this->cantidad_minima->ReadOnly);
 
@@ -2112,46 +2169,17 @@ class ArticuloEdit extends Articulo
 
             // sincroniza
             $this->sincroniza->setDbValueDef($rsnew, $this->sincroniza->CurrentValue, null, $this->sincroniza->ReadOnly);
-            if ($this->foto->Visible && !$this->foto->Upload->KeepFile) {
-                $oldFiles = EmptyValue($this->foto->Upload->DbValue) ? [] : [$this->foto->htmlDecode($this->foto->Upload->DbValue)];
-                if (!EmptyValue($this->foto->Upload->FileName)) {
-                    $newFiles = [$this->foto->Upload->FileName];
-                    $NewFileCount = count($newFiles);
-                    for ($i = 0; $i < $NewFileCount; $i++) {
-                        if ($newFiles[$i] != "") {
-                            $file = $newFiles[$i];
-                            $tempPath = UploadTempPath($this->foto, $this->foto->Upload->Index);
-                            if (file_exists($tempPath . $file)) {
-                                if (Config("DELETE_UPLOADED_FILES")) {
-                                    $oldFileFound = false;
-                                    $oldFileCount = count($oldFiles);
-                                    for ($j = 0; $j < $oldFileCount; $j++) {
-                                        $oldFile = $oldFiles[$j];
-                                        if ($oldFile == $file) { // Old file found, no need to delete anymore
-                                            array_splice($oldFiles, $j, 1);
-                                            $oldFileFound = true;
-                                            break;
-                                        }
-                                    }
-                                    if ($oldFileFound) { // No need to check if file exists further
-                                        continue;
-                                    }
-                                }
-                                $file1 = UniqueFilename($this->foto->physicalUploadPath(), $file); // Get new file name
-                                if ($file1 != $file) { // Rename temp file
-                                    while (file_exists($tempPath . $file1) || file_exists($this->foto->physicalUploadPath() . $file1)) { // Make sure no file name clash
-                                        $file1 = UniqueFilename([$this->foto->physicalUploadPath(), $tempPath], $file1, true); // Use indexed name
-                                    }
-                                    rename($tempPath . $file, $tempPath . $file1);
-                                    $newFiles[$i] = $file1;
-                                }
-                            }
-                        }
-                    }
-                    $this->foto->Upload->DbValue = empty($oldFiles) ? "" : implode(Config("MULTIPLE_UPLOAD_SEPARATOR"), $oldFiles);
-                    $this->foto->Upload->FileName = implode(Config("MULTIPLE_UPLOAD_SEPARATOR"), $newFiles);
-                    $this->foto->setDbValueDef($rsnew, $this->foto->Upload->FileName, null, $this->foto->ReadOnly);
+
+            // foto2
+            if ($this->foto2->Visible && !$this->foto2->ReadOnly && !$this->foto2->Upload->KeepFile) {
+                if ($this->foto2->Upload->Value === null) {
+                    $rsnew['foto2'] = null;
+                } else {
+                    $rsnew['foto2'] = $this->foto2->Upload->Value;
                 }
+                $this->foto2_nombre->setDbValueDef($rsnew, $this->foto2->Upload->FileName, null, false);
+                $this->foto2_tipo->setDbValueDef($rsnew, trim($this->foto2->Upload->ContentType), null, false);
+                $this->foto2_size->setDbValueDef($rsnew, $this->foto2->Upload->FileSize, null, false);
             }
 
             // Call Row Updating event
@@ -2167,37 +2195,6 @@ class ArticuloEdit extends Articulo
                     $editRow = true; // No field to update
                 }
                 if ($editRow) {
-                    if ($this->foto->Visible && !$this->foto->Upload->KeepFile) {
-                        $oldFiles = EmptyValue($this->foto->Upload->DbValue) ? [] : [$this->foto->htmlDecode($this->foto->Upload->DbValue)];
-                        if (!EmptyValue($this->foto->Upload->FileName)) {
-                            $newFiles = [$this->foto->Upload->FileName];
-                            $newFiles2 = [$this->foto->htmlDecode($rsnew['foto'])];
-                            $newFileCount = count($newFiles);
-                            for ($i = 0; $i < $newFileCount; $i++) {
-                                if ($newFiles[$i] != "") {
-                                    $file = UploadTempPath($this->foto, $this->foto->Upload->Index) . $newFiles[$i];
-                                    if (file_exists($file)) {
-                                        if (@$newFiles2[$i] != "") { // Use correct file name
-                                            $newFiles[$i] = $newFiles2[$i];
-                                        }
-                                        if (!$this->foto->Upload->SaveToFile($newFiles[$i], true, $i)) { // Just replace
-                                            $this->setFailureMessage($Language->phrase("UploadErrMsg7"));
-                                            return false;
-                                        }
-                                    }
-                                }
-                            }
-                        } else {
-                            $newFiles = [];
-                        }
-                        if (Config("DELETE_UPLOADED_FILES")) {
-                            foreach ($oldFiles as $oldFile) {
-                                if ($oldFile != "" && !in_array($oldFile, $newFiles)) {
-                                    @unlink($this->foto->oldPhysicalUploadPath() . $oldFile);
-                                }
-                            }
-                        }
-                    }
                 }
 
                 // Update detail records
@@ -2247,8 +2244,8 @@ class ArticuloEdit extends Articulo
 
         // Clean upload path if any
         if ($editRow) {
-            // foto
-            CleanUploadTempPath($this->foto, $this->foto->Upload->Index);
+            // foto2
+            CleanUploadTempPath($this->foto2, $this->foto2->Upload->Index);
         }
 
         // Write JSON for API request

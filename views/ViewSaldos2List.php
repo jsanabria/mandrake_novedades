@@ -160,6 +160,12 @@ $Page->ListOptions->render("header", "left");
 <?php if ($Page->codigo->Visible) { // codigo ?>
         <th data-name="codigo" class="<?= $Page->codigo->headerCellClass() ?>"><div id="elh_view_saldos2_codigo" class="view_saldos2_codigo"><?= $Page->renderSort($Page->codigo) ?></div></th>
 <?php } ?>
+<?php if ($Page->telefono1->Visible) { // telefono1 ?>
+        <th data-name="telefono1" class="<?= $Page->telefono1->headerCellClass() ?>"><div id="elh_view_saldos2_telefono1" class="view_saldos2_telefono1"><?= $Page->renderSort($Page->telefono1) ?></div></th>
+<?php } ?>
+<?php if ($Page->telefono2->Visible) { // telefono2 ?>
+        <th data-name="telefono2" class="<?= $Page->telefono2->headerCellClass() ?>"><div id="elh_view_saldos2_telefono2" class="view_saldos2_telefono2"><?= $Page->renderSort($Page->telefono2) ?></div></th>
+<?php } ?>
 <?php if ($Page->saldo->Visible) { // saldo ?>
         <th data-name="saldo" class="<?= $Page->saldo->headerCellClass() ?>"><div id="elh_view_saldos2_saldo" class="view_saldos2_saldo"><?= $Page->renderSort($Page->saldo) ?></div></th>
 <?php } ?>
@@ -251,6 +257,22 @@ $Page->ListOptions->render("body", "left", $Page->RowCount);
 <span id="el<?= $Page->RowCount ?>_view_saldos2_codigo">
 <span<?= $Page->codigo->viewAttributes() ?>>
 <?= $Page->codigo->getViewValue() ?></span>
+</span>
+</td>
+    <?php } ?>
+    <?php if ($Page->telefono1->Visible) { // telefono1 ?>
+        <td data-name="telefono1" <?= $Page->telefono1->cellAttributes() ?>>
+<span id="el<?= $Page->RowCount ?>_view_saldos2_telefono1">
+<span<?= $Page->telefono1->viewAttributes() ?>>
+<?= $Page->telefono1->getViewValue() ?></span>
+</span>
+</td>
+    <?php } ?>
+    <?php if ($Page->telefono2->Visible) { // telefono2 ?>
+        <td data-name="telefono2" <?= $Page->telefono2->cellAttributes() ?>>
+<span id="el<?= $Page->RowCount ?>_view_saldos2_telefono2">
+<span<?= $Page->telefono2->viewAttributes() ?>>
+<?= $Page->telefono2->getViewValue() ?></span>
 </span>
 </td>
     <?php } ?>

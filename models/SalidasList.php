@@ -671,6 +671,7 @@ class SalidasList extends Salidas
         $this->monto_base_igtf->Visible = false;
         $this->monto_igtf->Visible = false;
         $this->pago_premio->setVisibility();
+        $this->igtf_alicuota->Visible = false;
         $this->hideFieldsForAddEdit();
 
         // Global Page Loading event (in userfn*.php)
@@ -1056,6 +1057,7 @@ class SalidasList extends Salidas
         $filterList = Concat($filterList, $this->monto_base_igtf->AdvancedSearch->toJson(), ","); // Field monto_base_igtf
         $filterList = Concat($filterList, $this->monto_igtf->AdvancedSearch->toJson(), ","); // Field monto_igtf
         $filterList = Concat($filterList, $this->pago_premio->AdvancedSearch->toJson(), ","); // Field pago_premio
+        $filterList = Concat($filterList, $this->igtf_alicuota->AdvancedSearch->toJson(), ","); // Field igtf_alicuota
         if ($this->BasicSearch->Keyword != "") {
             $wrk = "\"" . Config("TABLE_BASIC_SEARCH") . "\":\"" . JsEncode($this->BasicSearch->Keyword) . "\",\"" . Config("TABLE_BASIC_SEARCH_TYPE") . "\":\"" . JsEncode($this->BasicSearch->Type) . "\"";
             $filterList = Concat($filterList, $wrk, ",");
@@ -1495,6 +1497,14 @@ class SalidasList extends Salidas
         $this->pago_premio->AdvancedSearch->SearchValue2 = @$filter["y_pago_premio"];
         $this->pago_premio->AdvancedSearch->SearchOperator2 = @$filter["w_pago_premio"];
         $this->pago_premio->AdvancedSearch->save();
+
+        // Field igtf_alicuota
+        $this->igtf_alicuota->AdvancedSearch->SearchValue = @$filter["x_igtf_alicuota"];
+        $this->igtf_alicuota->AdvancedSearch->SearchOperator = @$filter["z_igtf_alicuota"];
+        $this->igtf_alicuota->AdvancedSearch->SearchCondition = @$filter["v_igtf_alicuota"];
+        $this->igtf_alicuota->AdvancedSearch->SearchValue2 = @$filter["y_igtf_alicuota"];
+        $this->igtf_alicuota->AdvancedSearch->SearchOperator2 = @$filter["w_igtf_alicuota"];
+        $this->igtf_alicuota->AdvancedSearch->save();
         $this->BasicSearch->setKeyword(@$filter[Config("TABLE_BASIC_SEARCH")]);
         $this->BasicSearch->setType(@$filter[Config("TABLE_BASIC_SEARCH_TYPE")]);
     }
@@ -1557,6 +1567,7 @@ class SalidasList extends Salidas
         $this->buildSearchSql($where, $this->monto_base_igtf, $default, false); // monto_base_igtf
         $this->buildSearchSql($where, $this->monto_igtf, $default, false); // monto_igtf
         $this->buildSearchSql($where, $this->pago_premio, $default, false); // pago_premio
+        $this->buildSearchSql($where, $this->igtf_alicuota, $default, false); // igtf_alicuota
 
         // Set up search parm
         if (!$default && $where != "" && in_array($this->Command, ["", "reset", "resetall"])) {
@@ -1613,6 +1624,7 @@ class SalidasList extends Salidas
             $this->monto_base_igtf->AdvancedSearch->save(); // monto_base_igtf
             $this->monto_igtf->AdvancedSearch->save(); // monto_igtf
             $this->pago_premio->AdvancedSearch->save(); // pago_premio
+            $this->igtf_alicuota->AdvancedSearch->save(); // igtf_alicuota
         }
         return $where;
     }
@@ -1970,6 +1982,9 @@ class SalidasList extends Salidas
         if ($this->pago_premio->AdvancedSearch->issetSession()) {
             return true;
         }
+        if ($this->igtf_alicuota->AdvancedSearch->issetSession()) {
+            return true;
+        }
         return false;
     }
 
@@ -2053,6 +2068,7 @@ class SalidasList extends Salidas
                 $this->monto_base_igtf->AdvancedSearch->unsetSession();
                 $this->monto_igtf->AdvancedSearch->unsetSession();
                 $this->pago_premio->AdvancedSearch->unsetSession();
+                $this->igtf_alicuota->AdvancedSearch->unsetSession();
     }
 
     // Restore all search parameters
@@ -2114,6 +2130,7 @@ class SalidasList extends Salidas
                 $this->monto_base_igtf->AdvancedSearch->load();
                 $this->monto_igtf->AdvancedSearch->load();
                 $this->pago_premio->AdvancedSearch->load();
+                $this->igtf_alicuota->AdvancedSearch->load();
     }
 
     // Set up sort parameters
@@ -2233,6 +2250,7 @@ class SalidasList extends Salidas
                 $this->monto_base_igtf->setSort("");
                 $this->monto_igtf->setSort("");
                 $this->pago_premio->setSort("");
+                $this->igtf_alicuota->setSort("");
             }
 
             // Reset start position
@@ -3267,6 +3285,14 @@ class SalidasList extends Salidas
                 $this->Command = "search";
             }
         }
+
+        // igtf_alicuota
+        if (!$this->isAddOrEdit() && $this->igtf_alicuota->AdvancedSearch->get()) {
+            $hasValue = true;
+            if (($this->igtf_alicuota->AdvancedSearch->SearchValue != "" || $this->igtf_alicuota->AdvancedSearch->SearchValue2 != "") && $this->Command == "") {
+                $this->Command = "search";
+            }
+        }
         return $hasValue;
     }
 
@@ -3388,6 +3414,7 @@ class SalidasList extends Salidas
         $this->monto_base_igtf->setDbValue($row['monto_base_igtf']);
         $this->monto_igtf->setDbValue($row['monto_igtf']);
         $this->pago_premio->setDbValue($row['pago_premio']);
+        $this->igtf_alicuota->setDbValue($row['igtf_alicuota']);
     }
 
     // Return a row with default values
@@ -3444,6 +3471,7 @@ class SalidasList extends Salidas
         $row['monto_base_igtf'] = null;
         $row['monto_igtf'] = null;
         $row['pago_premio'] = null;
+        $row['igtf_alicuota'] = null;
         return $row;
     }
 
@@ -3600,6 +3628,8 @@ class SalidasList extends Salidas
         // monto_igtf
 
         // pago_premio
+
+        // igtf_alicuota
         if ($this->RowType == ROWTYPE_VIEW) {
             // tipo_documento
             $this->tipo_documento->ViewValue = $this->tipo_documento->CurrentValue;
@@ -3818,6 +3848,11 @@ class SalidasList extends Salidas
                 $this->pago_premio->ViewValue = null;
             }
             $this->pago_premio->ViewCustomAttributes = "";
+
+            // igtf_alicuota
+            $this->igtf_alicuota->ViewValue = $this->igtf_alicuota->CurrentValue;
+            $this->igtf_alicuota->ViewValue = FormatNumber($this->igtf_alicuota->ViewValue, 2, -2, -2, -2);
+            $this->igtf_alicuota->ViewCustomAttributes = "";
 
             // tipo_documento
             $this->tipo_documento->LinkCustomAttributes = "";
@@ -4201,6 +4236,7 @@ class SalidasList extends Salidas
         $this->monto_base_igtf->AdvancedSearch->load();
         $this->monto_igtf->AdvancedSearch->load();
         $this->pago_premio->AdvancedSearch->load();
+        $this->igtf_alicuota->AdvancedSearch->load();
     }
 
     // Get export HTML tag

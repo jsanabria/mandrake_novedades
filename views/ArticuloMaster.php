@@ -130,6 +130,18 @@ $articulo = Container("articulo");
 </td>
         </tr>
 <?php } ?>
+<?php if ($articulo->foto2->Visible) { // foto2 ?>
+        <tr id="r_foto2">
+            <td class="<?= $articulo->TableLeftColumnClass ?>"><?= $articulo->foto2->caption() ?></td>
+            <td <?= $articulo->foto2->cellAttributes() ?>>
+<span id="el_articulo_foto2">
+<span>
+<?= GetFileViewTag($articulo->foto2, $articulo->foto2->getViewValue(), false) ?>
+</span>
+</span>
+</td>
+        </tr>
+<?php } ?>
     </tbody>
 </table>
 </div>

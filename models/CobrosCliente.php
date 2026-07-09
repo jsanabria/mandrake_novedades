@@ -2250,7 +2250,7 @@ SORTHTML;
     	/////////
 
     	/** --- Se evalua los caso para Escala de Exito  --- **/
-    	if((ExecuteScalar("SELECT tarifa FROM cliente WHERE id = $cliente") ?? 3) == 3) {
+    	if((ExecuteScalar("SELECT web FROM cliente WHERE id = $cliente") ?? "S") == "S") {
     		if((ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '085'") ?? "N") == "S") {
     			$sql = "SELECT 
     						SUM(ABS(a.cantidad_movimiento)) AS cantidad 
@@ -2280,7 +2280,7 @@ SORTHTML;
     				$porcentajeExito = Post("valor_exito_escala");
     				if ($esPagoMovil !== "S") {
     					$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;";
-    					$nro_recibo = 0; //ExecuteScalar($sql);
+    					$nro_recibo = ExecuteScalar($sql);
     					$sql = "INSERT INTO
     								abono 
     							SET 	

@@ -86,6 +86,7 @@ class Salidas extends DbTable
     public $monto_base_igtf;
     public $monto_igtf;
     public $pago_premio;
+    public $igtf_alicuota;
 
     // Page ID
     public $PageID = ""; // To be overridden by subclass
@@ -467,7 +468,7 @@ class Salidas extends DbTable
         $this->Fields['activo'] = &$this->activo;
 
         // comprobante
-        $this->comprobante = new DbField('salidas', 'salidas', 'x_comprobante', 'comprobante', '`comprobante`', '`comprobante`', 19, 11, -1, false, '`comprobante`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->comprobante = new DbField('salidas', 'salidas', 'x_comprobante', 'comprobante', '`comprobante`', '`comprobante`', 19, 10, -1, false, '`comprobante`', false, false, false, 'FORMATTED TEXT', 'TEXT');
         $this->comprobante->Sortable = true; // Allow sort
         $this->comprobante->Lookup = new Lookup('comprobante', 'cont_comprobante', false, 'id', ["id","descripcion","",""], [], [], [], [], [], [], '', '');
         $this->comprobante->DefaultErrorMessage = $Language->phrase("IncorrectInteger");
@@ -532,6 +533,14 @@ class Salidas extends DbTable
         $this->pago_premio->OptionCount = 2;
         $this->pago_premio->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->pago_premio->Param, "CustomMsg");
         $this->Fields['pago_premio'] = &$this->pago_premio;
+
+        // igtf_alicuota
+        $this->igtf_alicuota = new DbField('salidas', 'salidas', 'x_igtf_alicuota', 'igtf_alicuota', '`igtf_alicuota`', '`igtf_alicuota`', 131, 5, -1, false, '`igtf_alicuota`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->igtf_alicuota->Sortable = true; // Allow sort
+        $this->igtf_alicuota->DefaultDecimalPrecision = 2; // Default decimal precision
+        $this->igtf_alicuota->DefaultErrorMessage = $Language->phrase("IncorrectFloat");
+        $this->igtf_alicuota->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->igtf_alicuota->Param, "CustomMsg");
+        $this->Fields['igtf_alicuota'] = &$this->igtf_alicuota;
     }
 
     // Field Visibility
@@ -1041,6 +1050,7 @@ class Salidas extends DbTable
         $this->monto_base_igtf->DbValue = $row['monto_base_igtf'];
         $this->monto_igtf->DbValue = $row['monto_igtf'];
         $this->pago_premio->DbValue = $row['pago_premio'];
+        $this->igtf_alicuota->DbValue = $row['igtf_alicuota'];
     }
 
     // Delete uploaded files
@@ -1419,6 +1429,7 @@ SORTHTML;
         $this->monto_base_igtf->setDbValue($row['monto_base_igtf']);
         $this->monto_igtf->setDbValue($row['monto_igtf']);
         $this->pago_premio->setDbValue($row['pago_premio']);
+        $this->igtf_alicuota->setDbValue($row['igtf_alicuota']);
     }
 
     // Render list row values
@@ -1530,6 +1541,8 @@ SORTHTML;
         // monto_igtf
 
         // pago_premio
+
+        // igtf_alicuota
 
         // id
         $this->id->ViewValue = $this->id->CurrentValue;
@@ -1977,6 +1990,11 @@ SORTHTML;
         }
         $this->pago_premio->ViewCustomAttributes = "";
 
+        // igtf_alicuota
+        $this->igtf_alicuota->ViewValue = $this->igtf_alicuota->CurrentValue;
+        $this->igtf_alicuota->ViewValue = FormatNumber($this->igtf_alicuota->ViewValue, 2, -2, -2, -2);
+        $this->igtf_alicuota->ViewCustomAttributes = "";
+
         // id
         $this->id->LinkCustomAttributes = "";
         $this->id->HrefValue = "";
@@ -2234,6 +2252,11 @@ SORTHTML;
         $this->pago_premio->LinkCustomAttributes = "";
         $this->pago_premio->HrefValue = "";
         $this->pago_premio->TooltipValue = "";
+
+        // igtf_alicuota
+        $this->igtf_alicuota->LinkCustomAttributes = "";
+        $this->igtf_alicuota->HrefValue = "";
+        $this->igtf_alicuota->TooltipValue = "";
 
         // Call Row Rendered event
         $this->rowRendered();
@@ -2598,6 +2621,15 @@ SORTHTML;
         $this->pago_premio->EditValue = $this->pago_premio->options(true);
         $this->pago_premio->PlaceHolder = RemoveHtml($this->pago_premio->caption());
 
+        // igtf_alicuota
+        $this->igtf_alicuota->EditAttrs["class"] = "form-control";
+        $this->igtf_alicuota->EditCustomAttributes = "";
+        $this->igtf_alicuota->EditValue = $this->igtf_alicuota->CurrentValue;
+        $this->igtf_alicuota->PlaceHolder = RemoveHtml($this->igtf_alicuota->caption());
+        if (strval($this->igtf_alicuota->EditValue) != "" && is_numeric($this->igtf_alicuota->EditValue)) {
+            $this->igtf_alicuota->EditValue = FormatNumber($this->igtf_alicuota->EditValue, -2, -2, -2, -2);
+        }
+
         // Call Row Rendered event
         $this->rowRendered();
     }
@@ -2676,6 +2708,7 @@ SORTHTML;
                     $doc->exportCaption($this->monto_base_igtf);
                     $doc->exportCaption($this->monto_igtf);
                     $doc->exportCaption($this->pago_premio);
+                    $doc->exportCaption($this->igtf_alicuota);
                 }
                 $doc->endExportRow();
             }
@@ -2755,6 +2788,7 @@ SORTHTML;
                         $doc->exportField($this->monto_base_igtf);
                         $doc->exportField($this->monto_igtf);
                         $doc->exportField($this->pago_premio);
+                        $doc->exportField($this->igtf_alicuota);
                     }
                     $doc->endExportRow($rowCnt);
                 }
@@ -3021,7 +3055,7 @@ SORTHTML;
     	// Enter your code here
     	// To cancel, set return value to FALSE
     	$sql = "SELECT valor1 FROM parametro WHERE codigo = '006' AND valor2 = 'default';";
-    	$moneda = ExecuteScalar($sql);
+    	$moneda =  ExecuteScalar($sql);
     	$rsnew["moneda"] = $moneda;
         $sql = "SELECT tasa FROM tasa_usd
         		WHERE moneda = '$moneda' ORDER BY id DESC LIMIT 0, 1;";
@@ -3056,26 +3090,9 @@ SORTHTML;
     		}
     		break;
     	case "TDCFCV":
-    		// Valido cierre de facturación
-    		$sql = "SELECT DISTINCT cerrado AS cerrado FROM salidas WHERE YEAR(fecha) = " . intval(date("Y")) . " AND MONTH(fecha) = " . intval(date("m")) . ";";
-    		if($row = ExecuteRow($sql)) {
-    			if($row["cerrado"] == "S") {
-    				$this->CancelMessage = "El mes en el que se va a crear la factura est&aacute; cerrado. Verifique!";
-    				return FALSE;
-    			}
-    		}
-
-    		// Tomo el número de días de crédito por defecto
-    		$sql = "SELECT valor1, valor2, valor3 FROM parametro WHERE codigo = '007';";
-    		$row = ExecuteRow($sql);
-    		$nota = "Crédito a " . $row["valor1"] . " " . $row["valor2"];
-    		$rsnew["nota"] = $nota;
-
-    		/*
-    		$sql = "SELECT valor1 FROM parametro WHERE codigo = '006';";
-    		$moneda = ExecuteScalar($sql);
+    		$moneda = "Bs.";
     		$rsnew["moneda"] = $moneda;
-    		*/
+    		$rsnew["igtf_alicuota"] = 3;
     		break;
     	case "TDCASA":
     		$rsnew["nro_documento"] = str_pad($consecutivo, 7, "0", STR_PAD_LEFT);
@@ -3112,6 +3129,7 @@ SORTHTML;
     		ActualizarTotalFacturaVenta($rsnew["id"], $rsnew["tipo_documento"]);
     		break;
     	case "TDCFCV":
+    		/*
     		switch($rsnew["documento"]) {
     		case "FC":
     			$codigo = "003";
@@ -3167,6 +3185,7 @@ SORTHTML;
     		$sql = "UPDATE salidas SET nro_documento='$factura', nro_control = '$facturaCTRL'  
     				WHERE id = '" . $rsnew["id"] . "';";
     		Execute($sql);
+    		*/
     		break;
     	case "TDCASA":
     		break;
@@ -3239,6 +3258,8 @@ SORTHTML;
     			$rsnew["monto_igtf"] = 0.00;
     			$rsnew["monto_base_igtf"] = 0.00; 
     		}
+    		$moneda = "Bs.";
+    		$rsnew["moneda"] = $moneda;
     	}
     	if($rsold["tipo_documento"] == "TDCNET") {
     		if($rsold["estatus"] != $rsnew["estatus"]) {

@@ -31,6 +31,8 @@ class ViewSaldos2 extends DbTable
     public $nombre;
     public $ci_rif;
     public $codigo;
+    public $telefono1;
+    public $telefono2;
     public $saldo;
 
     // Page ID
@@ -85,6 +87,18 @@ class ViewSaldos2 extends DbTable
         $this->codigo->Sortable = true; // Allow sort
         $this->codigo->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->codigo->Param, "CustomMsg");
         $this->Fields['codigo'] = &$this->codigo;
+
+        // telefono1
+        $this->telefono1 = new DbField('view_saldos2', 'view_saldos2', 'x_telefono1', 'telefono1', '`telefono1`', '`telefono1`', 200, 20, -1, false, '`telefono1`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->telefono1->Sortable = true; // Allow sort
+        $this->telefono1->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->telefono1->Param, "CustomMsg");
+        $this->Fields['telefono1'] = &$this->telefono1;
+
+        // telefono2
+        $this->telefono2 = new DbField('view_saldos2', 'view_saldos2', 'x_telefono2', 'telefono2', '`telefono2`', '`telefono2`', 200, 20, -1, false, '`telefono2`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->telefono2->Sortable = true; // Allow sort
+        $this->telefono2->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->telefono2->Param, "CustomMsg");
+        $this->Fields['telefono2'] = &$this->telefono2;
 
         // saldo
         $this->saldo = new DbField('view_saldos2', 'view_saldos2', 'x_saldo', 'saldo', '`saldo`', '`saldo`', 131, 36, -1, false, '`saldo`', false, false, false, 'FORMATTED TEXT', 'TEXT');
@@ -503,6 +517,8 @@ class ViewSaldos2 extends DbTable
         $this->nombre->DbValue = $row['nombre'];
         $this->ci_rif->DbValue = $row['ci_rif'];
         $this->codigo->DbValue = $row['codigo'];
+        $this->telefono1->DbValue = $row['telefono1'];
+        $this->telefono2->DbValue = $row['telefono2'];
         $this->saldo->DbValue = $row['saldo'];
     }
 
@@ -781,6 +797,8 @@ SORTHTML;
         $this->nombre->setDbValue($row['nombre']);
         $this->ci_rif->setDbValue($row['ci_rif']);
         $this->codigo->setDbValue($row['codigo']);
+        $this->telefono1->setDbValue($row['telefono1']);
+        $this->telefono2->setDbValue($row['telefono2']);
         $this->saldo->setDbValue($row['saldo']);
     }
 
@@ -800,6 +818,10 @@ SORTHTML;
 
         // codigo
 
+        // telefono1
+
+        // telefono2
+
         // saldo
 
         // nombre
@@ -813,6 +835,14 @@ SORTHTML;
         // codigo
         $this->codigo->ViewValue = $this->codigo->CurrentValue;
         $this->codigo->ViewCustomAttributes = "";
+
+        // telefono1
+        $this->telefono1->ViewValue = $this->telefono1->CurrentValue;
+        $this->telefono1->ViewCustomAttributes = "";
+
+        // telefono2
+        $this->telefono2->ViewValue = $this->telefono2->CurrentValue;
+        $this->telefono2->ViewCustomAttributes = "";
 
         // saldo
         $this->saldo->ViewValue = $this->saldo->CurrentValue;
@@ -833,6 +863,16 @@ SORTHTML;
         $this->codigo->LinkCustomAttributes = "";
         $this->codigo->HrefValue = "";
         $this->codigo->TooltipValue = "";
+
+        // telefono1
+        $this->telefono1->LinkCustomAttributes = "";
+        $this->telefono1->HrefValue = "";
+        $this->telefono1->TooltipValue = "";
+
+        // telefono2
+        $this->telefono2->LinkCustomAttributes = "";
+        $this->telefono2->HrefValue = "";
+        $this->telefono2->TooltipValue = "";
 
         // saldo
         $this->saldo->LinkCustomAttributes = "";
@@ -881,6 +921,24 @@ SORTHTML;
         $this->codigo->EditValue = $this->codigo->CurrentValue;
         $this->codigo->PlaceHolder = RemoveHtml($this->codigo->caption());
 
+        // telefono1
+        $this->telefono1->EditAttrs["class"] = "form-control";
+        $this->telefono1->EditCustomAttributes = "";
+        if (!$this->telefono1->Raw) {
+            $this->telefono1->CurrentValue = HtmlDecode($this->telefono1->CurrentValue);
+        }
+        $this->telefono1->EditValue = $this->telefono1->CurrentValue;
+        $this->telefono1->PlaceHolder = RemoveHtml($this->telefono1->caption());
+
+        // telefono2
+        $this->telefono2->EditAttrs["class"] = "form-control";
+        $this->telefono2->EditCustomAttributes = "";
+        if (!$this->telefono2->Raw) {
+            $this->telefono2->CurrentValue = HtmlDecode($this->telefono2->CurrentValue);
+        }
+        $this->telefono2->EditValue = $this->telefono2->CurrentValue;
+        $this->telefono2->PlaceHolder = RemoveHtml($this->telefono2->caption());
+
         // saldo
         $this->saldo->EditAttrs["class"] = "form-control";
         $this->saldo->EditCustomAttributes = "";
@@ -921,11 +979,15 @@ SORTHTML;
                     $doc->exportCaption($this->nombre);
                     $doc->exportCaption($this->ci_rif);
                     $doc->exportCaption($this->codigo);
+                    $doc->exportCaption($this->telefono1);
+                    $doc->exportCaption($this->telefono2);
                     $doc->exportCaption($this->saldo);
                 } else {
                     $doc->exportCaption($this->nombre);
                     $doc->exportCaption($this->ci_rif);
                     $doc->exportCaption($this->codigo);
+                    $doc->exportCaption($this->telefono1);
+                    $doc->exportCaption($this->telefono2);
                     $doc->exportCaption($this->saldo);
                 }
                 $doc->endExportRow();
@@ -959,11 +1021,15 @@ SORTHTML;
                         $doc->exportField($this->nombre);
                         $doc->exportField($this->ci_rif);
                         $doc->exportField($this->codigo);
+                        $doc->exportField($this->telefono1);
+                        $doc->exportField($this->telefono2);
                         $doc->exportField($this->saldo);
                     } else {
                         $doc->exportField($this->nombre);
                         $doc->exportField($this->ci_rif);
                         $doc->exportField($this->codigo);
+                        $doc->exportField($this->telefono1);
+                        $doc->exportField($this->telefono2);
                         $doc->exportField($this->saldo);
                     }
                     $doc->endExportRow($rowCnt);

@@ -924,7 +924,10 @@ $pdf->Ln(6);
 //				CONCAT('EXCEDENTE EN PAGO', IFNULL(a.nota, '')), 
 $sql = "SELECT 
 			DATE_FORMAT(a.fecha, '%d/%m/%Y') AS fecha, 
-			CONCAT(b.nombre, ' - ', SUBSTRING(IFNULL(a.nota, ''), 45, 30)) AS cliente, 
+			-- CONCAT(b.nombre, ' - ', SUBSTRING(IFNULL(a.nota, ''), 45, 30)) AS cliente, 
+			CONCAT(b.nombre, IF(RTRIM(IFNULL(a.nota, ''))<>'', CONCAT(' - ', SUBSTRING(IFNULL(a.nota, ''), 45, 30)), ''), 
+			IF(a.metodo_pago='EE', CONCAT(' - ', (SELECT nro_documento FROM salidas WHERE id = IFNULL(a.nota_entrega, 0))), '')
+			) AS cliente, 
 			IF(a.metodo_pago='RC', 
 				'EXCEDENTE EN PAGO',  
 				IF(a.metodo_pago='EE' OR a.metodo_pago='PF' OR a.metodo_pago='PC' OR a.metodo_pago='DV' OR a.metodo_pago='NC' OR a.metodo_pago='ND', 
@@ -1025,7 +1028,7 @@ $sql = "SELECT
 		UNION ALL 
 		SELECT 
 			DATE_FORMAT(fecha, '%d/%m/%Y') AS fecha, 
-			(SELECT cc.nombre FROM salidas AS ss JOIN cliente AS cc ON cc.id = ss.cliente WHERE ss.id  = id_documento) AS cliente, 
+			CONCAT((SELECT cc.nombre FROM salidas AS ss JOIN cliente AS cc ON cc.id = ss.cliente WHERE ss.id  = id_documento), ' - ', nro_documento) AS cliente, 
 			'PAGO MOVIL ESCALA DE EXITO' AS metodo_pago, 
 			nro_documento AS referencia, 'USD' AS moneda, 
 			monto_pm AS monto_moneda, 

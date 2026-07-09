@@ -44,6 +44,7 @@ if($deci > 0) $cantidad++;
 
 $limite = 0;
 for($xy = 0; $xy < $cantidad; $xy++) {
+	/*
 	// Tomo el siguiente número de factura
 	$sql = "SELECT valor1, valor2, valor3 FROM parametro WHERE codigo = '003';";
 	$row = ExecuteRow($sql);
@@ -65,6 +66,10 @@ for($xy = 0; $xy < $cantidad; $xy++) {
 	$sql = "UPDATE parametro SET valor1='$numero' 
 			WHERE codigo = '030';";
 	Execute($sql);
+	*/
+
+	$factura = "";
+	$facturaCTRL = "";
 	
 	/**** Almacen por defecto ****/
 	$sql = "SELECT valor1 AS almacen FROM parametro WHERE codigo = '002';";
@@ -79,13 +84,13 @@ for($xy = 0; $xy < $cantidad; $xy++) {
 				cliente, nro_documento,
 				nota, estatus,
 				id_documento_padre, asesor, documento, dias_credito,
-				nro_control, moneda, tasa_dia, pagado, nro_despacho)
+				nro_control, moneda, tasa_dia, pagado, nro_despacho, igtf_alicuota)
 			SELECT 
 				NULL, 'TDCFCV', '" . CurrentUserName() . "', NOW(),
 				cliente, '$factura' AS factura,
 				'$nota' AS nota, 
 				'NUEVO' AS estatus, id, asesor, 'FC', $dias_credito, '$facturaCTRL', '$moneda', $tasa, 'S',
-				nro_documento 
+				nro_documento, 3 
 			FROM salidas 
 			WHERE id = '$id';";
 	ExecuteScalar($sql);

@@ -19,11 +19,12 @@ if(strlen($txtNota) < 20) {
 else {
   $id_old = $id;
 
-  $sql = "SELECT cliente, IFNULL(descuento, 0) AS descuento, nro_documento FROM salidas WHERE id = $id;";
+  $sql = "SELECT cliente, IFNULL(descuento, 0) AS descuento, nro_documento, IFNULL(pago_divisa, 'N') AS pago_divisa FROM salidas WHERE id = $id;";
   $row = ExecuteRow($sql);
   $cliente = $row["cliente"];
   $descuento = $row["descuento"];
   $nro_documento = $row["nro_documento"];
+  $pago_divisa = $row["pago_divisa"];
 		
 
   /**** Almacen por defecto ****/
@@ -127,7 +128,7 @@ else {
         $monto_usd = $monto_moneda;
         $username = CurrentUserName();
 
-        if($descuento >= 25) {
+        if($descuento >= 25 || $pago_divisa == "S") {
             $sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono2 WHERE 1;";
             $nro_recibo = ExecuteScalar($sql);
 

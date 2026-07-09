@@ -1307,6 +1307,104 @@ return function (App $app) {
         }
     );
 
+    // pagos_movil_ne
+    $app->any('/PagosMovilNeList[/{id}]', PagosMovilNeController::class . ':list')->add(PermissionMiddleware::class)->setName('PagosMovilNeList-pagos_movil_ne-list'); // list
+    $app->any('/PagosMovilNeAdd[/{id}]', PagosMovilNeController::class . ':add')->add(PermissionMiddleware::class)->setName('PagosMovilNeAdd-pagos_movil_ne-add'); // add
+    $app->any('/PagosMovilNeView[/{id}]', PagosMovilNeController::class . ':view')->add(PermissionMiddleware::class)->setName('PagosMovilNeView-pagos_movil_ne-view'); // view
+    $app->any('/PagosMovilNeEdit[/{id}]', PagosMovilNeController::class . ':edit')->add(PermissionMiddleware::class)->setName('PagosMovilNeEdit-pagos_movil_ne-edit'); // edit
+    $app->any('/PagosMovilNeDelete[/{id}]', PagosMovilNeController::class . ':delete')->add(PermissionMiddleware::class)->setName('PagosMovilNeDelete-pagos_movil_ne-delete'); // delete
+    $app->group(
+        '/pagos_movil_ne',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '[/{id}]', PagosMovilNeController::class . ':list')->add(PermissionMiddleware::class)->setName('pagos_movil_ne/list-pagos_movil_ne-list-2'); // list
+            $group->any('/' . Config("ADD_ACTION") . '[/{id}]', PagosMovilNeController::class . ':add')->add(PermissionMiddleware::class)->setName('pagos_movil_ne/add-pagos_movil_ne-add-2'); // add
+            $group->any('/' . Config("VIEW_ACTION") . '[/{id}]', PagosMovilNeController::class . ':view')->add(PermissionMiddleware::class)->setName('pagos_movil_ne/view-pagos_movil_ne-view-2'); // view
+            $group->any('/' . Config("EDIT_ACTION") . '[/{id}]', PagosMovilNeController::class . ':edit')->add(PermissionMiddleware::class)->setName('pagos_movil_ne/edit-pagos_movil_ne-edit-2'); // edit
+            $group->any('/' . Config("DELETE_ACTION") . '[/{id}]', PagosMovilNeController::class . ':delete')->add(PermissionMiddleware::class)->setName('pagos_movil_ne/delete-pagos_movil_ne-delete-2'); // delete
+        }
+    );
+
+    // view_movimiento_abono_bs
+    $app->any('/ViewMovimientoAbonoBsList[/{id}]', ViewMovimientoAbonoBsController::class . ':list')->add(PermissionMiddleware::class)->setName('ViewMovimientoAbonoBsList-view_movimiento_abono_bs-list'); // list
+    $app->group(
+        '/view_movimiento_abono_bs',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '[/{id}]', ViewMovimientoAbonoBsController::class . ':list')->add(PermissionMiddleware::class)->setName('view_movimiento_abono_bs/list-view_movimiento_abono_bs-list-2'); // list
+        }
+    );
+
+    // view_movimiento_abono_usd
+    $app->any('/ViewMovimientoAbonoUsdList[/{id}]', ViewMovimientoAbonoUsdController::class . ':list')->add(PermissionMiddleware::class)->setName('ViewMovimientoAbonoUsdList-view_movimiento_abono_usd-list'); // list
+    $app->group(
+        '/view_movimiento_abono_usd',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '[/{id}]', ViewMovimientoAbonoUsdController::class . ':list')->add(PermissionMiddleware::class)->setName('view_movimiento_abono_usd/list-view_movimiento_abono_usd-list-2'); // list
+        }
+    );
+
+    // view_movimiento_puntos
+    $app->any('/ViewMovimientoPuntosList[/{id}]', ViewMovimientoPuntosController::class . ':list')->add(PermissionMiddleware::class)->setName('ViewMovimientoPuntosList-view_movimiento_puntos-list'); // list
+    $app->group(
+        '/view_movimiento_puntos',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '[/{id}]', ViewMovimientoPuntosController::class . ':list')->add(PermissionMiddleware::class)->setName('view_movimiento_puntos/list-view_movimiento_puntos-list-2'); // list
+        }
+    );
+
+    // view_puntos_saldo_cliente
+    $app->any('/ViewPuntosSaldoClienteList', ViewPuntosSaldoClienteController::class . ':list')->add(PermissionMiddleware::class)->setName('ViewPuntosSaldoClienteList-view_puntos_saldo_cliente-list'); // list
+    $app->group(
+        '/view_puntos_saldo_cliente',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '', ViewPuntosSaldoClienteController::class . ':list')->add(PermissionMiddleware::class)->setName('view_puntos_saldo_cliente/list-view_puntos_saldo_cliente-list-2'); // list
+        }
+    );
+
+    // view_recarga2_saldo_usd_cliente
+    $app->any('/ViewRecarga2SaldoUsdClienteList', ViewRecarga2SaldoUsdClienteController::class . ':list')->add(PermissionMiddleware::class)->setName('ViewRecarga2SaldoUsdClienteList-view_recarga2_saldo_usd_cliente-list'); // list
+    $app->group(
+        '/view_recarga2_saldo_usd_cliente',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '', ViewRecarga2SaldoUsdClienteController::class . ':list')->add(PermissionMiddleware::class)->setName('view_recarga2_saldo_usd_cliente/list-view_recarga2_saldo_usd_cliente-list-2'); // list
+        }
+    );
+
+    // view_recarga_saldo_bs_cliente
+    $app->any('/ViewRecargaSaldoBsClienteList', ViewRecargaSaldoBsClienteController::class . ':list')->add(PermissionMiddleware::class)->setName('ViewRecargaSaldoBsClienteList-view_recarga_saldo_bs_cliente-list'); // list
+    $app->group(
+        '/view_recarga_saldo_bs_cliente',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '', ViewRecargaSaldoBsClienteController::class . ':list')->add(PermissionMiddleware::class)->setName('view_recarga_saldo_bs_cliente/list-view_recarga_saldo_bs_cliente-list-2'); // list
+        }
+    );
+
+    // view_tienda
+    $app->any('/ViewTiendaList', ViewTiendaController::class . ':list')->add(PermissionMiddleware::class)->setName('ViewTiendaList-view_tienda-list'); // list
+    $app->group(
+        '/view_tienda',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '', ViewTiendaController::class . ':list')->add(PermissionMiddleware::class)->setName('view_tienda/list-view_tienda-list-2'); // list
+        }
+    );
+
+    // view_ventas_cliente
+    $app->any('/ViewVentasClienteList[/{id}]', ViewVentasClienteController::class . ':list')->add(PermissionMiddleware::class)->setName('ViewVentasClienteList-view_ventas_cliente-list'); // list
+    $app->group(
+        '/view_ventas_cliente',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '[/{id}]', ViewVentasClienteController::class . ':list')->add(PermissionMiddleware::class)->setName('view_ventas_cliente/list-view_ventas_cliente-list-2'); // list
+        }
+    );
+
+    // view_ventas_cliente_detalle
+    $app->any('/ViewVentasClienteDetalleList[/{id}]', ViewVentasClienteDetalleController::class . ':list')->add(PermissionMiddleware::class)->setName('ViewVentasClienteDetalleList-view_ventas_cliente_detalle-list'); // list
+    $app->group(
+        '/view_ventas_cliente_detalle',
+        function (RouteCollectorProxy $group) {
+            $group->any('/' . Config("LIST_ACTION") . '[/{id}]', ViewVentasClienteDetalleController::class . ':list')->add(PermissionMiddleware::class)->setName('view_ventas_cliente_detalle/list-view_ventas_cliente_detalle-list-2'); // list
+        }
+    );
+
     // error
     $app->any('/error', OthersController::class . ':error')->add(PermissionMiddleware::class)->setName('error');
 

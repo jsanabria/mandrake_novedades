@@ -139,6 +139,96 @@ if($sw) {
 		}
 	}
 
+    ////////////////
+    /****** Sincronizo fotos de artículos ********/
+
+    echo '<div class="alert alert-info">
+            Iniciando sincronización de fotos de artículos...
+          </div>';
+
+    $fotos_json = file_get_contents("$url/wssync_servidor/syncFotosAPI.php?user=365&dbName=$dbName&app=manifest");
+
+    $decoded_json = json_decode($fotos_json, true);
+
+    if (!$decoded_json || !isset($decoded_json["success"]) || !$decoded_json["success"]) {
+        echo '<div class="alert alert-warning">
+                No se pudo obtener el manifiesto de fotos desde el servidor.
+              </div>';
+    } else {
+
+        $listaFotos = $decoded_json["listaFotos"];
+
+        $totalFotos = count($listaFotos);
+        $fotosActualizadas = 0;
+        $fotosSinCambios = 0;
+        $fotosNoEncontradas = 0;
+
+        foreach ($listaFotos as $key => $value) {
+
+            $codigo_ims = str_replace("'", "\\'", $value["codigo_ims"]);
+            $foto2_hash_servidor = $value["foto2_hash"];
+            $foto2_tipo = str_replace("'", "\\'", $value["foto2_tipo"]);
+            $foto2_nombre = str_replace("'", "\\'", $value["foto2_nombre"]);
+            $foto2_size = intval($value["foto2_size"]);
+            $foto2_updated_at = $value["foto2_updated_at"];
+
+            $sql = "SELECT id, foto2_hash 
+                    FROM articulo 
+                    WHERE codigo_ims = '$codigo_ims' 
+                    LIMIT 1";
+
+            if ($row = ExecuteRow($sql)) {
+
+                $idArticulo = intval($row["id"]);
+                $foto2_hash_local = $row["foto2_hash"];
+
+                if ($foto2_hash_local != $foto2_hash_servidor) {
+
+                    $urlImagen = "$url/wssync_servidor/syncFotosAPI.php?user=365&dbName=$dbName&app=image&codigo_ims=" . urlencode($codigo_ims);
+
+                    $imagenBinaria = file_get_contents($urlImagen);
+
+                    if ($imagenBinaria !== false && strlen($imagenBinaria) > 0) {
+
+                        $imagenBinaria = AdjustSql($imagenBinaria);
+
+                        $sql = "UPDATE articulo
+                                SET 
+                                    foto2 = '$imagenBinaria',
+                                    foto2_tipo = '$foto2_tipo',
+                                    foto2_nombre = '$foto2_nombre',
+                                    foto2_size = $foto2_size,
+                                    foto2_hash = '$foto2_hash_servidor',
+                                    foto2_updated_at = '$foto2_updated_at'
+                                WHERE id = $idArticulo";
+
+                        Execute($sql);
+
+                        $fotosActualizadas++;
+
+                    } else {
+                        $fotosNoEncontradas++;
+                    }
+
+                } else {
+                    $fotosSinCambios++;
+                }
+
+            } else {
+                $fotosNoEncontradas++;
+            }
+        }
+
+        echo '<div class="alert alert-success">
+                Sincronización de fotos finalizada.<br>
+                Total revisadas: <b>' . $totalFotos . '</b><br>
+                Actualizadas: <b>' . $fotosActualizadas . '</b><br>
+                Sin cambios: <b>' . $fotosSinCambios . '</b><br>
+                No encontradas/locales sin artículo: <b>' . $fotosNoEncontradas . '</b>
+              </div>';
+    }
+    ////////////////
+
 	/****** Sincronizo los articulos en las tarifas ********/
 	$sql = "TRUNCATE TABLE tarifa_articulo;";
 	Execute($sql);
@@ -202,6 +292,5 @@ if($sw) {
 ///////////////////////////////
 
 ?>
-
 
 <?= GetDebugMessage() ?>

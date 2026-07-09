@@ -525,6 +525,7 @@ class SalidasEdit extends Salidas
         $this->monto_base_igtf->setVisibility();
         $this->monto_igtf->Visible = false;
         $this->pago_premio->Visible = false;
+        $this->igtf_alicuota->Visible = false;
         $this->hideFieldsForAddEdit();
         $this->tipo_documento->Required = false;
         $this->documento->Required = false;
@@ -1099,6 +1100,7 @@ class SalidasEdit extends Salidas
         $this->monto_base_igtf->setDbValue($row['monto_base_igtf']);
         $this->monto_igtf->setDbValue($row['monto_igtf']);
         $this->pago_premio->setDbValue($row['pago_premio']);
+        $this->igtf_alicuota->setDbValue($row['igtf_alicuota']);
     }
 
     // Return a row with default values
@@ -1155,6 +1157,7 @@ class SalidasEdit extends Salidas
         $row['monto_base_igtf'] = null;
         $row['monto_igtf'] = null;
         $row['pago_premio'] = null;
+        $row['igtf_alicuota'] = null;
         return $row;
     }
 
@@ -1315,6 +1318,8 @@ class SalidasEdit extends Salidas
         // monto_igtf
 
         // pago_premio
+
+        // igtf_alicuota
         if ($this->RowType == ROWTYPE_VIEW) {
             // tipo_documento
             $this->tipo_documento->ViewValue = $this->tipo_documento->CurrentValue;
@@ -1577,6 +1582,11 @@ class SalidasEdit extends Salidas
                 $this->pago_premio->ViewValue = null;
             }
             $this->pago_premio->ViewCustomAttributes = "";
+
+            // igtf_alicuota
+            $this->igtf_alicuota->ViewValue = $this->igtf_alicuota->CurrentValue;
+            $this->igtf_alicuota->ViewValue = FormatNumber($this->igtf_alicuota->ViewValue, 2, -2, -2, -2);
+            $this->igtf_alicuota->ViewCustomAttributes = "";
 
             // tipo_documento
             $this->tipo_documento->LinkCustomAttributes = "";

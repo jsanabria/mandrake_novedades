@@ -64,6 +64,12 @@ class Articulo extends DbTable
     public $puntos_ventas;
     public $puntos_premio;
     public $sincroniza;
+    public $foto2;
+    public $foto2_tipo;
+    public $foto2_nombre;
+    public $foto2_size;
+    public $foto2_hash;
+    public $foto2_updated_at;
 
     // Page ID
     public $PageID = ""; // To be overridden by subclass
@@ -101,7 +107,7 @@ class Articulo extends DbTable
         $this->BasicSearch = new BasicSearch($this->TableVar);
 
         // id
-        $this->id = new DbField('articulo', 'articulo', 'x_id', 'id', '`id`', '`id`', 19, 11, -1, false, '`id`', false, false, false, 'FORMATTED TEXT', 'NO');
+        $this->id = new DbField('articulo', 'articulo', 'x_id', 'id', '`id`', '`id`', 19, 10, -1, false, '`id`', false, false, false, 'FORMATTED TEXT', 'NO');
         $this->id->IsAutoIncrement = true; // Autoincrement field
         $this->id->IsPrimaryKey = true; // Primary key field
         $this->id->IsForeignKey = true; // Foreign key field
@@ -346,6 +352,44 @@ class Articulo extends DbTable
         $this->sincroniza->OptionCount = 2;
         $this->sincroniza->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->sincroniza->Param, "CustomMsg");
         $this->Fields['sincroniza'] = &$this->sincroniza;
+
+        // foto2
+        $this->foto2 = new DbField('articulo', 'articulo', 'x_foto2', 'foto2', '`foto2`', '`foto2`', 205, 0, -1, true, '`foto2`', false, false, false, 'IMAGE', 'FILE');
+        $this->foto2->Sortable = true; // Allow sort
+        $this->foto2->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->foto2->Param, "CustomMsg");
+        $this->Fields['foto2'] = &$this->foto2;
+
+        // foto2_tipo
+        $this->foto2_tipo = new DbField('articulo', 'articulo', 'x_foto2_tipo', 'foto2_tipo', '`foto2_tipo`', '`foto2_tipo`', 200, 100, -1, false, '`foto2_tipo`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->foto2_tipo->Sortable = true; // Allow sort
+        $this->foto2_tipo->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->foto2_tipo->Param, "CustomMsg");
+        $this->Fields['foto2_tipo'] = &$this->foto2_tipo;
+
+        // foto2_nombre
+        $this->foto2_nombre = new DbField('articulo', 'articulo', 'x_foto2_nombre', 'foto2_nombre', '`foto2_nombre`', '`foto2_nombre`', 200, 255, -1, false, '`foto2_nombre`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->foto2_nombre->Sortable = true; // Allow sort
+        $this->foto2_nombre->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->foto2_nombre->Param, "CustomMsg");
+        $this->Fields['foto2_nombre'] = &$this->foto2_nombre;
+
+        // foto2_size
+        $this->foto2_size = new DbField('articulo', 'articulo', 'x_foto2_size', 'foto2_size', '`foto2_size`', '`foto2_size`', 19, 10, -1, false, '`foto2_size`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->foto2_size->Sortable = true; // Allow sort
+        $this->foto2_size->DefaultErrorMessage = $Language->phrase("IncorrectInteger");
+        $this->foto2_size->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->foto2_size->Param, "CustomMsg");
+        $this->Fields['foto2_size'] = &$this->foto2_size;
+
+        // foto2_hash
+        $this->foto2_hash = new DbField('articulo', 'articulo', 'x_foto2_hash', 'foto2_hash', '`foto2_hash`', '`foto2_hash`', 200, 64, -1, false, '`foto2_hash`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->foto2_hash->Sortable = true; // Allow sort
+        $this->foto2_hash->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->foto2_hash->Param, "CustomMsg");
+        $this->Fields['foto2_hash'] = &$this->foto2_hash;
+
+        // foto2_updated_at
+        $this->foto2_updated_at = new DbField('articulo', 'articulo', 'x_foto2_updated_at', 'foto2_updated_at', '`foto2_updated_at`', CastDateFieldForLike("`foto2_updated_at`", 0, "DB"), 135, 19, 0, false, '`foto2_updated_at`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->foto2_updated_at->Sortable = true; // Allow sort
+        $this->foto2_updated_at->DefaultErrorMessage = str_replace("%s", $GLOBALS["DATE_FORMAT"], $Language->phrase("IncorrectDate"));
+        $this->foto2_updated_at->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->foto2_updated_at->Param, "CustomMsg");
+        $this->Fields['foto2_updated_at'] = &$this->foto2_updated_at;
     }
 
     // Field Visibility
@@ -933,6 +977,12 @@ class Articulo extends DbTable
         $this->puntos_ventas->DbValue = $row['puntos_ventas'];
         $this->puntos_premio->DbValue = $row['puntos_premio'];
         $this->sincroniza->DbValue = $row['sincroniza'];
+        $this->foto2->Upload->DbValue = $row['foto2'];
+        $this->foto2_tipo->DbValue = $row['foto2_tipo'];
+        $this->foto2_nombre->DbValue = $row['foto2_nombre'];
+        $this->foto2_size->DbValue = $row['foto2_size'];
+        $this->foto2_hash->DbValue = $row['foto2_hash'];
+        $this->foto2_updated_at->DbValue = $row['foto2_updated_at'];
     }
 
     // Delete uploaded files
@@ -1296,6 +1346,15 @@ SORTHTML;
         $this->puntos_ventas->setDbValue($row['puntos_ventas']);
         $this->puntos_premio->setDbValue($row['puntos_premio']);
         $this->sincroniza->setDbValue($row['sincroniza']);
+        $this->foto2->Upload->DbValue = $row['foto2'];
+        if (is_resource($this->foto2->Upload->DbValue) && get_resource_type($this->foto2->Upload->DbValue) == "stream") { // Byte array
+            $this->foto2->Upload->DbValue = stream_get_contents($this->foto2->Upload->DbValue);
+        }
+        $this->foto2_tipo->setDbValue($row['foto2_tipo']);
+        $this->foto2_nombre->setDbValue($row['foto2_nombre']);
+        $this->foto2_size->setDbValue($row['foto2_size']);
+        $this->foto2_hash->setDbValue($row['foto2_hash']);
+        $this->foto2_updated_at->setDbValue($row['foto2_updated_at']);
     }
 
     // Render list row values
@@ -1363,6 +1422,18 @@ SORTHTML;
         // puntos_premio
 
         // sincroniza
+
+        // foto2
+
+        // foto2_tipo
+
+        // foto2_nombre
+
+        // foto2_size
+
+        // foto2_hash
+
+        // foto2_updated_at
 
         // id
         $this->id->ViewValue = $this->id->CurrentValue;
@@ -1625,6 +1696,41 @@ SORTHTML;
         }
         $this->sincroniza->ViewCustomAttributes = "";
 
+        // foto2
+        if (!EmptyValue($this->foto2->Upload->DbValue)) {
+            $this->foto2->ImageWidth = 120;
+            $this->foto2->ImageHeight = 120;
+            $this->foto2->ImageAlt = $this->foto2->alt();
+            $this->foto2->ViewValue = $this->id->CurrentValue;
+            $this->foto2->IsBlobImage = IsImageFile(ContentExtension($this->foto2->Upload->DbValue));
+            $this->foto2->Upload->FileName = $this->foto2_nombre->CurrentValue;
+        } else {
+            $this->foto2->ViewValue = "";
+        }
+        $this->foto2->ViewCustomAttributes = "";
+
+        // foto2_tipo
+        $this->foto2_tipo->ViewValue = $this->foto2_tipo->CurrentValue;
+        $this->foto2_tipo->ViewCustomAttributes = "";
+
+        // foto2_nombre
+        $this->foto2_nombre->ViewValue = $this->foto2_nombre->CurrentValue;
+        $this->foto2_nombre->ViewCustomAttributes = "";
+
+        // foto2_size
+        $this->foto2_size->ViewValue = $this->foto2_size->CurrentValue;
+        $this->foto2_size->ViewValue = FormatNumber($this->foto2_size->ViewValue, 0, -2, -2, -2);
+        $this->foto2_size->ViewCustomAttributes = "";
+
+        // foto2_hash
+        $this->foto2_hash->ViewValue = $this->foto2_hash->CurrentValue;
+        $this->foto2_hash->ViewCustomAttributes = "";
+
+        // foto2_updated_at
+        $this->foto2_updated_at->ViewValue = $this->foto2_updated_at->CurrentValue;
+        $this->foto2_updated_at->ViewValue = FormatDateTime($this->foto2_updated_at->ViewValue, 0);
+        $this->foto2_updated_at->ViewCustomAttributes = "";
+
         // id
         $this->id->LinkCustomAttributes = "";
         $this->id->HrefValue = "";
@@ -1780,6 +1886,55 @@ SORTHTML;
         $this->sincroniza->LinkCustomAttributes = "";
         $this->sincroniza->HrefValue = "";
         $this->sincroniza->TooltipValue = "";
+
+        // foto2
+        $this->foto2->LinkCustomAttributes = "";
+        if (!empty($this->foto2->Upload->DbValue)) {
+            $this->foto2->HrefValue = GetFileUploadUrl($this->foto2, $this->id->CurrentValue);
+            $this->foto2->LinkAttrs["target"] = "_blank";
+            if ($this->foto2->IsBlobImage && empty($this->foto2->LinkAttrs["target"])) {
+                $this->foto2->LinkAttrs["target"] = "_blank";
+            }
+            if ($this->isExport()) {
+                $this->foto2->HrefValue = FullUrl($this->foto2->HrefValue, "href");
+            }
+        } else {
+            $this->foto2->HrefValue = "";
+        }
+        $this->foto2->ExportHrefValue = GetFileUploadUrl($this->foto2, $this->id->CurrentValue);
+        $this->foto2->TooltipValue = "";
+        if ($this->foto2->UseColorbox) {
+            if (EmptyValue($this->foto2->TooltipValue)) {
+                $this->foto2->LinkAttrs["title"] = $Language->phrase("ViewImageGallery");
+            }
+            $this->foto2->LinkAttrs["data-rel"] = "articulo_x_foto2";
+            $this->foto2->LinkAttrs->appendClass("ew-lightbox");
+        }
+
+        // foto2_tipo
+        $this->foto2_tipo->LinkCustomAttributes = "";
+        $this->foto2_tipo->HrefValue = "";
+        $this->foto2_tipo->TooltipValue = "";
+
+        // foto2_nombre
+        $this->foto2_nombre->LinkCustomAttributes = "";
+        $this->foto2_nombre->HrefValue = "";
+        $this->foto2_nombre->TooltipValue = "";
+
+        // foto2_size
+        $this->foto2_size->LinkCustomAttributes = "";
+        $this->foto2_size->HrefValue = "";
+        $this->foto2_size->TooltipValue = "";
+
+        // foto2_hash
+        $this->foto2_hash->LinkCustomAttributes = "";
+        $this->foto2_hash->HrefValue = "";
+        $this->foto2_hash->TooltipValue = "";
+
+        // foto2_updated_at
+        $this->foto2_updated_at->LinkCustomAttributes = "";
+        $this->foto2_updated_at->HrefValue = "";
+        $this->foto2_updated_at->TooltipValue = "";
 
         // Call Row Rendered event
         $this->rowRendered();
@@ -2012,6 +2167,62 @@ SORTHTML;
         $this->sincroniza->EditValue = $this->sincroniza->options(true);
         $this->sincroniza->PlaceHolder = RemoveHtml($this->sincroniza->caption());
 
+        // foto2
+        $this->foto2->EditAttrs["class"] = "form-control";
+        $this->foto2->EditCustomAttributes = "";
+        if (!EmptyValue($this->foto2->Upload->DbValue)) {
+            $this->foto2->ImageWidth = 120;
+            $this->foto2->ImageHeight = 120;
+            $this->foto2->ImageAlt = $this->foto2->alt();
+            $this->foto2->EditValue = $this->id->CurrentValue;
+            $this->foto2->IsBlobImage = IsImageFile(ContentExtension($this->foto2->Upload->DbValue));
+            $this->foto2->Upload->FileName = $this->foto2_nombre->CurrentValue;
+        } else {
+            $this->foto2->EditValue = "";
+        }
+        if (!EmptyValue($this->foto2_nombre->CurrentValue)) {
+            $this->foto2->Upload->FileName = $this->foto2_nombre->CurrentValue;
+        }
+
+        // foto2_tipo
+        $this->foto2_tipo->EditAttrs["class"] = "form-control";
+        $this->foto2_tipo->EditCustomAttributes = "";
+        if (!$this->foto2_tipo->Raw) {
+            $this->foto2_tipo->CurrentValue = HtmlDecode($this->foto2_tipo->CurrentValue);
+        }
+        $this->foto2_tipo->EditValue = $this->foto2_tipo->CurrentValue;
+        $this->foto2_tipo->PlaceHolder = RemoveHtml($this->foto2_tipo->caption());
+
+        // foto2_nombre
+        $this->foto2_nombre->EditAttrs["class"] = "form-control";
+        $this->foto2_nombre->EditCustomAttributes = "";
+        if (!$this->foto2_nombre->Raw) {
+            $this->foto2_nombre->CurrentValue = HtmlDecode($this->foto2_nombre->CurrentValue);
+        }
+        $this->foto2_nombre->EditValue = $this->foto2_nombre->CurrentValue;
+        $this->foto2_nombre->PlaceHolder = RemoveHtml($this->foto2_nombre->caption());
+
+        // foto2_size
+        $this->foto2_size->EditAttrs["class"] = "form-control";
+        $this->foto2_size->EditCustomAttributes = "";
+        $this->foto2_size->EditValue = $this->foto2_size->CurrentValue;
+        $this->foto2_size->PlaceHolder = RemoveHtml($this->foto2_size->caption());
+
+        // foto2_hash
+        $this->foto2_hash->EditAttrs["class"] = "form-control";
+        $this->foto2_hash->EditCustomAttributes = "";
+        if (!$this->foto2_hash->Raw) {
+            $this->foto2_hash->CurrentValue = HtmlDecode($this->foto2_hash->CurrentValue);
+        }
+        $this->foto2_hash->EditValue = $this->foto2_hash->CurrentValue;
+        $this->foto2_hash->PlaceHolder = RemoveHtml($this->foto2_hash->caption());
+
+        // foto2_updated_at
+        $this->foto2_updated_at->EditAttrs["class"] = "form-control";
+        $this->foto2_updated_at->EditCustomAttributes = "";
+        $this->foto2_updated_at->EditValue = FormatDateTime($this->foto2_updated_at->CurrentValue, 8);
+        $this->foto2_updated_at->PlaceHolder = RemoveHtml($this->foto2_updated_at->caption());
+
         // Call Row Rendered event
         $this->rowRendered();
     }
@@ -2046,7 +2257,6 @@ SORTHTML;
                     $doc->exportCaption($this->codigo_de_barra);
                     $doc->exportCaption($this->unidad_medida_defecto);
                     $doc->exportCaption($this->cantidad_por_unidad_medida);
-                    $doc->exportCaption($this->foto);
                     $doc->exportCaption($this->cantidad_minima);
                     $doc->exportCaption($this->cantidad_maxima);
                     $doc->exportCaption($this->cantidad_en_mano);
@@ -2062,6 +2272,10 @@ SORTHTML;
                     $doc->exportCaption($this->puntos_ventas);
                     $doc->exportCaption($this->puntos_premio);
                     $doc->exportCaption($this->sincroniza);
+                    $doc->exportCaption($this->foto2);
+                    $doc->exportCaption($this->foto2_tipo);
+                    $doc->exportCaption($this->foto2_nombre);
+                    $doc->exportCaption($this->foto2_size);
                 } else {
                     $doc->exportCaption($this->id);
                     $doc->exportCaption($this->codigo_ims);
@@ -2090,6 +2304,11 @@ SORTHTML;
                     $doc->exportCaption($this->puntos_ventas);
                     $doc->exportCaption($this->puntos_premio);
                     $doc->exportCaption($this->sincroniza);
+                    $doc->exportCaption($this->foto2_tipo);
+                    $doc->exportCaption($this->foto2_nombre);
+                    $doc->exportCaption($this->foto2_size);
+                    $doc->exportCaption($this->foto2_hash);
+                    $doc->exportCaption($this->foto2_updated_at);
                 }
                 $doc->endExportRow();
             }
@@ -2125,7 +2344,6 @@ SORTHTML;
                         $doc->exportField($this->codigo_de_barra);
                         $doc->exportField($this->unidad_medida_defecto);
                         $doc->exportField($this->cantidad_por_unidad_medida);
-                        $doc->exportField($this->foto);
                         $doc->exportField($this->cantidad_minima);
                         $doc->exportField($this->cantidad_maxima);
                         $doc->exportField($this->cantidad_en_mano);
@@ -2141,6 +2359,10 @@ SORTHTML;
                         $doc->exportField($this->puntos_ventas);
                         $doc->exportField($this->puntos_premio);
                         $doc->exportField($this->sincroniza);
+                        $doc->exportField($this->foto2);
+                        $doc->exportField($this->foto2_tipo);
+                        $doc->exportField($this->foto2_nombre);
+                        $doc->exportField($this->foto2_size);
                     } else {
                         $doc->exportField($this->id);
                         $doc->exportField($this->codigo_ims);
@@ -2169,6 +2391,11 @@ SORTHTML;
                         $doc->exportField($this->puntos_ventas);
                         $doc->exportField($this->puntos_premio);
                         $doc->exportField($this->sincroniza);
+                        $doc->exportField($this->foto2_tipo);
+                        $doc->exportField($this->foto2_nombre);
+                        $doc->exportField($this->foto2_size);
+                        $doc->exportField($this->foto2_hash);
+                        $doc->exportField($this->foto2_updated_at);
                     }
                     $doc->endExportRow($rowCnt);
                 }
@@ -2198,6 +2425,10 @@ SORTHTML;
         if ($fldparm == 'foto') {
             $fldName = "foto";
             $fileNameFld = "foto";
+        } elseif ($fldparm == 'foto2') {
+            $fldName = "foto2";
+            $fileNameFld = "foto2_nombre";
+            $fileTypeFld = "foto2_tipo";
         } else {
             return false; // Incorrect field
         }

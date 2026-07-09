@@ -37,7 +37,8 @@ loadjs.ready("head", function () {
         ["descuento", [], fields.descuento.isInvalid],
         ["activo", [], fields.activo.isInvalid],
         ["puntos_ventas", [], fields.puntos_ventas.isInvalid],
-        ["puntos_premio", [], fields.puntos_premio.isInvalid]
+        ["puntos_premio", [], fields.puntos_premio.isInvalid],
+        ["foto2", [], fields.foto2.isInvalid]
     ]);
 
     // Set invalid fields
@@ -325,6 +326,9 @@ $Page->ListOptions->render("header", "left");
 <?php if ($Page->puntos_premio->Visible) { // puntos_premio ?>
         <th data-name="puntos_premio" class="<?= $Page->puntos_premio->headerCellClass() ?>"><div id="elh_articulo_puntos_premio" class="articulo_puntos_premio"><?= $Page->renderSort($Page->puntos_premio) ?></div></th>
 <?php } ?>
+<?php if ($Page->foto2->Visible) { // foto2 ?>
+        <th data-name="foto2" class="<?= $Page->foto2->headerCellClass() ?>"><div id="elh_articulo_foto2" class="articulo_foto2"><?= $Page->renderSort($Page->foto2) ?></div></th>
+<?php } ?>
 <?php
 // Render list options (header, right)
 $Page->ListOptions->render("header", "right");
@@ -477,6 +481,15 @@ $Page->ListOptions->render("body", "left", $Page->RowCount);
 <span id="el<?= $Page->RowCount ?>_articulo_puntos_premio">
 <span<?= $Page->puntos_premio->viewAttributes() ?>>
 <?= $Page->puntos_premio->getViewValue() ?></span>
+</span>
+</td>
+    <?php } ?>
+    <?php if ($Page->foto2->Visible) { // foto2 ?>
+        <td data-name="foto2" <?= $Page->foto2->cellAttributes() ?>>
+<span id="el<?= $Page->RowCount ?>_articulo_foto2">
+<span>
+<?= GetFileViewTag($Page->foto2, $Page->foto2->getViewValue(), false) ?>
+</span>
 </span>
 </td>
     <?php } ?>

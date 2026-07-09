@@ -206,6 +206,17 @@ return [
     "ya_fue_procesado" => \DI\create(YaFueProcesado::class),
     "view_saldos2" => \DI\create(ViewSaldos2::class),
     "puntos" => \DI\create(Puntos::class),
+    "reporte_z" => \DI\create(ReporteZ::class),
+    "pagos_movil_ne" => \DI\create(PagosMovilNe::class),
+    "view_movimiento_abono_bs" => \DI\create(ViewMovimientoAbonoBs::class),
+    "view_movimiento_abono_usd" => \DI\create(ViewMovimientoAbonoUsd::class),
+    "view_movimiento_puntos" => \DI\create(ViewMovimientoPuntos::class),
+    "view_puntos_saldo_cliente" => \DI\create(ViewPuntosSaldoCliente::class),
+    "view_recarga2_saldo_usd_cliente" => \DI\create(ViewRecarga2SaldoUsdCliente::class),
+    "view_recarga_saldo_bs_cliente" => \DI\create(ViewRecargaSaldoBsCliente::class),
+    "view_tienda" => \DI\create(ViewTienda::class),
+    "view_ventas_cliente" => \DI\create(ViewVentasCliente::class),
+    "view_ventas_cliente_detalle" => \DI\create(ViewVentasClienteDetalle::class),
 
     // User table
     "usertable" => \DI\get("usuario"),

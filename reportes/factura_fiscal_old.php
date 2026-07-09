@@ -1,480 +1,654 @@
 <?php
-session_start(); 
-
+session_start();
 require('rcs/fpdf.php');
 require("../include/connect.php");
 
-//echo exec("FiscalPrinter\FiscalPrinter PR 45 username");
-//die();
+$id = isset($_REQUEST["id"]) ? intval($_REQUEST["id"]) : 0;
+$username = isset($_REQUEST["username"]) ? $_REQUEST["username"] : "";
+$test_fiscal = isset($_REQUEST["test_fiscal"]) ? intval($_REQUEST["test_fiscal"]) : 0;
 
-$id = isset($_REQUEST["id"])?$_REQUEST["id"]:"0";
-$GLOBALS["CurrentUserName"] = isset($_REQUEST["username"])?$_REQUEST["username"]:"";
+// ---------------------------------------------------------------------
+// Configuraci贸n del Motor Fiscal
+// ---------------------------------------------------------------------
+$FISCAL_DIR = "C:\\laragon\\www\\mandrake_novedades\\MandrakeFiscal";
+$FISCAL_EXE = $FISCAL_DIR . "\\FiscalPrinterV2.exe";
+$FISCAL_WORK_DIR = $FISCAL_DIR . "\\Temp";
+$FISCAL_LOG_DIR = $FISCAL_DIR . "\\Logs";
 
-$sql = "SELECT 
-			id, date_format(fecha, '%d/%m/%Y') as fecha, cliente, nro_documento, tipo_documento, estatus, cliente, username, documento, monto_base_igtf     
-		FROM salidas where id = '$id'"; 
-$rs = mysqli_query($link, $sql);
-$row = mysqli_fetch_array($rs);
-$GLOBALS["invoice"] = $row["nro_documento"];
-$GLOBALS["cliente"] = $row["cliente"];
-$GLOBALS["fecha"] = $row["fecha"];
-$GLOBALS["tipo_documento"] = $row["tipo_documento"];
-$GLOBALS["nro_documento"] = $row["nro_documento"];
-$GLOBALS["estatus"] = $row["estatus"];
-$GLOBALS["direccion_cia"] = "";
-$GLOBALS["username"] = $row["username"];
+// Modo seguro para pruebas: genera .dat, llama al motor, muestra respuesta,
+// pero NO actualiza salidas como fiscal real. C谩mbialo a false al pasar a producci贸n.
+$MODO_PRUEBA_FISCAL = false;
 
-$documento = $row["documento"];
+// Debug visual del comando ejecutado
+$DEBUG_FISCAL = true;
+$debug_cmd = "";
+$debug_cwd = "";
+$debug_raw = "";
+$debug_json_error = "";
+$debug_param040 = "";
 
-$username = $GLOBALS["CurrentUserName"];
-
-// exec("C:\Users\Junior\Documents\Visual Studio 2015\Projects\novedades\bin\Debug\Venezuela Demo VB.NET 2.0.exe");
-echo exec("FiscalPrinter\FiscalPrinter $documento $id $username");
-
-die("FiscalPrinter\FiscalPrinter $documento $id $username");
-
-
-$MaquinaFiscal = new DOTNET("MaquinaFiscal, Version=1.0.0.1, Culture=Neutral, PublicKeyToken=642221e538850e80", "MaquinaFiscal.Impresora");
-//$MaquinaFiscal = new DOTNET("MaquinaFiscal, Version=v4.0_1.0.0.1, Culture=Neutral, PublicKeyToken=642221e538850e80", "MaquinaFiscal.Impresora");
-//$MaquinaFiscal = new DOTNET("MaquinaFiscal, Version=1.0.0.0, Culture=Neutral, PublicKeyToken=642221e538850e80", "MaquinaFiscal.Impresora");
-
-$MaquinaFiscal->imprimirFactura("Hello World y m醩 nada... Hay que hacer que funcione con el Frame Work 4 en adelante");
-
-
-//liberando el objeto
-$MaquinaFiscal = null;
-
-die("Hello World ...");
-
-
-
-$cliente = $row["cliente"];
-
-class PDF extends FPDF
-{
-	// Cabecera de p醙ina
-	function Header()
-	{
-		// Consulto datos de la compa耥a 
-		require("../include/connect.php");
-		$sql = "SELECT id FROM compania ORDER BY id ASC LIMIT 0,1;";
-		$rs = mysqli_query($link, $sql);
-		$row = mysqli_fetch_array($rs);
-		$cia =  $row["id"];
-
-
-		$sql = "SELECT 
-					b.campo_descripcion AS banco, 
-					a.titular AS titular, 
-					a.tipo, 
-					a.numero 
-				FROM 
-					compania_cuenta AS a 
-					LEFT OUTER JOIN tabla AS b ON b.campo_codigo = a.banco AND b.tabla = 'BANCO' 
-				WHERE 
-					a.compania = '$cia' AND a.mostrar = 'S' AND a.activo = 'S';";
-		$rs = mysqli_query($link, $sql);
-		$row = mysqli_fetch_array($rs);
-		$GLOBALS["cta_cia"] =  $row["numero"];
-
-
-		$sql = "SELECT 
-					a.ci_rif, a.nombre, b.campo_descripcion AS ciudad, 
-					a.direccion, a.telefono1, a.email1, logo  
-				FROM 
-					compania AS a 
-					LEFT OUTER JOIN tabla AS b ON b.campo_codigo = a.ciudad AND b.tabla = 'CIUDAD' 
-				WHERE a.id = '$cia';";
-		$rs = mysqli_query($link, $sql);
-		$row = mysqli_fetch_array($rs);
-		$ciudad = $row["ciudad"];
-		$direccion = $row["direccion"]; 
-		$GLOBALS["direccion_cia"] = $direccion;
-		$cia =  $row["nombre"];
-		$logo =  $row["logo"];
-		$ci_rif = $row["ci_rif"];
-
-		
-		
-		$sql = "SELECT 
-					a.id, a.ci_rif, a.nombre, 
-					a.email1, a.direccion, b.campo_descripcion AS ciudad, 
-					CONCAT(ifnull(a.telefono1,''), ' ', ifnull(a.telefono2,'')) as telf 
-				FROM cliente AS a 
-					LEFT OUTER JOIN tabla AS b ON b.campo_codigo = a.ciudad AND b.tabla = 'CIUDAD' 
-				WHERE a.id = '" . $GLOBALS["cliente"] . "';"; 
-		$rs = mysqli_query($link, $sql);
-		$row = mysqli_fetch_array($rs);
-		
-		$rif = $row["ci_rif"];
-		$razon_social = $row["nombre"];
-		$rif = $row["ci_rif"];
-		$direccion_cliente = $row["direccion"]; 
-		$ciudad_cliente = $row["ciudad"]; 
-		$telf = $row["telf"]; 
-
-		$sql = "SELECT descripcion FROM tipo_documento WHERE codigo = '" . $GLOBALS["tipo_documento"] . "';";
-		$rs = mysqli_query($link, $sql);
-		$row = mysqli_fetch_array($rs);
-
-		/*if(trim($logo) != "") {
-			$this->Image("../carpetacarga/$logo", 10, 10, 50);
-		}*/
-
-		$this->Ln(10);
-		
-		/*$this->SetFont('Arial','B',10);
-		$this->Cell(200, 6, $row["descripcion"],0,0,'C');*/
-		
-
-
-		$this->Ln(8);
-		
-		$this->SetFont('Arial','',8);
-		
-		$this->Cell(10, 5);
-		$this->Cell(50, 5, utf8_decode($cia),0,0,'L');
-		$this->SetFont('Arial','',8);
-		$this->Cell(140, 5, "Nro. Factura: " . $GLOBALS["nro_documento"],0,0,'R');
-
-		$this->Ln();
-		$this->Cell(10, 5);
-		$this->SetFont('Arial','',8);
-		$this->Cell(100, 5, "R.I.F: $ci_rif", 0, 0, "L");
-		$this->SetFont('Arial','',8);
-		//$this->Cell(50, 5, "CIUDAD: $ciudad",0,0,'R');
-		$this->Cell(90, 5, "FECHA: " . $GLOBALS["fecha"],0,0,'R');
-
-		$this->Ln();
-
-		$this->Cell(10, 4);
-		$this->Cell(30, 4,"CLIENTE: ",'0','0','L');
-		$this->Cell(120, 4, $razon_social,'0','0','L');
-		$this->Cell(40, 4, "User: " . $GLOBALS['username'], 0, 0, 'R');
-	
-
-		$this->Ln();
-		$this->Cell(10, 4);
-		$this->Cell(30, 4,'DIRECCION: ','0','0','L');
-		$this->MultiCell(160, 4, "$direccion_cliente. $ciudad_cliente", '0', 'L');
-
-		$this->Cell(10, 5);
-		$this->Cell(70,5,'R.I.F.: ' . $rif,'0',0,'L');
-		$this->Cell(80,5,'Telf:'.  $telf,'0','0','L');
-		$this->Cell(50,5,'CONTADO','0',0,'C');
-
-		require("../include/desconnect.php");
-		$this->Ln(6);
-
-		$this->Cell(10, 5);
-		$this->Cell(20, 5, "CODIGO", 1, 0, 'L');
-		$this->Cell(105, 5, "ARTICULO", 1, 0, 'L');
-		$this->Cell(15, 5, "CANT", 1, 0, 'C');
-		$this->Cell(25, 5, "PRECIO", 1, 0, 'R');
-		$this->Cell(25, 5, "TOTAL", 1, 0, 'R');
-		$this->Ln(6);
-	}
-	
-	// Pie de p醙ina
-	function Footer()
-	{
-		// Posici髇: a 1,5 cm del final
-		//////$this->SetY(-15);
-		// Arial italic 8
-		//////$this->SetFont('Arial','I',8);
-		// N鷐ero de p醙ina
-		//////$this->Cell(0,10,'Page '.$this->PageNo().'/{nb}',0,0,'C');
-	}
-	
-	function EndReport($id_invoice)
-	{
-
-		$asociado = "";
-		require("../include/connect.php");
-		$doc = "";
-
-		$sql = "SELECT 
-					a.alicuota_iva, 
-					a.iva,
-					a.monto_total, 
-					a.total, 
-					a.nota, a.doc_afectado,  
-					a.moneda, 
-					a.asesor, a.id_documento_padre, 
-					a.monto_usd, IFNULL(a.tasa_dia, 0) AS tasa_dia, a.descuento, a.monto_sin_descuento, a.unidades, 
-					a.nro_despacho  
-				FROM salidas a where a.id = '$id_invoice'"; 
-		$rs = mysqli_query($link, $sql);
-		$row = mysqli_fetch_array($rs);
-		$alicuota = $row["alicuota_iva"];
-		$nota = utf8_decode($row["nota"]);
-		$doc_afectado = utf8_decode($row["doc_afectado"]);
-		$moneda = utf8_decode($row["moneda"]);
-		$asesor = utf8_decode($row["asesor"]);
-		$monto_total = $row["monto_total"];
-		$monto_sin_descuento = $row["monto_sin_descuento"];
-
-		$id_documento_padre = $row["id_documento_padre"];
-
-		$monto_usd = $row["monto_usd"];
-		$tasa_dia = $row["tasa_dia"];
-		if($tasa_dia == 0) $tasa_dia = 1;
-
-		$descuento = floatval($row["descuento"]);
-
-		$unidades = $row["unidades"];
-		$nro_despacho = $row["nro_despacho"];
-
-		$sql = "SELECT
-					SUM(precio) AS precio, 
-					SUM(IF(IFNULL(alicuota,0)=0, precio, 0)) AS exento, 
-					SUM(IF(IFNULL(alicuota,0)=0, 0, precio)) AS gravado,
-					SUM(IF(IFNULL(alicuota,0)=0, precio - (precio * ($descuento/100)), 0)) AS exento_2, 
-					SUM(IF(IFNULL(alicuota,0)=0, 0, precio - (precio * ($descuento/100)))) AS gravado_2, 
-					SUM(IF(IFNULL(alicuota,0)=0, 0, precio - (precio * ($descuento/100))) * (IFNULL(alicuota,0)/100)) AS iva, 
-					SUM(IF(IFNULL(alicuota,0)=0, precio - (precio * ($descuento/100)), 0)) + SUM(IF(IFNULL(alicuota,0)=0, 0, precio - (precio * ($descuento/100)))) + (SUM(IF(IFNULL(alicuota,0)=0, 0, precio - (precio * ($descuento/100))) * (IFNULL(alicuota,0)/100))) AS total 
-				FROM entradas_salidas
-				WHERE tipo_documento = 'TDCFCV' AND 
-					id_documento = '$id_invoice'"; 
-		$rs = mysqli_query($link, $sql);
-		$row = mysqli_fetch_array($rs);
-
-		$sql2 = "SELECT b.descripcion, a.nro_documento
-				FROM salidas AS a JOIN tipo_documento AS b ON b.codigo = a.tipo_documento 
-				 where a.id = '$id_documento_padre';";
-		$rs2 = mysqli_query($link, $sql2);
-		$sw = false;
-		while($row2 = mysqli_fetch_array($rs2)) {
-			$doc .= " #" . $row2["nro_documento"];
-			$tdoc = $row2["descripcion"];
-			$sw = true;
-		}
-
-		if($sw) $asociado = "Documento(s) Asociado(s): $tdoc $doc / ";
-
-		$this->Ln(110-$this->GetY());
-
-		
-
-		$this->SetFont('Arial','B',8);
-		$this->Cell(159, 4, "SUB-TOTAL:", 0, 0, 'R');
-		$this->SetFont('Arial','',8);
-		$this->Cell(40, 4, number_format($row["exento"]+$row["gravado"], 2, ",", "."), 0, 0, 'R');
-		//$this->Cell(19, 4, number_format(($row["exento"]+$row["gravado"])/$tasa_dia, 2, ",", "."), 0, 0, 'R');
-		$this->Ln(4);
-
-
-		// Se imprime el descuento si aplica
-		if($descuento > 0) {
-			$this->SetFont('Arial','BI',8);
-			$this->Cell(101,4, "", 0, 0, 'R');
-			$this->SetFont('Arial','B',8);
-
-			$this->Cell(58,4, "Descuento " . number_format($descuento, 2, ",", ".") . "% Adicional:", 0, 0, 'R');
-			$this->SetFont('Arial','',8);
-			//$this->Cell(40, 4, number_format($monto_total, 2, ",", "."), 0, 0, 'R');
-			$monto_descuento = (-1) * (($row["exento"]*($descuento/100)) + ($row["gravado"]*($descuento/100)));
-			$this->Cell(40, 4, number_format($monto_descuento, 2, ",", "."), 0, 0, 'R');
-			//$this->Cell(19, 4, number_format($monto_descuento/$tasa_dia, 2, ",", "."), 0, 0, 'R');
-			$this->Ln(4);
-
-			$this->SetFont('Arial','B',8);
-			$this->Cell(159, 4, $asociado . " " . "TOTAL EXENTO:", 0, 0, 'R');
-			$this->SetFont('Arial','',8);
-			$this->Cell(40, 4, number_format($row["exento"]-($row["exento"]*($descuento/100)), 2, ",", "."), 0, 0, 'R');
-			//$this->Cell(19, 4, number_format(($row["exento"]-($row["exento"]*($descuento/100)))/$tasa_dia, 2, ",", "."), 0, 0, 'R');
-			$this->Ln(4);
-
-			$this->SetFont('Arial','BI',10);
-			$this->Cell(20,4, "", 0, 0, 'R');
-			$this->Cell(51,4, "I.G.T.F. 3%: USD " . number_format($monto_usd+($monto_usd*(3/100)), 2, ",", "."), 0, 0, 'L');
-			$this->Cell(40,4, "TC: " . number_format($tasa_dia, 2, ",", "."), 0, 0, 'C');
-			$this->SetFont('Arial','B',8);
-
-			$this->Cell(48,4, "TOTAL BASE IMPONIBLE:", 0, 0, 'R');
-			$this->SetFont('Arial','',8);
-			$this->Cell(40, 4, number_format($row["gravado"]-($row["gravado"]*($descuento/100)), 2, ",", "."), 0, 0, 'R');
-			//$this->Cell(19, 4, number_format(($row["gravado"]-($row["gravado"]*($descuento/100)))/$tasa_dia, 2, ",", "."), 0, 0, 'R');
-			$this->Ln(4);
-		} 
-		else {
-			$this->SetFont('Arial','B',8);
-			$this->Cell(159, 4, $asociado . " " . "TOTAL EXENTO:", 0, 0, 'R');
-			$this->SetFont('Arial','',8);
-			$this->Cell(40, 4, number_format($row["exento"], 2, ",", "."), 0, 0, 'R');
-			//$this->Cell(19, 4, number_format($row["exento"]/$tasa_dia, 2, ",", "."), 0, 0, 'R');
-			$this->Ln(4);
-
-			$this->SetFont('Arial','BI',8);
-			$this->Cell(10,4, "", 0, 0, 'R');
-			$this->Cell(51,4, "I.G.T.F. 3%: USD " . number_format($monto_usd+($monto_usd*(3/100)), 2, ",", "."), 0, 0, 'L');
-			$this->Cell(40,4, "TC: " . number_format($tasa_dia, 2, ",", "."), 0, 0, 'C');
-			$this->SetFont('Arial','B',8);
-
-			$this->Cell(58,4, "TOTAL BASE IMPONIBLE:", 0, 0, 'R');
-			$this->SetFont('Arial','',8);
-			$this->Cell(40, 4, number_format($row["gravado"], 2, ",", "."), 0, 0, 'R');
-			//$this->Cell(19, 4, number_format($row["gravado"]/$tasa_dia, 2, ",", "."), 0, 0, 'R');
-			$this->Ln(4);
-		}
-		//
-
-		$this->SetFont('Arial','',6);
-		$this->Cell(101, 4, "Tasa de cambio Publicada por el B.C.V. seg鷑 la fecha de emisi髇 de esta factura.", 0, 0, 'C');
-
-		$this->SetFont('Arial','B',8);
-		$this->Cell(58,4, "IVA:", 0, 0, 'R');
-		$this->SetFont('Arial','',8);
-
-		$this->Cell(40, 4, number_format($row["iva"], 2, ",", "."), 0, 0, 'R');
-		//$this->Cell(19, 4, number_format($row["iva"]/$tasa_dia, 2, ",", "."), 0, 0, 'R');
-		$this->Ln(4);
-		$this->SetFont('Arial','B',7);
-		$this->Cell(5, 4);
-		$this->Cell(110, 4, "IGFT Sujeto a Pago Recibido (Efectivo $) seg鷑 Art 1 GO 42339 17/03/2022.", 0, 0, 'R');
-		$this->SetFont('Arial','B',8);
-		//$this->Cell(34, 4, "TOTAL $moneda/USD $:", 0, 0, 'R');
-		$this->Cell(44, 4, "TOTAL Bs.:", 0, 0, 'R');
-		$this->SetFont('Arial','',8);
-		$this->Cell(40, 4, number_format($row["total"], 2, ",", "."), 0, 0, 'R');
-		//$this->Cell(19, 4, number_format($row["total"]/$tasa_dia, 2, ",", "."), 0, 0, 'R');
-
-		$IGFT_por_bs = floatval($row["total"]) * (3/100);
-		$IGFT_bs = floatval($row["total"]) + $IGFT_por_bs;
-		$IGFT_por_usd = floatval($row["total"]/$tasa_dia) * (3/100);
-		$IGFT_usd = floatval($row["total"]/$tasa_dia) + $IGFT_por_usd;
-		
-		/*$this->ln();
-		$this->SetFont('Arial','B',8);
-		$this->Cell(30, 4, "Unidades:$unidades", 0, 0, 'C');
-		$this->Cell(71, 4, strtoupper($nota), 0, 0, 'R');
-		if(trim($nro_despacho) != "") { $this->Cell(90, 4, "Nro. Despacho Psicotr髉ico: " . $nro_despacho, 0, 0, 'C'); } */
-		
-		require("../include/desconnect.php");
-	}
+if (!file_exists($FISCAL_EXE)) {
+    die("No se encontr贸 el Motor Fiscal en: " . $FISCAL_EXE);
 }
 
-// Creaci髇 del objeto de la clase heredada
-$pdf = new PDF('P', 'mm', 'Letter');
-$pdf->SetMargins(2,10,10);
-$pdf->AliasNbPages();
-$pdf->AddPage();
-$pdf->SetFont('Arial','',8);
-
-
-// CONCAT(IFNULL(c.nombre, ''), ' - ', IFNULL(b.principio_activo, ''), ' ', IFNULL(b.presentacion, ''), ' ', IFNULL(b.nombre_comercial, '')) AS articulo, 
-$sql = "SELECT 
-			b.codigo,  
-			CONCAT(IFNULL(b.principio_activo, ''), ' ', IFNULL(b.presentacion, ''), ' ', IFNULL(b.nombre_comercial, '')) AS articulo, 
-			a.cantidad_articulo AS cantidad, 
-			(SELECT descripcion FROM unidad_medida WHERE codigo = a.articulo_unidad_medida) AS unidad_medida, 
-			(SELECT alicuota FROM alicuota WHERE codigo = b.alicuota AND activo = 'S') alicuota, 
-			a.costo_unidad, 
-			a.costo, 
-			a.lote, date_format(a.fecha_vencimiento, '%d/%m/%Y') AS fecha_vencimiento, 
-			a.precio_unidad, a.precio, b.codigo_ims 
-		FROM 
-			entradas_salidas AS a 
-			LEFT OUTER JOIN articulo AS b ON b.id = a.articulo 
-			LEFT OUTER JOIN fabricante AS c ON c.Id = a.fabricante 
-		WHERE 
-			a.id_documento = '$id' AND a.tipo_documento = '" . $GLOBALS["tipo_documento"] . "'
-		ORDER BY a.articulo DESC;"; 
-
-$rs = mysqli_query($link, $sql) or die(mysqli_error());
-$items = 0;
-while($row = mysqli_fetch_array($rs))
-{
-	$pdf->SetFont('Arial', '', 8);
-	$pdf->Cell(10, 4);
-	$pdf->Cell(20, 4, $row["codigo_ims"], 0, 0, 'L');
-	$pdf->Cell(105, 4, substr($row["articulo"], 0, 60), 0, 0, 'L');
-
-	/*
-	if(strlen($row["articulo"]) < 55) 
-		$pdf->Cell(105, 4, $row["articulo"], 0, 0, 'L');
-	else 
-		$pdf->Cell(105, 4, substr($row["articulo"], 0, 55), 0, 0, 'L');
-	*/
-
-	$pdf->Cell(15, 4, round($row["cantidad"], 0), 0, 0, 'C');
-	$pdf->Cell(25, 4, number_format($row["precio_unidad"], 2, ",", "."), 0, 0, 'R');
-	$pdf->Cell(25, 4, number_format($row["precio"], 2, ",", "."), 0, 0, 'R');
-
-	/*
-	if(strlen($row["articulo"]) >= 55) {
-		$pdf->Ln();
-		$pdf->Cell(30, 4);
-		$pdf->MultiCell(100, 4, substr($row["articulo"], 55, strlen($row["articulo"])), 0, 'L');
-	}
-	else $pdf->Ln();
-	*/
-	$pdf->Ln();
-
-	if($pdf->GetY() > 110) $pdf->AddPage();
-	$items++;
+if (!is_dir($FISCAL_WORK_DIR)) {
+    mkdir($FISCAL_WORK_DIR, 0777, true);
 }
 
-/*
-$sql = "SELECT id, saldo FROM recarga WHERE cliente = $cliente ORDER BY id DESC LIMIT 0, 1;";
-
-$rs = mysqli_query($link, $sql);
-$saldo_actual = "";
-if($row = mysqli_fetch_array($rs)) $saldo_actual = "\n(Saldo actual abonos: *** USD " . number_format($row["saldo"], 2, ".", ",") . " ***)";
-
-
-$sql = "SELECT 
-			b.metodo_pago, IF(b.metodo_pago = 'RC', '', b.referencia) AS referencia, b.monto_moneda, b.moneda, 
-			b.monto_usd, c.nro_recibo, c.monto_usd  
-		FROM 
-			cobros_cliente AS a 
-			JOIN cobros_cliente_detalle AS b ON b.cobros_cliente = a.id 
-			LEFT OUTER JOIN recarga AS c ON c.cobro_cliente_reverso = a.id 
-		WHERE a.id_documento = $id;"; 
-$rs = mysqli_query($link, $sql) or die(mysqli_error());
-$pdf->Cell(10, 4);
-$pdf->Cell(20, 4, "TIPO", "B", 0, 'L');
-$pdf->Cell(20, 4, "REF. #", "B", 0, 'L');
-$pdf->Cell(20, 4, "MONTO", "B", 0, 'R');
-$pdf->SetFont('Arial', 'B', 8);
-$pdf->Cell(60, 4);
-$pdf->Cell(70, 4, $saldo_actual, 0, 0, 'C');
-$pdf->Ln();
-
-$recibo = "";
-$sw = false;
-while($row = mysqli_fetch_array($rs))
-{
-	$sql = "SELECT valor2 FROM parametro WHERE codigo = '009' AND valor1 = '" . $row["metodo_pago"] . "';";
-	$rs2 = mysqli_query($link, $sql) or die(mysqli_error());
-	$row2 = mysqli_fetch_array($rs2);
-
-	$pdf->SetFont('Arial', '', 8);
-	$pdf->Cell(10, 4);
-	$pdf->Cell(20, 4, substr($row2["valor2"], 0, 11), 0, 0, 'L');
-	$pdf->Cell(20, 4, $row["referencia"], 0, 0, 'L');
-	$pdf->Cell(20, 4, $row["moneda"] . " " . $row["monto_moneda"], 0, 0, 'R');
-
-	if(trim($row["nro_recibo"]) != "") {
-		if($sw == false) {
-			$pdf->SetFont('Arial','B',8);
-			$recibo = str_pad($row["nro_recibo"], 7, "0", STR_PAD_LEFT) . " / USD " . number_format($row["monto_usd"], 2, ".", ",");
-			$pdf->Cell(60, 4);
-			$pdf->Cell(70, 4, "Nro. RECIBO: " . $recibo, 0, 0, 'C');
-			$pdf->SetFont('Arial','',8);
-			$sw = true;
-		}
-	}
-
-	$pdf->Ln();
-
+if (!is_dir($FISCAL_LOG_DIR)) {
+    mkdir($FISCAL_LOG_DIR, 0777, true);
 }
-*/
 
-$pdf->EndReport($id);
+function h($v) {
+    return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+}
 
-	
-require("../include/desconnect.php");
+function safe_utf8($str) {
+    $str = (string)$str;
+    if ($str === "") return $str;
 
-$pdf->Output();
+    // Si ya es UTF-8 v谩lido, no tocar nada.
+    if (mb_check_encoding($str, 'UTF-8')) {
+        return $str;
+    }
+
+    // El .exe probablemente escribe acentos en el codepage de consola de
+    // Windows (CP1252 / CP850 / CP437), no en UTF-8. Probamos en ese orden.
+    foreach (array('Windows-1252', 'CP850', 'CP437', 'ISO-8859-1') as $enc) {
+        $try = @iconv($enc, 'UTF-8//IGNORE', $str);
+        if ($try !== false && $try !== "" && mb_check_encoding($try, 'UTF-8')) {
+            return $try;
+        }
+    }
+
+    // 脷ltimo recurso: forzar limpieza de bytes inv谩lidos para que al menos
+    // se pueda mostrar algo en pantalla sin que h() se trague todo.
+    return mb_convert_encoding($str, 'UTF-8', 'UTF-8');
+}
+
+function dat_value($v) {
+    $v = trim((string)$v);
+    $v = str_replace(array("\r", "\n", "|"), array(" ", " ", "/"), $v);
+    return $v;
+}
+
+function money_dot($v, $dec = 2) {
+    return number_format((float)$v, $dec, ".", "");
+}
+
+function execute_scalar($link, $sql) {
+    $rs = mysqli_query($link, $sql);
+    if (!$rs) return "";
+    $row = mysqli_fetch_row($rs);
+    return $row ? $row[0] : "";
+}
+
+function run_fiscal_cmd($cmd, $cwd = "") {
+    // Mantenida por compatibilidad. Usa ejecuci贸n simple tipo script original.
+    return run_cmd_capture($cmd);
+}
+
+function run_cmd_capture($cmd) {
+    global $debug_cmd, $debug_cwd, $debug_raw, $FISCAL_DIR;
+
+    $debug_cmd = $cmd;
+    $debug_cwd = $FISCAL_DIR;
+
+    $descriptors = array(
+        0 => array("pipe", "r"),
+        1 => array("pipe", "w"),
+        2 => array("pipe", "w"),
+    );
+
+    // OJO: forzamos el cwd real del motor fiscal, aqu铆 estaba el problema.
+    $proc = proc_open($cmd, $descriptors, $pipes, $FISCAL_DIR);
+
+    $salida = "";
+    $err = "";
+    $ret = -1;
+
+    if (is_resource($proc)) {
+        fclose($pipes[0]);
+        $salida = trim(stream_get_contents($pipes[1]));
+        $err = trim(stream_get_contents($pipes[2]));
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        $ret = proc_close($proc);
+
+        // Si el comando ya ten铆a "2>&1", stderr suele venir vac铆o o mezclado en stdout.
+        // Igual lo dejamos disponible para depurar por separado.
+        if ($salida === "" && $err !== "") {
+            $salida = $err;
+        }
+    }
+
+    // DEBUG CRUDO: longitud real en bytes y hexdump de los primeros bytes.
+    // Esto nos permite ver BOM, UTF-16, o basura invisible que rompe json_decode
+    // aunque en pantalla "se vea" como JSON normal.
+    $len = strlen($salida);
+    $hex_preview = bin2hex(substr($salida, 0, 80));
+
+    // Normalizamos a UTF-8 v谩lido SOLO para mostrar en pantalla; de lo
+    // contrario htmlspecialchars() se traga el bloque completo si hay
+    // bytes inv谩lidos (por eso antes no ve铆as esta secci贸n).
+    $salida_debug = safe_utf8($salida);
+    $err_debug = safe_utf8($err);
+
+    $debug_raw =
+        "EXIT CODE: " . $ret . "\n" .
+        "BYTES TOTALES: " . $len . "\n" .
+        "HEX (primeros 80 bytes): " . $hex_preview . "\n" .
+        "STDERR:\n" . $err_debug . "\n" .
+        "OUTPUT:\n" . $salida_debug;
+
+    return $salida;
+}
+
+function parse_json_response($text) {
+    global $debug_json_error;
+    $debug_json_error = "";
+
+    // 1) Quitar BOM UTF-8 (EF BB BF) si viene
+    if (substr($text, 0, 3) === "\xEF\xBB\xBF") {
+        $text = substr($text, 3);
+    }
+
+    // 2) Detectar UTF-16LE/BE (t铆pico en exe de consola .NET/Windows) y convertir
+    if (substr($text, 0, 2) === "\xFF\xFE") {
+        $text = mb_convert_encoding(substr($text, 2), 'UTF-8', 'UTF-16LE');
+    } elseif (substr($text, 0, 2) === "\xFE\xFF") {
+        $text = mb_convert_encoding(substr($text, 2), 'UTF-8', 'UTF-16BE');
+    } elseif (preg_match('/\x00/', substr($text, 0, 20))) {
+        // No hay BOM pero hay bytes nulos intercalados: casi seguro es UTF-16LE sin BOM
+        $text = mb_convert_encoding($text, 'UTF-8', 'UTF-16LE');
+    }
+
+    // 3) Si sigue sin ser UTF-8 v谩lido, probablemente viene en el codepage
+    // de consola de Windows (CP1252/CP850) por los acentos. Normalizamos.
+    $text = safe_utf8($text);
+
+    $text = trim($text);
+    $json = json_decode($text, true);
+    if (is_array($json)) return $json;
+    $debug_json_error = "json_decode fall贸 en texto completo: " . json_last_error_msg();
+
+    $lines = preg_split('/\r\n|\r|\n/', $text);
+    for ($i = count($lines) - 1; $i >= 0; $i--) {
+        $line = trim($lines[$i]);
+        if ($line === "") continue;
+        $json = json_decode($line, true);
+        if (is_array($json)) return $json;
+    }
+
+    return null;
+}
+
+function get_parametro_040($link) {
+    $sql = "SELECT valor1, valor2 FROM parametro WHERE codigo = '040' LIMIT 1";
+    $rs = mysqli_query($link, $sql);
+
+    if (!$rs) return array("", "");
+
+    $row = mysqli_fetch_assoc($rs);
+    if (!$row) return array("", "");
+
+    return array(trim($row["valor1"]), trim($row["valor2"]));
+}
+
+function get_serial_fiscal_param($link) {
+    list($puerto, $serial) = get_parametro_040($link);
+    return $serial;
+}
+
+function guardar_parametro_040($link, $puerto, $serial = "") {
+    global $debug_param040;
+    $debug_param040 = "";
+
+    $puerto = mysqli_real_escape_string($link, trim($puerto));
+    $serial = mysqli_real_escape_string($link, trim($serial));
+
+    $existe = execute_scalar($link, "SELECT COUNT(*) FROM parametro WHERE codigo = '040'");
+
+    if ((int)$existe > 0) {
+        $res = mysqli_query($link, "
+            UPDATE parametro
+               SET valor1 = '$puerto',
+                   valor2 = '$serial',
+                   descripcion = 'PUERTO COM Y SERIAL IMPRESORA FISCAL'
+             WHERE codigo = '040'
+        ");
+        if ($res === false) {
+            $debug_param040 = "UPDATE fall贸: " . mysqli_error($link);
+        } else {
+            $debug_param040 = "UPDATE ejecutado. Filas afectadas: " . mysqli_affected_rows($link)
+                . " (valor1='$puerto', valor2='$serial')";
+        }
+    } else {
+        $res = mysqli_query($link, "
+            INSERT INTO parametro (codigo, descripcion, valor1, valor2)
+            VALUES (
+                '040',
+                'PUERTO COM Y SERIAL IMPRESORA FISCAL',
+                '$puerto',
+                '$serial'
+            )
+        ");
+        if ($res === false) {
+            $debug_param040 = "INSERT fall贸: " . mysqli_error($link);
+        } else {
+            $debug_param040 = "INSERT ejecutado. Filas afectadas: " . mysqli_affected_rows($link)
+                . " (valor1='$puerto', valor2='$serial')";
+        }
+    }
+}
+
+function obtener_info_impresora_json($exe, $com) {
+    // Ejecuci贸n simple, igual al script original:
+    // C:\...\FiscalPrinterV2.exe INFOJSON [COMx]
+    if (trim($com) != "") {
+        $cmd = $exe . ' INFOJSON "' . trim($com) . '" 2>&1';
+    } else {
+        $cmd = $exe . ' INFOJSON 2>&1';
+    }
+
+    $raw = run_cmd_capture($cmd);
+    $json = parse_json_response($raw);
+
+    if (!is_array($json)) {
+        return array(null, $raw);
+    }
+
+    return array($json, $raw);
+}
+
+function detectar_puerto_fiscal($link, $exe) {
+    list($puerto_guardado, $serial_guardado) = get_parametro_040($link);
+
+    // 1) Si existe puerto guardado, probar SOLO ese puerto.
+    if ($puerto_guardado != "") {
+        list($json, $raw) = obtener_info_impresora_json($exe, $puerto_guardado);
+
+        if (is_array($json) && !empty($json["success"])) {
+            $puerto = isset($json["puerto"]) ? trim($json["puerto"]) : $puerto_guardado;
+            $serial = isset($json["serialFiscal"]) ? trim($json["serialFiscal"]) : $serial_guardado;
+
+            guardar_parametro_040($link, $puerto, $serial);
+            return array($puerto, $serial, $json, $raw);
+        }
+    }
+
+    // 2) Si fall贸 o no existe, pedir autodetecci贸n al motor fiscal. NO escanear COM1-COM20 en PHP.
+    list($json, $raw) = obtener_info_impresora_json($exe, "");
+
+    if (is_array($json) && !empty($json["success"])) {
+        $puerto = isset($json["puerto"]) ? trim($json["puerto"]) : "";
+        $serial = isset($json["serialFiscal"]) ? trim($json["serialFiscal"]) : "";
+
+        if ($puerto != "") {
+            guardar_parametro_040($link, $puerto, $serial);
+            return array($puerto, $serial, $json, $raw);
+        }
+    }
+
+    return array("", "", $json, $raw);
+}
+
+function map_tipo_fiscal($documento, $tipo_documento) {
+    $documento = strtoupper(trim($documento));
+    $tipo_documento = strtoupper(trim($tipo_documento));
+
+    if (in_array($documento, array("FC", "NC", "ND"))) return $documento;
+
+    if ($tipo_documento == "TDCFCV") return "FC";
+    if ($tipo_documento == "TDCNCR" || $tipo_documento == "TDCNCV" || $tipo_documento == "TDCNCC") return "NC";
+    if ($tipo_documento == "TDCNDB" || $tipo_documento == "TDCNDV") return "ND";
+
+    return $documento;
+}
+
+function generar_dat_fiscal($link, $id, $username, $puerto, $work_dir, $serial_fiscal = "") {
+    global $MODO_PRUEBA_FISCAL;
+    $id = intval($id);
+
+    $sql = "
+        SELECT
+            s.id,
+            DATE_FORMAT(s.fecha, '%d/%m/%Y') AS fecha_afectada,
+            s.fecha,
+            s.cliente,
+            s.nro_documento,
+            s.nro_control,
+            s.tipo_documento,
+            s.estatus,
+            s.username,
+            s.documento,
+            IFNULL(s.moneda, 'Bs.') AS moneda,
+            IFNULL(s.tasa_dia, 1) AS tasa_dia,
+            IFNULL(s.monto_base_igtf, 0) AS monto_base_igtf,
+            IFNULL(s.igtf_alicuota, 0) AS igtf_alicuota,
+            IFNULL(s.doc_afectado, '') AS doc_afectado,
+            c.ci_rif,
+            c.nombre,
+            c.direccion,
+            c.telefono1
+        FROM salidas s
+            LEFT JOIN cliente c ON c.id = s.cliente
+        WHERE s.id = $id
+        LIMIT 1";
+
+    $rs = mysqli_query($link, $sql);
+    if (!$rs) return array(false, "", "Error consultando cabecera: " . mysqli_error($link));
+
+    $cab = mysqli_fetch_assoc($rs);
+    if (!$cab) return array(false, "", "No existe el documento ID $id.");
+
+    $tipo = map_tipo_fiscal($cab["documento"], $cab["tipo_documento"]);
+
+    $lines = array();
+    $lines[] = "COM=" . dat_value($puerto);
+    $lines[] = "TIPO=" . dat_value($tipo);
+    $lines[] = "ID=" . $id;
+    $lines[] = "USUARIO=" . dat_value($username != "" ? $username : $cab["username"]);
+    $lines[] = "";
+
+    if ($tipo == "NC" || $tipo == "ND") {
+        $doc_afectado = trim($cab["doc_afectado"]);
+        $fecha_afectada = "";
+
+        if ($doc_afectado != "") {
+            $doc_afectado_sql = mysqli_real_escape_string($link, $doc_afectado);
+            $fecha_afectada = execute_scalar($link, "
+                SELECT DATE_FORMAT(fecha, '%d/%m/%Y')
+                FROM salidas
+                WHERE nro_documento = '$doc_afectado_sql'
+                LIMIT 1
+            ");
+        }
+
+        $serial = trim($serial_fiscal);
+        if ($serial == "") $serial = get_serial_fiscal_param($link);
+
+        $lines[] = "FACTURA_AFECTADA=" . dat_value(str_pad($doc_afectado, 8, "0", STR_PAD_LEFT));
+        $lines[] = "FECHA_AFECTADA=" . dat_value($fecha_afectada);
+        $lines[] = "SERIAL_AFECTADA=" . dat_value($serial);
+        $lines[] = "";
+    }
+
+    $lines[] = "RIF=" . dat_value($cab["ci_rif"]);
+    $lines[] = "CLIENTE=" . dat_value($cab["nombre"]);
+    $lines[] = "DIRECCION=" . dat_value($cab["direccion"]);
+    $lines[] = "TELEFONO=" . dat_value($cab["telefono1"]);
+    $lines[] = "";
+
+    $moneda = trim($cab["moneda"]);
+    if ($moneda == "") $moneda = "Bs.";
+
+    $lines[] = "MONEDA=" . dat_value($moneda);
+    $lines[] = "TASA=" . money_dot($cab["tasa_dia"], 4);
+    $lines[] = "";
+
+    $igtf_aplica = ((float)$cab["monto_base_igtf"] > 0 || (float)$cab["igtf_alicuota"] > 0) ? "S" : "N";
+    $lines[] = "IGTF_APLICA=" . $igtf_aplica;
+    $lines[] = "IGTF_ALICUOTA=" . money_dot($cab["igtf_alicuota"], 2);
+    // Le indicamos al motor fiscal (.exe) si debe imprimir como documento
+    // NO fiscal (PrintTest) o como documento fiscal real (PrintFiscal),
+    // usando el mismo flag que ya controla el resto del flujo en PHP.
+    $lines[] = "MODO_PRUEBA=" . ($MODO_PRUEBA_FISCAL ? "S" : "N");
+    $lines[] = "";
+
+    $sql_det = "
+        SELECT
+            IFNULL(
+                NULLIF(
+                    CONCAT_WS(' ',
+                        NULLIF(TRIM(a.nombre_comercial), ''),
+                        NULLIF(TRIM(a.principio_activo), ''),
+                        NULLIF(TRIM(a.presentacion), '')
+                    ),
+                    ''
+                ),
+                CONCAT('ARTICULO ', es.articulo)
+            ) AS descripcion,
+            IFNULL(es.cantidad_articulo, 0) AS cantidad,
+            IFNULL(es.precio_unidad, 0) AS precio,
+            IFNULL(es.alicuota, 0) AS alicuota
+        FROM entradas_salidas es
+            LEFT JOIN articulo a ON a.id = es.articulo
+        WHERE es.id_documento = $id
+            AND es.tipo_documento = '" . mysqli_real_escape_string($link, $cab["tipo_documento"]) . "'
+        ORDER BY es.id";
+
+    $rs_det = mysqli_query($link, $sql_det);
+    if (!$rs_det) return array(false, "", "Error consultando detalle: " . mysqli_error($link));
+
+    $items = array();
+    while ($d = mysqli_fetch_assoc($rs_det)) {
+        $items[] = dat_value($d["descripcion"]) . "|" .
+                   money_dot($d["cantidad"], 3) . "|" .
+                   money_dot($d["precio"], 2) . "|" .
+                   money_dot($d["alicuota"], 2);
+    }
+
+    if (count($items) == 0) return array(false, "", "El documento no tiene detalle.");
+
+    $lines[] = "ITEMS=" . count($items);
+    foreach ($items as $i => $line) {
+        $lines[] = "ITEM" . ($i + 1) . "=" . $line;
+    }
+    $lines[] = "";
+
+    // Por ahora, por seguridad, un solo pago en Bs. Evita divisa/IGTF mientras estabilizamos integraci贸n.
+    $total_bs = execute_scalar($link, "SELECT IFNULL(total, 0) FROM salidas WHERE id = $id");
+    $lines[] = "PAGOS=1";
+    $lines[] = "PAGO1=EF|EFECTIVO|" . money_dot($total_bs, 2) . "|Bs.";
+
+    $file = rtrim($work_dir, "\\/") . "\\doc_" . $id . "_" . $tipo . ".dat";
+    $content = implode("\r\n", $lines) . "\r\n";
+
+    if (file_put_contents($file, $content) === false) {
+        return array(false, "", "No se pudo crear el archivo DAT: $file");
+    }
+
+    return array(true, $file, "");
+}
+
+function actualizar_salida_post_fiscal($link, $id, $json) {
+    global $MODO_PRUEBA_FISCAL;
+
+    if ($MODO_PRUEBA_FISCAL) {
+        return true;
+    }
+
+    $id = intval($id);
+
+    $numero = "";
+    if (isset($json["tipo"]) && $json["tipo"] == "FC") {
+        $numero = isset($json["numeroFactura"]) ? $json["numeroFactura"] : "";
+    } elseif (isset($json["tipo"]) && $json["tipo"] == "NC") {
+        $numero = isset($json["numeroNotaCredito"]) ? $json["numeroNotaCredito"] : "";
+    } elseif (isset($json["tipo"]) && $json["tipo"] == "ND") {
+        $numero = isset($json["numeroNotaDebito"]) ? $json["numeroNotaDebito"] : "";
+    }
+
+    $numero = mysqli_real_escape_string($link, $numero);
+    $control = isset($json["numeroControl"]) ? mysqli_real_escape_string($link, $json["numeroControl"]) : "";
+
+    $sql = "
+        UPDATE salidas
+        SET
+            fecha = NOW(),
+            nro_documento = '$numero',
+            nro_control = '$control',
+            estatus = 'PROCESADO',
+            impreso = 'S'
+        WHERE id = $id";
+
+    return mysqli_query($link, $sql);
+}
+
+$ok = false;
+$ya_impreso = false;
+$title = "Impresora Fiscal";
+$detail = "";
+$dat_file = "";
+$raw_response = "";
+$json = null;
+$puerto = "";
+$serialFiscal = "";
+$info_json = null;
+
+if ($test_fiscal == 1) {
+    list($puerto, $serialFiscal, $json, $raw_response) = detectar_puerto_fiscal($link, $FISCAL_EXE);
+
+    if ($puerto != "" && is_array($json) && !empty($json["success"])) {
+        $ok = true;
+        $title = "Comunicaci贸n fiscal correcta";
+        $detail = "Impresora fiscal detectada correctamente.";
+    } else {
+        $title = "No hay comunicaci贸n con la impresora fiscal";
+        $detail = "No se pudo comunicar con la impresora fiscal usando el puerto guardado ni autodetecci贸n.";
+    }
+} elseif ($id <= 0) {
+    $detail = "Debe indicar un ID de documento v谩lido.";
+} elseif (!file_exists($FISCAL_EXE)) {
+    $detail = "No se encontr贸 FiscalPrinterV2.exe en: " . $FISCAL_EXE;
+} else {
+    // -----------------------------------------------------------------
+    // Guardia anti-doble-impresi贸n: si el documento YA qued贸 marcado
+    // como impreso fiscalmente (fuera de modo prueba), no se vuelve a
+    // ejecutar el motor fiscal aunque recarguen (F5) o vuelvan atr谩s.
+    // -----------------------------------------------------------------
+    $doc_previo = null;
+    $rs_doc_previo = mysqli_query($link, "SELECT nro_documento, nro_control, impreso FROM salidas WHERE id = $id LIMIT 1");
+    if ($rs_doc_previo) $doc_previo = mysqli_fetch_assoc($rs_doc_previo);
+
+    if (!$MODO_PRUEBA_FISCAL && $doc_previo && $doc_previo["impreso"] == "S") {
+        $ok = true;
+        $ya_impreso = true;
+        $title = "Documento fiscal ya emitido";
+        $detail = "Este documento ya fue procesado fiscalmente anteriormente (Nro. Documento: "
+            . $doc_previo["nro_documento"] . ", Nro. Control: " . $doc_previo["nro_control"]
+            . "). No se puede volver a imprimir desde aqu铆.";
+    } else {
+    list($puerto, $serialFiscal, $info_json, $info_raw) = detectar_puerto_fiscal($link, $FISCAL_EXE);
+
+    if ($puerto == "") {
+        $detail = "No se pudo detectar el puerto COM de la impresora fiscal. Verifique conexi贸n y driver USB/Serial.";
+        $raw_response = $info_raw;
+    } else {
+        list($gen_ok, $dat_file, $gen_error) = generar_dat_fiscal($link, $id, $username, $puerto, $FISCAL_WORK_DIR, $serialFiscal);
+
+        if (!$gen_ok) {
+            $detail = $gen_error;
+        } else {
+            // DEBUG TEMPORAL: comparar cwd real de PHP vs carpeta del motor fiscal
+            error_log("CWD antes de exec (esperado: $FISCAL_DIR) => " . getcwd());
+
+            // Ejecuci贸n simple, igual al script original.
+            $cmd = $FISCAL_EXE . ' "' . $dat_file . '" 2>&1';
+            $raw_response = run_cmd_capture($cmd);
+            $json = parse_json_response($raw_response);
+
+            if (is_array($json) && !empty($json["success"])) {
+                if (actualizar_salida_post_fiscal($link, $id, $json)) {
+                    $ok = true;
+                    $title = $MODO_PRUEBA_FISCAL ? "Prueba fiscal ejecutada correctamente" : "Documento fiscal emitido correctamente";
+                    $detail = isset($json["message"]) ? $json["message"] : "Proceso exitoso.";
+
+                    if ($MODO_PRUEBA_FISCAL) {
+                        $detail .= " MODO PRUEBA: no se actualiz贸 salidas como fiscal real.";
+                    } else {
+                        // Impresi贸n real exitosa: ya no se debe poder reimprimir.
+                        $ya_impreso = true;
+                    }
+                } else {
+                    $detail = "La impresora respondi贸 OK, pero fall贸 el UPDATE de salidas: " . mysqli_error($link);
+                }
+            } else {
+                $title = "No se pudo emitir el documento fiscal";
+                $detail = is_array($json) && isset($json["message"]) ? $json["message"] : $raw_response;
+            }
+        }
+    }
+    }
+}
 ?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Impresora Fiscal</title>
+<style>
+    body { margin: 0; padding: 25px; font-family: Arial, Helvetica, sans-serif; background: #f4f6f9; color: #263238; }
+    .fiscal-card { max-width: 920px; margin: 30px auto; background: #fff; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,.12); overflow: hidden; border: 1px solid #e6e9ef; }
+    .fiscal-header { padding: 18px 24px; color: #fff; background: <?php echo $ok ? "#198754" : "#dc3545"; ?>; }
+    .fiscal-header h2 { margin: 0; font-size: 22px; }
+    .fiscal-body { padding: 22px 24px; }
+    .badge { display: inline-block; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; color: #fff; background: <?php echo $ok ? "#198754" : "#dc3545"; ?>; margin-bottom: 12px; }
+    .badge-test { background: #fd7e14; }
+    .grid { display: grid; grid-template-columns: 190px 1fr; gap: 8px 14px; margin-top: 12px; }
+    .label { color: #607d8b; font-weight: bold; }
+    pre { background: #101820; color: #e8f5e9; padding: 14px; border-radius: 8px; overflow: auto; font-size: 13px; }
+    .actions { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-block; text-decoration: none; background: #0d6efd; color: #fff; padding: 9px 14px; border-radius: 6px; font-weight: bold; }
+    .btn-secondary { background: #6c757d; }
+    .btn-warning { background: #fd7e14; color: #111; }
+</style>
+</head>
+<body>
+<div class="fiscal-card">
+    <div class="fiscal-header">
+        <h2><?php echo h($title); ?></h2>
+    </div>
+    <div class="fiscal-body">
+        <span class="badge"><?php echo $ok ? "OK" : "ERROR"; ?></span>
+        <?php if ($MODO_PRUEBA_FISCAL) { ?>
+            <span class="badge badge-test">MODO PRUEBA</span>
+        <?php } ?>
+
+        <div class="grid">
+            <div class="label">Documento ID</div><div><?php echo h($id); ?></div>
+            <div class="label">Puerto COM</div><div><?php echo h($puerto); ?></div>
+            <div class="label">Serial consultado</div><div><?php echo h($serialFiscal); ?></div>
+            <div class="label">Archivo DAT</div><div><?php echo h($dat_file); ?></div>
+            <div class="label">Mensaje</div><div><?php echo h($detail); ?></div>
+
+            <?php if (is_array($json)) { ?>
+                <div class="label">Tipo</div><div><?php echo h(isset($json["tipo"]) ? $json["tipo"] : ""); ?></div>
+                <div class="label">Factura</div><div><?php echo h(isset($json["numeroFactura"]) ? $json["numeroFactura"] : ""); ?></div>
+                <div class="label">Nota Cr茅dito</div><div><?php echo h(isset($json["numeroNotaCredito"]) ? $json["numeroNotaCredito"] : ""); ?></div>
+                <div class="label">Nota D茅bito</div><div><?php echo h(isset($json["numeroNotaDebito"]) ? $json["numeroNotaDebito"] : ""); ?></div>
+                <div class="label">Serial fiscal</div><div><?php echo h(isset($json["serialFiscal"]) ? $json["serialFiscal"] : ""); ?></div>
+                <div class="label">Estado impresora</div><div><?php echo h(isset($json["estadoImpresora"]) ? $json["estadoImpresora"] : ""); ?></div>
+                <div class="label">Error impresora</div><div><?php echo h(isset($json["errorImpresora"]) ? $json["errorImpresora"] : ""); ?></div>
+            <?php } ?>
+        </div>
+
+        <?php if ($raw_response != "") { ?>
+            <h3>Respuesta del motor fiscal</h3>
+            <pre><?php echo h($raw_response); ?></pre>
+        <?php } ?>
+
+        <?php if (!empty($DEBUG_FISCAL)) { ?>
+            <h3>Debug del comando fiscal</h3>
+            <pre><?php
+                echo h("CMD:\n" . $debug_cmd . "\n\n");
+                echo h("CWD:\n" . $debug_cwd . "\n\n");
+                echo h("RAW:\n" . $debug_raw . "\n\n");
+                echo h("JSON DECODE:\n" . ($debug_json_error !== "" ? $debug_json_error : "OK, se interpret贸 correctamente") . "\n\n");
+                echo h("PARAMETRO 040 (guardar puerto/serial):\n" . ($debug_param040 !== "" ? $debug_param040 : "(no se intent贸 guardar en esta ejecuci贸n)"));
+            ?></pre>
+        <?php } ?>
+
+        <div class="actions">
+            <?php if ($ya_impreso) { ?>
+                <a class="btn btn-secondary" href="javascript:void(0);" onclick="window.close(); return false;">Cerrar</a>
+            <?php } else { ?>
+                <a class="btn btn-warning" href="?test_fiscal=1&id=<?php echo intval($id); ?>&username=<?php echo urlencode($username); ?>">Probar comunicaci贸n fiscal</a>
+                <a class="btn btn-secondary" href="javascript:history.back()">Volver</a>
+            <?php } ?>
+        </div>
+    </div>
+</div>
+</body>
+</html>

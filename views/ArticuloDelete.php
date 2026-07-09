@@ -77,6 +77,9 @@ $Page->showMessage();
 <?php if ($Page->puntos_premio->Visible) { // puntos_premio ?>
         <th class="<?= $Page->puntos_premio->headerCellClass() ?>"><span id="elh_articulo_puntos_premio" class="articulo_puntos_premio"><?= $Page->puntos_premio->caption() ?></span></th>
 <?php } ?>
+<?php if ($Page->foto2->Visible) { // foto2 ?>
+        <th class="<?= $Page->foto2->headerCellClass() ?>"><span id="elh_articulo_foto2" class="articulo_foto2"><?= $Page->foto2->caption() ?></span></th>
+<?php } ?>
     </tr>
     </thead>
     <tbody>
@@ -183,6 +186,15 @@ while (!$Page->Recordset->EOF) {
 <span id="el<?= $Page->RowCount ?>_articulo_puntos_premio" class="articulo_puntos_premio">
 <span<?= $Page->puntos_premio->viewAttributes() ?>>
 <?= $Page->puntos_premio->getViewValue() ?></span>
+</span>
+</td>
+<?php } ?>
+<?php if ($Page->foto2->Visible) { // foto2 ?>
+        <td <?= $Page->foto2->cellAttributes() ?>>
+<span id="el<?= $Page->RowCount ?>_articulo_foto2" class="articulo_foto2">
+<span>
+<?= GetFileViewTag($Page->foto2, $Page->foto2->getViewValue(), false) ?>
+</span>
 </span>
 </td>
 <?php } ?>

@@ -29,6 +29,9 @@ $reporte_archivos = [
     'DESCON' => 'include/descarga_entradas_consignacion.php',
     'REPX' => 'reportes/factura_fiscal_reportes.php',
     'REPZ' => 'reportes/factura_fiscal_reportes.php',
+    'INFO' => 'reportes/factura_fiscal_reportes.php',
+    'INFOJSON' => 'reportes/factura_fiscal_reportes.php',
+    'CLOSE' => 'reportes/factura_fiscal_reportes.php',
 ];
 
 $id = $_GET["id"] ?? ''; // Usar null coalescing operator para evitar errores si 'id' no está definido

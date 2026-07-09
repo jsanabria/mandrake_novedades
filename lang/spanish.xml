@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<ew-language date="2026/3/12" version="17.0.4" id="es-419" name="Spanish" desc="Spanish" author="ELA83">
+<ew-language date="2026/7/8" version="17.0.4" id="es-419" name="Spanish" desc="Spanish" author="ELA83">
   <!--
     *** Important Notes:
     1. Language ID should follow: https://developers.google.com/recaptcha/docs/language,
@@ -926,6 +926,36 @@
     <menu id="945">
       <phrase id="menutext" value="reporte z" />
     </menu>
+    <menu id="946">
+      <phrase id="menutext" value="pagos movil ne" />
+    </menu>
+    <menu id="947">
+      <phrase id="menutext" value="view movimiento abono bs" />
+    </menu>
+    <menu id="948">
+      <phrase id="menutext" value="view movimiento abono usd" />
+    </menu>
+    <menu id="949">
+      <phrase id="menutext" value="view movimiento puntos" />
+    </menu>
+    <menu id="950">
+      <phrase id="menutext" value="view puntos saldo cliente" />
+    </menu>
+    <menu id="951">
+      <phrase id="menutext" value="view recarga 2 saldo usd cliente" />
+    </menu>
+    <menu id="952">
+      <phrase id="menutext" value="view recarga saldo bs cliente" />
+    </menu>
+    <menu id="953">
+      <phrase id="menutext" value="view tienda" />
+    </menu>
+    <menu id="954">
+      <phrase id="menutext" value="view ventas cliente" />
+    </menu>
+    <menu id="955">
+      <phrase id="menutext" value="view ventas cliente detalle" />
+    </menu>
     <menu id="19">
       <phrase id="menutext" value="Maestros" />
     </menu>
@@ -1709,6 +1739,24 @@
         <phrase id="fldtagcaption1" value="SI" />
         <phrase id="fldtagvalue2" value="N" />
         <phrase id="fldtagcaption2" value="NO" />
+      </field>
+      <field id="foto2">
+        <phrase id="fldcaption" value="Foto" />
+      </field>
+      <field id="foto2_tipo">
+        <phrase id="fldcaption" value="Foto Tipo" />
+      </field>
+      <field id="foto2_nombre">
+        <phrase id="fldcaption" value="Foto Nombre" />
+      </field>
+      <field id="foto2_size">
+        <phrase id="fldcaption" value="Foto Size" />
+      </field>
+      <field id="foto2_hash">
+        <phrase id="fldcaption" value="foto 2 hash" />
+      </field>
+      <field id="foto2_updated_at">
+        <phrase id="fldcaption" value="foto 2 updated at" />
       </field>
     </table>
     <table id="articulo_anterior">
@@ -3593,6 +3641,9 @@
       <field id="abono">
         <phrase id="fldcaption" value="abono" />
       </field>
+      <field id="nota_entrega">
+        <phrase id="fldcaption" value="nota entrega" />
+      </field>
     </table>
     <table id="recarga2">
       <phrase id="tblcaption" value="Transacciones" />
@@ -3881,6 +3932,9 @@
         <phrase id="fldtagcaption1" value="SI" />
         <phrase id="fldtagvalue2" value="N" />
         <phrase id="fldtagcaption2" value="NO" />
+      </field>
+      <field id="igtf_alicuota">
+        <phrase id="fldcaption" value="igtf alicuota" />
       </field>
     </table>
     <table id="sesiones">
@@ -4744,6 +4798,12 @@
       <field id="codigo">
         <phrase id="fldcaption" value="Codigo" />
       </field>
+      <field id="telefono1">
+        <phrase id="fldcaption" value="Teléfono 1" />
+      </field>
+      <field id="telefono2">
+        <phrase id="fldcaption" value="Teléfono 2" />
+      </field>
       <field id="saldo">
         <phrase id="fldcaption" value="Saldo" />
       </field>
@@ -4964,6 +5024,12 @@
       <field id="codigo">
         <phrase id="fldcaption" value="Codigo" />
       </field>
+      <field id="telefono1">
+        <phrase id="fldcaption" value="Teléfono 1" />
+      </field>
+      <field id="telefono2">
+        <phrase id="fldcaption" value="Teléfono 2" />
+      </field>
       <field id="saldo">
         <phrase id="fldcaption" value="Saldo" />
       </field>
@@ -5030,6 +5096,225 @@
       </field>
       <field id="_username">
         <phrase id="fldcaption" value="username" />
+      </field>
+    </table>
+    <table id="pagos_movil_ne">
+      <phrase id="tblcaption" value="pagos movil ne" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="id_documento">
+        <phrase id="fldcaption" value="id documento" />
+      </field>
+      <field id="nro_documento">
+        <phrase id="fldcaption" value="nro documento" />
+      </field>
+      <field id="fecha">
+        <phrase id="fldcaption" value="fecha" />
+      </field>
+      <field id="monto_pm">
+        <phrase id="fldcaption" value="monto pm" />
+      </field>
+      <field id="_username">
+        <phrase id="fldcaption" value="username" />
+      </field>
+    </table>
+    <table id="view_movimiento_abono_bs">
+      <phrase id="tblcaption" value="view movimiento abono bs" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="cliente">
+        <phrase id="fldcaption" value="cliente" />
+      </field>
+      <field id="fecha">
+        <phrase id="fldcaption" value="fecha" />
+      </field>
+      <field id="tipo_pago">
+        <phrase id="fldcaption" value="tipo pago" />
+      </field>
+      <field id="referencia">
+        <phrase id="fldcaption" value="referencia" />
+      </field>
+      <field id="tipo">
+        <phrase id="fldcaption" value="tipo" />
+      </field>
+      <field id="monto_moneda">
+        <phrase id="fldcaption" value="monto moneda" />
+      </field>
+      <field id="moneda">
+        <phrase id="fldcaption" value="moneda" />
+      </field>
+      <field id="monto_usd">
+        <phrase id="fldcaption" value="monto usd" />
+      </field>
+      <field id="saldo">
+        <phrase id="fldcaption" value="saldo" />
+      </field>
+    </table>
+    <table id="view_movimiento_abono_usd">
+      <phrase id="tblcaption" value="view movimiento abono usd" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="cliente">
+        <phrase id="fldcaption" value="cliente" />
+      </field>
+      <field id="fecha">
+        <phrase id="fldcaption" value="fecha" />
+      </field>
+      <field id="tipo_pago">
+        <phrase id="fldcaption" value="tipo pago" />
+      </field>
+      <field id="referencia">
+        <phrase id="fldcaption" value="referencia" />
+      </field>
+      <field id="tipo">
+        <phrase id="fldcaption" value="tipo" />
+      </field>
+      <field id="monto_moneda">
+        <phrase id="fldcaption" value="monto moneda" />
+      </field>
+      <field id="moneda">
+        <phrase id="fldcaption" value="moneda" />
+      </field>
+      <field id="monto_usd">
+        <phrase id="fldcaption" value="monto usd" />
+      </field>
+      <field id="saldo">
+        <phrase id="fldcaption" value="saldo" />
+      </field>
+    </table>
+    <table id="view_movimiento_puntos">
+      <phrase id="tblcaption" value="view movimiento puntos" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="cliente">
+        <phrase id="fldcaption" value="cliente" />
+      </field>
+      <field id="fecha">
+        <phrase id="fldcaption" value="fecha" />
+      </field>
+      <field id="tipo_punto">
+        <phrase id="fldcaption" value="tipo punto" />
+      </field>
+      <field id="tipo">
+        <phrase id="fldcaption" value="tipo" />
+      </field>
+      <field id="puntos">
+        <phrase id="fldcaption" value="puntos" />
+      </field>
+      <field id="saldo">
+        <phrase id="fldcaption" value="saldo" />
+      </field>
+    </table>
+    <table id="view_puntos_saldo_cliente">
+      <phrase id="tblcaption" value="view puntos saldo cliente" />
+      <field id="cliente">
+        <phrase id="fldcaption" value="cliente" />
+      </field>
+      <field id="saldo">
+        <phrase id="fldcaption" value="saldo" />
+      </field>
+    </table>
+    <table id="view_recarga2_saldo_usd_cliente">
+      <phrase id="tblcaption" value="view recarga 2 saldo usd cliente" />
+      <field id="cliente">
+        <phrase id="fldcaption" value="cliente" />
+      </field>
+      <field id="saldo">
+        <phrase id="fldcaption" value="saldo" />
+      </field>
+    </table>
+    <table id="view_recarga_saldo_bs_cliente">
+      <phrase id="tblcaption" value="view recarga saldo bs cliente" />
+      <field id="cliente">
+        <phrase id="fldcaption" value="cliente" />
+      </field>
+      <field id="saldo">
+        <phrase id="fldcaption" value="saldo" />
+      </field>
+    </table>
+    <table id="view_tienda">
+      <phrase id="tblcaption" value="view tienda" />
+      <field id="codigo">
+        <phrase id="fldcaption" value="codigo" />
+      </field>
+      <field id="tienda">
+        <phrase id="fldcaption" value="tienda" />
+      </field>
+    </table>
+    <table id="view_ventas_cliente">
+      <phrase id="tblcaption" value="view ventas cliente" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="tipo_documento">
+        <phrase id="fldcaption" value="tipo documento" />
+      </field>
+      <field id="_username">
+        <phrase id="fldcaption" value="username" />
+      </field>
+      <field id="fecha">
+        <phrase id="fldcaption" value="fecha" />
+      </field>
+      <field id="cliente">
+        <phrase id="fldcaption" value="cliente" />
+      </field>
+      <field id="nro_documento">
+        <phrase id="fldcaption" value="nro documento" />
+      </field>
+      <field id="monto_total">
+        <phrase id="fldcaption" value="monto total" />
+      </field>
+      <field id="alicuota_iva">
+        <phrase id="fldcaption" value="alicuota iva" />
+      </field>
+      <field id="iva">
+        <phrase id="fldcaption" value="iva" />
+      </field>
+      <field id="total">
+        <phrase id="fldcaption" value="total" />
+      </field>
+      <field id="nota">
+        <phrase id="fldcaption" value="nota" />
+      </field>
+      <field id="moneda">
+        <phrase id="fldcaption" value="moneda" />
+      </field>
+      <field id="documento">
+        <phrase id="fldcaption" value="documento" />
+      </field>
+    </table>
+    <table id="view_ventas_cliente_detalle">
+      <phrase id="tblcaption" value="view ventas cliente detalle" />
+      <field id="id">
+        <phrase id="fldcaption" value="id" />
+      </field>
+      <field id="id_documento">
+        <phrase id="fldcaption" value="id documento" />
+      </field>
+      <field id="tipo_documento">
+        <phrase id="fldcaption" value="tipo documento" />
+      </field>
+      <field id="referencia">
+        <phrase id="fldcaption" value="referencia" />
+      </field>
+      <field id="nombre_refrencia">
+        <phrase id="fldcaption" value="nombre refrencia" />
+      </field>
+      <field id="cantidad">
+        <phrase id="fldcaption" value="cantidad" />
+      </field>
+      <field id="precio_unidad">
+        <phrase id="fldcaption" value="precio unidad" />
+      </field>
+      <field id="precio">
+        <phrase id="fldcaption" value="precio" />
+      </field>
+      <field id="foto">
+        <phrase id="fldcaption" value="foto" />
       </field>
     </table>
   </project>

@@ -410,6 +410,12 @@ class ArticuloDelete extends Articulo
         $this->puntos_ventas->setVisibility();
         $this->puntos_premio->setVisibility();
         $this->sincroniza->Visible = false;
+        $this->foto2->setVisibility();
+        $this->foto2_tipo->Visible = false;
+        $this->foto2_nombre->Visible = false;
+        $this->foto2_size->Visible = false;
+        $this->foto2_hash->Visible = false;
+        $this->foto2_updated_at->Visible = false;
         $this->hideFieldsForAddEdit();
 
         // Do not use lookup cache
@@ -607,6 +613,15 @@ class ArticuloDelete extends Articulo
         $this->puntos_ventas->setDbValue($row['puntos_ventas']);
         $this->puntos_premio->setDbValue($row['puntos_premio']);
         $this->sincroniza->setDbValue($row['sincroniza']);
+        $this->foto2->Upload->DbValue = $row['foto2'];
+        if (is_resource($this->foto2->Upload->DbValue) && get_resource_type($this->foto2->Upload->DbValue) == "stream") { // Byte array
+            $this->foto2->Upload->DbValue = stream_get_contents($this->foto2->Upload->DbValue);
+        }
+        $this->foto2_tipo->setDbValue($row['foto2_tipo']);
+        $this->foto2_nombre->setDbValue($row['foto2_nombre']);
+        $this->foto2_size->setDbValue($row['foto2_size']);
+        $this->foto2_hash->setDbValue($row['foto2_hash']);
+        $this->foto2_updated_at->setDbValue($row['foto2_updated_at']);
     }
 
     // Return a row with default values
@@ -641,6 +656,12 @@ class ArticuloDelete extends Articulo
         $row['puntos_ventas'] = null;
         $row['puntos_premio'] = null;
         $row['sincroniza'] = null;
+        $row['foto2'] = null;
+        $row['foto2_tipo'] = null;
+        $row['foto2_nombre'] = null;
+        $row['foto2_size'] = null;
+        $row['foto2_hash'] = null;
+        $row['foto2_updated_at'] = null;
         return $row;
     }
 
@@ -731,6 +752,18 @@ class ArticuloDelete extends Articulo
         // puntos_premio
 
         // sincroniza
+
+        // foto2
+
+        // foto2_tipo
+
+        // foto2_nombre
+
+        // foto2_size
+
+        // foto2_hash
+
+        // foto2_updated_at
         if ($this->RowType == ROWTYPE_VIEW) {
             // id
             $this->id->ViewValue = $this->id->CurrentValue;
@@ -982,6 +1015,41 @@ class ArticuloDelete extends Articulo
             }
             $this->sincroniza->ViewCustomAttributes = "";
 
+            // foto2
+            if (!EmptyValue($this->foto2->Upload->DbValue)) {
+                $this->foto2->ImageWidth = 120;
+                $this->foto2->ImageHeight = 120;
+                $this->foto2->ImageAlt = $this->foto2->alt();
+                $this->foto2->ViewValue = $this->id->CurrentValue;
+                $this->foto2->IsBlobImage = IsImageFile(ContentExtension($this->foto2->Upload->DbValue));
+                $this->foto2->Upload->FileName = $this->foto2_nombre->CurrentValue;
+            } else {
+                $this->foto2->ViewValue = "";
+            }
+            $this->foto2->ViewCustomAttributes = "";
+
+            // foto2_tipo
+            $this->foto2_tipo->ViewValue = $this->foto2_tipo->CurrentValue;
+            $this->foto2_tipo->ViewCustomAttributes = "";
+
+            // foto2_nombre
+            $this->foto2_nombre->ViewValue = $this->foto2_nombre->CurrentValue;
+            $this->foto2_nombre->ViewCustomAttributes = "";
+
+            // foto2_size
+            $this->foto2_size->ViewValue = $this->foto2_size->CurrentValue;
+            $this->foto2_size->ViewValue = FormatNumber($this->foto2_size->ViewValue, 0, -2, -2, -2);
+            $this->foto2_size->ViewCustomAttributes = "";
+
+            // foto2_hash
+            $this->foto2_hash->ViewValue = $this->foto2_hash->CurrentValue;
+            $this->foto2_hash->ViewCustomAttributes = "";
+
+            // foto2_updated_at
+            $this->foto2_updated_at->ViewValue = $this->foto2_updated_at->CurrentValue;
+            $this->foto2_updated_at->ViewValue = FormatDateTime($this->foto2_updated_at->ViewValue, 0);
+            $this->foto2_updated_at->ViewCustomAttributes = "";
+
             // codigo_ims
             $this->codigo_ims->LinkCustomAttributes = "";
             $this->codigo_ims->HrefValue = "";
@@ -1036,6 +1104,30 @@ class ArticuloDelete extends Articulo
             $this->puntos_premio->LinkCustomAttributes = "";
             $this->puntos_premio->HrefValue = "";
             $this->puntos_premio->TooltipValue = "";
+
+            // foto2
+            $this->foto2->LinkCustomAttributes = "";
+            if (!empty($this->foto2->Upload->DbValue)) {
+                $this->foto2->HrefValue = GetFileUploadUrl($this->foto2, $this->id->CurrentValue);
+                $this->foto2->LinkAttrs["target"] = "_blank";
+                if ($this->foto2->IsBlobImage && empty($this->foto2->LinkAttrs["target"])) {
+                    $this->foto2->LinkAttrs["target"] = "_blank";
+                }
+                if ($this->isExport()) {
+                    $this->foto2->HrefValue = FullUrl($this->foto2->HrefValue, "href");
+                }
+            } else {
+                $this->foto2->HrefValue = "";
+            }
+            $this->foto2->ExportHrefValue = GetFileUploadUrl($this->foto2, $this->id->CurrentValue);
+            $this->foto2->TooltipValue = "";
+            if ($this->foto2->UseColorbox) {
+                if (EmptyValue($this->foto2->TooltipValue)) {
+                    $this->foto2->LinkAttrs["title"] = $Language->phrase("ViewImageGallery");
+                }
+                $this->foto2->LinkAttrs["data-rel"] = "articulo_x_foto2";
+                $this->foto2->LinkAttrs->appendClass("ew-lightbox");
+            }
         }
 
         // Call Row Rendered event

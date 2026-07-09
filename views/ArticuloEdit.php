@@ -27,7 +27,6 @@ loadjs.ready("head", function () {
         ["codigo_de_barra", [fields.codigo_de_barra.visible && fields.codigo_de_barra.required ? ew.Validators.required(fields.codigo_de_barra.caption) : null], fields.codigo_de_barra.isInvalid],
         ["unidad_medida_defecto", [fields.unidad_medida_defecto.visible && fields.unidad_medida_defecto.required ? ew.Validators.required(fields.unidad_medida_defecto.caption) : null], fields.unidad_medida_defecto.isInvalid],
         ["cantidad_por_unidad_medida", [fields.cantidad_por_unidad_medida.visible && fields.cantidad_por_unidad_medida.required ? ew.Validators.required(fields.cantidad_por_unidad_medida.caption) : null], fields.cantidad_por_unidad_medida.isInvalid],
-        ["foto", [fields.foto.visible && fields.foto.required ? ew.Validators.fileRequired(fields.foto.caption) : null], fields.foto.isInvalid],
         ["cantidad_minima", [fields.cantidad_minima.visible && fields.cantidad_minima.required ? ew.Validators.required(fields.cantidad_minima.caption) : null, ew.Validators.float], fields.cantidad_minima.isInvalid],
         ["cantidad_maxima", [fields.cantidad_maxima.visible && fields.cantidad_maxima.required ? ew.Validators.required(fields.cantidad_maxima.caption) : null, ew.Validators.float], fields.cantidad_maxima.isInvalid],
         ["ultimo_costo", [fields.ultimo_costo.visible && fields.ultimo_costo.required ? ew.Validators.required(fields.ultimo_costo.caption) : null, ew.Validators.float], fields.ultimo_costo.isInvalid],
@@ -37,7 +36,8 @@ loadjs.ready("head", function () {
         ["activo", [fields.activo.visible && fields.activo.required ? ew.Validators.required(fields.activo.caption) : null], fields.activo.isInvalid],
         ["puntos_ventas", [fields.puntos_ventas.visible && fields.puntos_ventas.required ? ew.Validators.required(fields.puntos_ventas.caption) : null, ew.Validators.integer], fields.puntos_ventas.isInvalid],
         ["puntos_premio", [fields.puntos_premio.visible && fields.puntos_premio.required ? ew.Validators.required(fields.puntos_premio.caption) : null, ew.Validators.integer], fields.puntos_premio.isInvalid],
-        ["sincroniza", [fields.sincroniza.visible && fields.sincroniza.required ? ew.Validators.required(fields.sincroniza.caption) : null], fields.sincroniza.isInvalid]
+        ["sincroniza", [fields.sincroniza.visible && fields.sincroniza.required ? ew.Validators.required(fields.sincroniza.caption) : null], fields.sincroniza.isInvalid],
+        ["foto2", [fields.foto2.visible && fields.foto2.required ? ew.Validators.fileRequired(fields.foto2.caption) : null], fields.foto2.isInvalid]
     ]);
 
     // Set invalid fields
@@ -273,31 +273,6 @@ loadjs.ready("head", function() {
 </div></div>
     </div>
 <?php } ?>
-<?php if ($Page->foto->Visible) { // foto ?>
-    <div id="r_foto" class="form-group row">
-        <label id="elh_articulo_foto" class="<?= $Page->LeftColumnClass ?>"><?= $Page->foto->caption() ?><?= $Page->foto->Required ? $Language->phrase("FieldRequiredIndicator") : "" ?></label>
-        <div class="<?= $Page->RightColumnClass ?>"><div <?= $Page->foto->cellAttributes() ?>>
-<span id="el_articulo_foto">
-<div id="fd_x_foto">
-<div class="input-group">
-    <div class="custom-file">
-        <input type="file" class="custom-file-input" title="<?= $Page->foto->title() ?>" data-table="articulo" data-field="x_foto" name="x_foto" id="x_foto" lang="<?= CurrentLanguageID() ?>"<?= $Page->foto->editAttributes() ?><?= ($Page->foto->ReadOnly || $Page->foto->Disabled) ? " disabled" : "" ?> aria-describedby="x_foto_help">
-        <label class="custom-file-label ew-file-label" for="x_foto"><?= $Language->phrase("ChooseFile") ?></label>
-    </div>
-</div>
-<?= $Page->foto->getCustomMessage() ?>
-<div class="invalid-feedback"><?= $Page->foto->getErrorMessage() ?></div>
-<input type="hidden" name="fn_x_foto" id= "fn_x_foto" value="<?= $Page->foto->Upload->FileName ?>">
-<input type="hidden" name="fa_x_foto" id= "fa_x_foto" value="<?= (Post("fa_x_foto") == "0") ? "0" : "1" ?>">
-<input type="hidden" name="fs_x_foto" id= "fs_x_foto" value="250">
-<input type="hidden" name="fx_x_foto" id= "fx_x_foto" value="<?= $Page->foto->UploadAllowedFileExt ?>">
-<input type="hidden" name="fm_x_foto" id= "fm_x_foto" value="<?= $Page->foto->UploadMaxFileSize ?>">
-</div>
-<table id="ft_x_foto" class="table table-sm float-left ew-upload-table"><tbody class="files"></tbody></table>
-</span>
-</div></div>
-    </div>
-<?php } ?>
 <?php if ($Page->cantidad_minima->Visible) { // cantidad_minima ?>
     <div id="r_cantidad_minima" class="form-group row">
         <label id="elh_articulo_cantidad_minima" for="x_cantidad_minima" class="<?= $Page->LeftColumnClass ?>"><?= $Page->cantidad_minima->caption() ?><?= $Page->cantidad_minima->Required ? $Language->phrase("FieldRequiredIndicator") : "" ?></label>
@@ -498,6 +473,31 @@ loadjs.ready("head", function() {
     ew.createSelect(options);
 });
 </script>
+</span>
+</div></div>
+    </div>
+<?php } ?>
+<?php if ($Page->foto2->Visible) { // foto2 ?>
+    <div id="r_foto2" class="form-group row">
+        <label id="elh_articulo_foto2" class="<?= $Page->LeftColumnClass ?>"><?= $Page->foto2->caption() ?><?= $Page->foto2->Required ? $Language->phrase("FieldRequiredIndicator") : "" ?></label>
+        <div class="<?= $Page->RightColumnClass ?>"><div <?= $Page->foto2->cellAttributes() ?>>
+<span id="el_articulo_foto2">
+<div id="fd_x_foto2">
+<div class="input-group">
+    <div class="custom-file">
+        <input type="file" class="custom-file-input" title="<?= $Page->foto2->title() ?>" data-table="articulo" data-field="x_foto2" name="x_foto2" id="x_foto2" lang="<?= CurrentLanguageID() ?>"<?= $Page->foto2->editAttributes() ?><?= ($Page->foto2->ReadOnly || $Page->foto2->Disabled) ? " disabled" : "" ?> aria-describedby="x_foto2_help">
+        <label class="custom-file-label ew-file-label" for="x_foto2"><?= $Language->phrase("ChooseFile") ?></label>
+    </div>
+</div>
+<?= $Page->foto2->getCustomMessage() ?>
+<div class="invalid-feedback"><?= $Page->foto2->getErrorMessage() ?></div>
+<input type="hidden" name="fn_x_foto2" id= "fn_x_foto2" value="<?= $Page->foto2->Upload->FileName ?>">
+<input type="hidden" name="fa_x_foto2" id= "fa_x_foto2" value="<?= (Post("fa_x_foto2") == "0") ? "0" : "1" ?>">
+<input type="hidden" name="fs_x_foto2" id= "fs_x_foto2" value="0">
+<input type="hidden" name="fx_x_foto2" id= "fx_x_foto2" value="<?= $Page->foto2->UploadAllowedFileExt ?>">
+<input type="hidden" name="fm_x_foto2" id= "fm_x_foto2" value="<?= $Page->foto2->UploadMaxFileSize ?>">
+</div>
+<table id="ft_x_foto2" class="table table-sm float-left ew-upload-table"><tbody class="files"></tbody></table>
 </span>
 </div></div>
     </div>

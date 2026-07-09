@@ -522,6 +522,7 @@ class SalidasAdd extends Salidas
         $this->monto_base_igtf->Visible = false;
         $this->monto_igtf->Visible = false;
         $this->pago_premio->Visible = false;
+        $this->igtf_alicuota->Visible = false;
         $this->hideFieldsForAddEdit();
 
         // Do not use lookup cache
@@ -769,6 +770,8 @@ class SalidasAdd extends Salidas
         $this->monto_igtf->OldValue = $this->monto_igtf->CurrentValue;
         $this->pago_premio->CurrentValue = null;
         $this->pago_premio->OldValue = $this->pago_premio->CurrentValue;
+        $this->igtf_alicuota->CurrentValue = null;
+        $this->igtf_alicuota->OldValue = $this->igtf_alicuota->CurrentValue;
     }
 
     // Load form values
@@ -1027,6 +1030,7 @@ class SalidasAdd extends Salidas
         $this->monto_base_igtf->setDbValue($row['monto_base_igtf']);
         $this->monto_igtf->setDbValue($row['monto_igtf']);
         $this->pago_premio->setDbValue($row['pago_premio']);
+        $this->igtf_alicuota->setDbValue($row['igtf_alicuota']);
     }
 
     // Return a row with default values
@@ -1084,6 +1088,7 @@ class SalidasAdd extends Salidas
         $row['monto_base_igtf'] = $this->monto_base_igtf->CurrentValue;
         $row['monto_igtf'] = $this->monto_igtf->CurrentValue;
         $row['pago_premio'] = $this->pago_premio->CurrentValue;
+        $row['igtf_alicuota'] = $this->igtf_alicuota->CurrentValue;
         return $row;
     }
 
@@ -1214,6 +1219,8 @@ class SalidasAdd extends Salidas
         // monto_igtf
 
         // pago_premio
+
+        // igtf_alicuota
         if ($this->RowType == ROWTYPE_VIEW) {
             // tipo_documento
             $this->tipo_documento->ViewValue = $this->tipo_documento->CurrentValue;
@@ -1479,6 +1486,11 @@ class SalidasAdd extends Salidas
                 $this->pago_premio->ViewValue = null;
             }
             $this->pago_premio->ViewCustomAttributes = "";
+
+            // igtf_alicuota
+            $this->igtf_alicuota->ViewValue = $this->igtf_alicuota->CurrentValue;
+            $this->igtf_alicuota->ViewValue = FormatNumber($this->igtf_alicuota->ViewValue, 2, -2, -2, -2);
+            $this->igtf_alicuota->ViewCustomAttributes = "";
 
             // tipo_documento
             $this->tipo_documento->LinkCustomAttributes = "";

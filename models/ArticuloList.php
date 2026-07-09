@@ -649,6 +649,12 @@ class ArticuloList extends Articulo
         $this->puntos_ventas->setVisibility();
         $this->puntos_premio->setVisibility();
         $this->sincroniza->Visible = false;
+        $this->foto2->setVisibility();
+        $this->foto2_tipo->setVisibility();
+        $this->foto2_nombre->setVisibility();
+        $this->foto2_size->setVisibility();
+        $this->foto2_hash->Visible = false;
+        $this->foto2_updated_at->Visible = false;
         $this->hideFieldsForAddEdit();
 
         // Global Page Loading event (in userfn*.php)
@@ -1009,6 +1015,11 @@ class ArticuloList extends Articulo
         $filterList = Concat($filterList, $this->puntos_ventas->AdvancedSearch->toJson(), ","); // Field puntos_ventas
         $filterList = Concat($filterList, $this->puntos_premio->AdvancedSearch->toJson(), ","); // Field puntos_premio
         $filterList = Concat($filterList, $this->sincroniza->AdvancedSearch->toJson(), ","); // Field sincroniza
+        $filterList = Concat($filterList, $this->foto2_tipo->AdvancedSearch->toJson(), ","); // Field foto2_tipo
+        $filterList = Concat($filterList, $this->foto2_nombre->AdvancedSearch->toJson(), ","); // Field foto2_nombre
+        $filterList = Concat($filterList, $this->foto2_size->AdvancedSearch->toJson(), ","); // Field foto2_size
+        $filterList = Concat($filterList, $this->foto2_hash->AdvancedSearch->toJson(), ","); // Field foto2_hash
+        $filterList = Concat($filterList, $this->foto2_updated_at->AdvancedSearch->toJson(), ","); // Field foto2_updated_at
         if ($this->BasicSearch->Keyword != "") {
             $wrk = "\"" . Config("TABLE_BASIC_SEARCH") . "\":\"" . JsEncode($this->BasicSearch->Keyword) . "\",\"" . Config("TABLE_BASIC_SEARCH_TYPE") . "\":\"" . JsEncode($this->BasicSearch->Type) . "\"";
             $filterList = Concat($filterList, $wrk, ",");
@@ -1272,6 +1283,46 @@ class ArticuloList extends Articulo
         $this->sincroniza->AdvancedSearch->SearchValue2 = @$filter["y_sincroniza"];
         $this->sincroniza->AdvancedSearch->SearchOperator2 = @$filter["w_sincroniza"];
         $this->sincroniza->AdvancedSearch->save();
+
+        // Field foto2_tipo
+        $this->foto2_tipo->AdvancedSearch->SearchValue = @$filter["x_foto2_tipo"];
+        $this->foto2_tipo->AdvancedSearch->SearchOperator = @$filter["z_foto2_tipo"];
+        $this->foto2_tipo->AdvancedSearch->SearchCondition = @$filter["v_foto2_tipo"];
+        $this->foto2_tipo->AdvancedSearch->SearchValue2 = @$filter["y_foto2_tipo"];
+        $this->foto2_tipo->AdvancedSearch->SearchOperator2 = @$filter["w_foto2_tipo"];
+        $this->foto2_tipo->AdvancedSearch->save();
+
+        // Field foto2_nombre
+        $this->foto2_nombre->AdvancedSearch->SearchValue = @$filter["x_foto2_nombre"];
+        $this->foto2_nombre->AdvancedSearch->SearchOperator = @$filter["z_foto2_nombre"];
+        $this->foto2_nombre->AdvancedSearch->SearchCondition = @$filter["v_foto2_nombre"];
+        $this->foto2_nombre->AdvancedSearch->SearchValue2 = @$filter["y_foto2_nombre"];
+        $this->foto2_nombre->AdvancedSearch->SearchOperator2 = @$filter["w_foto2_nombre"];
+        $this->foto2_nombre->AdvancedSearch->save();
+
+        // Field foto2_size
+        $this->foto2_size->AdvancedSearch->SearchValue = @$filter["x_foto2_size"];
+        $this->foto2_size->AdvancedSearch->SearchOperator = @$filter["z_foto2_size"];
+        $this->foto2_size->AdvancedSearch->SearchCondition = @$filter["v_foto2_size"];
+        $this->foto2_size->AdvancedSearch->SearchValue2 = @$filter["y_foto2_size"];
+        $this->foto2_size->AdvancedSearch->SearchOperator2 = @$filter["w_foto2_size"];
+        $this->foto2_size->AdvancedSearch->save();
+
+        // Field foto2_hash
+        $this->foto2_hash->AdvancedSearch->SearchValue = @$filter["x_foto2_hash"];
+        $this->foto2_hash->AdvancedSearch->SearchOperator = @$filter["z_foto2_hash"];
+        $this->foto2_hash->AdvancedSearch->SearchCondition = @$filter["v_foto2_hash"];
+        $this->foto2_hash->AdvancedSearch->SearchValue2 = @$filter["y_foto2_hash"];
+        $this->foto2_hash->AdvancedSearch->SearchOperator2 = @$filter["w_foto2_hash"];
+        $this->foto2_hash->AdvancedSearch->save();
+
+        // Field foto2_updated_at
+        $this->foto2_updated_at->AdvancedSearch->SearchValue = @$filter["x_foto2_updated_at"];
+        $this->foto2_updated_at->AdvancedSearch->SearchOperator = @$filter["z_foto2_updated_at"];
+        $this->foto2_updated_at->AdvancedSearch->SearchCondition = @$filter["v_foto2_updated_at"];
+        $this->foto2_updated_at->AdvancedSearch->SearchValue2 = @$filter["y_foto2_updated_at"];
+        $this->foto2_updated_at->AdvancedSearch->SearchOperator2 = @$filter["w_foto2_updated_at"];
+        $this->foto2_updated_at->AdvancedSearch->save();
         $this->BasicSearch->setKeyword(@$filter[Config("TABLE_BASIC_SEARCH")]);
         $this->BasicSearch->setType(@$filter[Config("TABLE_BASIC_SEARCH_TYPE")]);
     }
@@ -1312,6 +1363,11 @@ class ArticuloList extends Articulo
         $this->buildSearchSql($where, $this->puntos_ventas, $default, false); // puntos_ventas
         $this->buildSearchSql($where, $this->puntos_premio, $default, false); // puntos_premio
         $this->buildSearchSql($where, $this->sincroniza, $default, false); // sincroniza
+        $this->buildSearchSql($where, $this->foto2_tipo, $default, false); // foto2_tipo
+        $this->buildSearchSql($where, $this->foto2_nombre, $default, false); // foto2_nombre
+        $this->buildSearchSql($where, $this->foto2_size, $default, false); // foto2_size
+        $this->buildSearchSql($where, $this->foto2_hash, $default, false); // foto2_hash
+        $this->buildSearchSql($where, $this->foto2_updated_at, $default, false); // foto2_updated_at
 
         // Set up search parm
         if (!$default && $where != "" && in_array($this->Command, ["", "reset", "resetall"])) {
@@ -1346,6 +1402,11 @@ class ArticuloList extends Articulo
             $this->puntos_ventas->AdvancedSearch->save(); // puntos_ventas
             $this->puntos_premio->AdvancedSearch->save(); // puntos_premio
             $this->sincroniza->AdvancedSearch->save(); // sincroniza
+            $this->foto2_tipo->AdvancedSearch->save(); // foto2_tipo
+            $this->foto2_nombre->AdvancedSearch->save(); // foto2_nombre
+            $this->foto2_size->AdvancedSearch->save(); // foto2_size
+            $this->foto2_hash->AdvancedSearch->save(); // foto2_hash
+            $this->foto2_updated_at->AdvancedSearch->save(); // foto2_updated_at
         }
         return $where;
     }
@@ -1426,6 +1487,9 @@ class ArticuloList extends Articulo
         $this->buildBasicSearchSql($where, $this->unidad_medida_defecto, $arKeywords, $type);
         $this->buildBasicSearchSql($where, $this->foto, $arKeywords, $type);
         $this->buildBasicSearchSql($where, $this->alicuota, $arKeywords, $type);
+        $this->buildBasicSearchSql($where, $this->foto2_tipo, $arKeywords, $type);
+        $this->buildBasicSearchSql($where, $this->foto2_nombre, $arKeywords, $type);
+        $this->buildBasicSearchSql($where, $this->foto2_hash, $arKeywords, $type);
         return $where;
     }
 
@@ -1630,6 +1694,21 @@ class ArticuloList extends Articulo
         if ($this->sincroniza->AdvancedSearch->issetSession()) {
             return true;
         }
+        if ($this->foto2_tipo->AdvancedSearch->issetSession()) {
+            return true;
+        }
+        if ($this->foto2_nombre->AdvancedSearch->issetSession()) {
+            return true;
+        }
+        if ($this->foto2_size->AdvancedSearch->issetSession()) {
+            return true;
+        }
+        if ($this->foto2_hash->AdvancedSearch->issetSession()) {
+            return true;
+        }
+        if ($this->foto2_updated_at->AdvancedSearch->issetSession()) {
+            return true;
+        }
         return false;
     }
 
@@ -1690,6 +1769,11 @@ class ArticuloList extends Articulo
                 $this->puntos_ventas->AdvancedSearch->unsetSession();
                 $this->puntos_premio->AdvancedSearch->unsetSession();
                 $this->sincroniza->AdvancedSearch->unsetSession();
+                $this->foto2_tipo->AdvancedSearch->unsetSession();
+                $this->foto2_nombre->AdvancedSearch->unsetSession();
+                $this->foto2_size->AdvancedSearch->unsetSession();
+                $this->foto2_hash->AdvancedSearch->unsetSession();
+                $this->foto2_updated_at->AdvancedSearch->unsetSession();
     }
 
     // Restore all search parameters
@@ -1729,6 +1813,11 @@ class ArticuloList extends Articulo
                 $this->puntos_ventas->AdvancedSearch->load();
                 $this->puntos_premio->AdvancedSearch->load();
                 $this->sincroniza->AdvancedSearch->load();
+                $this->foto2_tipo->AdvancedSearch->load();
+                $this->foto2_nombre->AdvancedSearch->load();
+                $this->foto2_size->AdvancedSearch->load();
+                $this->foto2_hash->AdvancedSearch->load();
+                $this->foto2_updated_at->AdvancedSearch->load();
     }
 
     // Set up sort parameters
@@ -1820,6 +1909,11 @@ class ArticuloList extends Articulo
                 $this->puntos_ventas->setSort("");
                 $this->puntos_premio->setSort("");
                 $this->sincroniza->setSort("");
+                $this->foto2_tipo->setSort("");
+                $this->foto2_nombre->setSort("");
+                $this->foto2_size->setSort("");
+                $this->foto2_hash->setSort("");
+                $this->foto2_updated_at->setSort("");
             }
 
             // Reset start position
@@ -2643,6 +2737,46 @@ class ArticuloList extends Articulo
                 $this->Command = "search";
             }
         }
+
+        // foto2_tipo
+        if (!$this->isAddOrEdit() && $this->foto2_tipo->AdvancedSearch->get()) {
+            $hasValue = true;
+            if (($this->foto2_tipo->AdvancedSearch->SearchValue != "" || $this->foto2_tipo->AdvancedSearch->SearchValue2 != "") && $this->Command == "") {
+                $this->Command = "search";
+            }
+        }
+
+        // foto2_nombre
+        if (!$this->isAddOrEdit() && $this->foto2_nombre->AdvancedSearch->get()) {
+            $hasValue = true;
+            if (($this->foto2_nombre->AdvancedSearch->SearchValue != "" || $this->foto2_nombre->AdvancedSearch->SearchValue2 != "") && $this->Command == "") {
+                $this->Command = "search";
+            }
+        }
+
+        // foto2_size
+        if (!$this->isAddOrEdit() && $this->foto2_size->AdvancedSearch->get()) {
+            $hasValue = true;
+            if (($this->foto2_size->AdvancedSearch->SearchValue != "" || $this->foto2_size->AdvancedSearch->SearchValue2 != "") && $this->Command == "") {
+                $this->Command = "search";
+            }
+        }
+
+        // foto2_hash
+        if (!$this->isAddOrEdit() && $this->foto2_hash->AdvancedSearch->get()) {
+            $hasValue = true;
+            if (($this->foto2_hash->AdvancedSearch->SearchValue != "" || $this->foto2_hash->AdvancedSearch->SearchValue2 != "") && $this->Command == "") {
+                $this->Command = "search";
+            }
+        }
+
+        // foto2_updated_at
+        if (!$this->isAddOrEdit() && $this->foto2_updated_at->AdvancedSearch->get()) {
+            $hasValue = true;
+            if (($this->foto2_updated_at->AdvancedSearch->SearchValue != "" || $this->foto2_updated_at->AdvancedSearch->SearchValue2 != "") && $this->Command == "") {
+                $this->Command = "search";
+            }
+        }
         return $hasValue;
     }
 
@@ -2743,6 +2877,15 @@ class ArticuloList extends Articulo
         $this->puntos_ventas->setDbValue($row['puntos_ventas']);
         $this->puntos_premio->setDbValue($row['puntos_premio']);
         $this->sincroniza->setDbValue($row['sincroniza']);
+        $this->foto2->Upload->DbValue = $row['foto2'];
+        if (is_resource($this->foto2->Upload->DbValue) && get_resource_type($this->foto2->Upload->DbValue) == "stream") { // Byte array
+            $this->foto2->Upload->DbValue = stream_get_contents($this->foto2->Upload->DbValue);
+        }
+        $this->foto2_tipo->setDbValue($row['foto2_tipo']);
+        $this->foto2_nombre->setDbValue($row['foto2_nombre']);
+        $this->foto2_size->setDbValue($row['foto2_size']);
+        $this->foto2_hash->setDbValue($row['foto2_hash']);
+        $this->foto2_updated_at->setDbValue($row['foto2_updated_at']);
     }
 
     // Return a row with default values
@@ -2777,6 +2920,12 @@ class ArticuloList extends Articulo
         $row['puntos_ventas'] = null;
         $row['puntos_premio'] = null;
         $row['sincroniza'] = null;
+        $row['foto2'] = null;
+        $row['foto2_tipo'] = null;
+        $row['foto2_nombre'] = null;
+        $row['foto2_size'] = null;
+        $row['foto2_hash'] = null;
+        $row['foto2_updated_at'] = null;
         return $row;
     }
 
@@ -2889,6 +3038,18 @@ class ArticuloList extends Articulo
         // puntos_premio
 
         // sincroniza
+
+        // foto2
+
+        // foto2_tipo
+
+        // foto2_nombre
+
+        // foto2_size
+
+        // foto2_hash
+
+        // foto2_updated_at
         if ($this->RowType == ROWTYPE_VIEW) {
             // id
             $this->id->ViewValue = $this->id->CurrentValue;
@@ -3140,6 +3301,41 @@ class ArticuloList extends Articulo
             }
             $this->sincroniza->ViewCustomAttributes = "";
 
+            // foto2
+            if (!EmptyValue($this->foto2->Upload->DbValue)) {
+                $this->foto2->ImageWidth = 120;
+                $this->foto2->ImageHeight = 120;
+                $this->foto2->ImageAlt = $this->foto2->alt();
+                $this->foto2->ViewValue = $this->id->CurrentValue;
+                $this->foto2->IsBlobImage = IsImageFile(ContentExtension($this->foto2->Upload->DbValue));
+                $this->foto2->Upload->FileName = $this->foto2_nombre->CurrentValue;
+            } else {
+                $this->foto2->ViewValue = "";
+            }
+            $this->foto2->ViewCustomAttributes = "";
+
+            // foto2_tipo
+            $this->foto2_tipo->ViewValue = $this->foto2_tipo->CurrentValue;
+            $this->foto2_tipo->ViewCustomAttributes = "";
+
+            // foto2_nombre
+            $this->foto2_nombre->ViewValue = $this->foto2_nombre->CurrentValue;
+            $this->foto2_nombre->ViewCustomAttributes = "";
+
+            // foto2_size
+            $this->foto2_size->ViewValue = $this->foto2_size->CurrentValue;
+            $this->foto2_size->ViewValue = FormatNumber($this->foto2_size->ViewValue, 0, -2, -2, -2);
+            $this->foto2_size->ViewCustomAttributes = "";
+
+            // foto2_hash
+            $this->foto2_hash->ViewValue = $this->foto2_hash->CurrentValue;
+            $this->foto2_hash->ViewCustomAttributes = "";
+
+            // foto2_updated_at
+            $this->foto2_updated_at->ViewValue = $this->foto2_updated_at->CurrentValue;
+            $this->foto2_updated_at->ViewValue = FormatDateTime($this->foto2_updated_at->ViewValue, 0);
+            $this->foto2_updated_at->ViewCustomAttributes = "";
+
             // codigo_ims
             $this->codigo_ims->LinkCustomAttributes = "";
             $this->codigo_ims->HrefValue = "";
@@ -3194,6 +3390,30 @@ class ArticuloList extends Articulo
             $this->puntos_premio->LinkCustomAttributes = "";
             $this->puntos_premio->HrefValue = "";
             $this->puntos_premio->TooltipValue = "";
+
+            // foto2
+            $this->foto2->LinkCustomAttributes = "";
+            if (!empty($this->foto2->Upload->DbValue)) {
+                $this->foto2->HrefValue = GetFileUploadUrl($this->foto2, $this->id->CurrentValue);
+                $this->foto2->LinkAttrs["target"] = "_blank";
+                if ($this->foto2->IsBlobImage && empty($this->foto2->LinkAttrs["target"])) {
+                    $this->foto2->LinkAttrs["target"] = "_blank";
+                }
+                if ($this->isExport()) {
+                    $this->foto2->HrefValue = FullUrl($this->foto2->HrefValue, "href");
+                }
+            } else {
+                $this->foto2->HrefValue = "";
+            }
+            $this->foto2->ExportHrefValue = GetFileUploadUrl($this->foto2, $this->id->CurrentValue);
+            $this->foto2->TooltipValue = "";
+            if ($this->foto2->UseColorbox) {
+                if (EmptyValue($this->foto2->TooltipValue)) {
+                    $this->foto2->LinkAttrs["title"] = $Language->phrase("ViewImageGallery");
+                }
+                $this->foto2->LinkAttrs["data-rel"] = "articulo_x" . $this->RowCount . "_foto2";
+                $this->foto2->LinkAttrs->appendClass("ew-lightbox");
+            }
         } elseif ($this->RowType == ROWTYPE_SEARCH) {
             // codigo_ims
             $this->codigo_ims->EditAttrs["class"] = "form-control";
@@ -3296,6 +3516,23 @@ class ArticuloList extends Articulo
             $this->puntos_premio->EditCustomAttributes = "";
             $this->puntos_premio->EditValue = HtmlEncode($this->puntos_premio->AdvancedSearch->SearchValue);
             $this->puntos_premio->PlaceHolder = RemoveHtml($this->puntos_premio->caption());
+
+            // foto2
+            $this->foto2->EditAttrs["class"] = "form-control";
+            $this->foto2->EditCustomAttributes = "";
+            if (!EmptyValue($this->foto2->Upload->DbValue)) {
+                $this->foto2->ImageWidth = 120;
+                $this->foto2->ImageHeight = 120;
+                $this->foto2->ImageAlt = $this->foto2->alt();
+                $this->foto2->EditValue = $this->id->CurrentValue;
+                $this->foto2->IsBlobImage = IsImageFile(ContentExtension($this->foto2->Upload->DbValue));
+                $this->foto2->Upload->FileName = $this->foto2_nombre->CurrentValue;
+            } else {
+                $this->foto2->EditValue = "";
+            }
+            if (!EmptyValue($this->foto2_nombre->CurrentValue)) {
+                $this->foto2->Upload->FileName = $this->foto2_nombre->CurrentValue;
+            }
         }
         if ($this->RowType == ROWTYPE_ADD || $this->RowType == ROWTYPE_EDIT || $this->RowType == ROWTYPE_SEARCH) { // Add/Edit/Search row
             $this->setupFieldTitles();
@@ -3358,6 +3595,11 @@ class ArticuloList extends Articulo
         $this->puntos_ventas->AdvancedSearch->load();
         $this->puntos_premio->AdvancedSearch->load();
         $this->sincroniza->AdvancedSearch->load();
+        $this->foto2_tipo->AdvancedSearch->load();
+        $this->foto2_nombre->AdvancedSearch->load();
+        $this->foto2_size->AdvancedSearch->load();
+        $this->foto2_hash->AdvancedSearch->load();
+        $this->foto2_updated_at->AdvancedSearch->load();
     }
 
     // Get export HTML tag
@@ -3793,6 +4035,7 @@ class ArticuloList extends Articulo
     // ListOptions Load event
     public function listOptionsLoad() {
     	// Example:
+    	/*
     	$opt = &$this->ListOptions->Add("foto");
     	$opt->Header = "Foto";
     	$opt->OnLeft = FALSE; // Link on left
@@ -3801,6 +4044,7 @@ class ArticuloList extends Articulo
     	$opt->Header = "";
     	$opt->OnLeft = TRUE; // Link on left
     	$opt->MoveTo(4); // Move to first column
+    	*/
     }
 
     // ListOptions Rendering event
@@ -3813,7 +4057,7 @@ class ArticuloList extends Articulo
 
     // ListOptions Rendered event
     public function listOptionsRendered() {
-    	// Example:
+    	/*
     	$precio = 0.00;
     	$precio_USD = 0.00;
     	if($this->id->CurrentValue != "") {
@@ -3838,6 +4082,7 @@ class ArticuloList extends Articulo
     		$this->ListOptions->Items["foto"]->Body = $xPrecio;		
     	$url = "reportes/articulo_qr.php?id=" . $this->id->CurrentValue . "";
     	$this->ListOptions->Items["qr"]->Body = '<a class="fas fa-qrcode" href="' . $url . '" target="_blank"  data-toggle="tooltip" title="QR" data-placement="bottom"></a>';
+    	*/
     }
 
     // Row Custom Action event

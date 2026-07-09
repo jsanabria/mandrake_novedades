@@ -65,6 +65,9 @@ $reportes = [
         'items' => [
             'REPX' => 'REPORTE X',
             'REPZ' => 'REPORTE Z',
+            'INFO' => 'REPORTE INFO',
+            'INFOJSON' => 'REPORTE INFOJSON',
+            'CLOSE' => 'RECUPERAR IMPRESORA',
         ],
     ],
 ];

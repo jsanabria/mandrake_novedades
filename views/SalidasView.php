@@ -19,7 +19,22 @@ loadjs.ready("head", function () {
 </script>
 <script>
 loadjs.ready("head", function () {
+    // Client script
     // Write your table-specific client script here, no need to add script tags.
+    $("#cmbImpFact").click(function(){
+        // Impresión a la impresora fiscal 16/07/2022
+        var id = <?php echo CurrentPage()->id->CurrentValue; ?>;
+        var tipo_documento = "<?php echo CurrentPage()->tipo_documento->CurrentValue; ?>";
+        var username = "<?php echo CurrentUserName(); ?>";
+        if(confirm("Seguro de Imprimir la Factura Fiscal???")) {
+            // La carpeta raíz del proyecto (ej. "mandrake_novedades") es siempre
+            // el primer segmento de la ruta del navegador, sin importar qué
+            // ruta virtual (SalidasView, error, etc.) esté activa ahora mismo.
+            var basePath = window.location.pathname.split('/')[1];
+            var url = "/" + basePath + "/reportes/factura_de_venta.php?id=" + id + "&tipo=" + tipo_documento + "&username=" + username;
+            window.open(url);
+        }
+    });
 });
 </script>
 <?php } ?>
@@ -465,28 +480,6 @@ loadjs.ready("load", function () {
     			//alert( "complete" );
     			//$("#result").html("Espere. . . ");
     		});
-    	}
-    });
-    $("#cmbImpFact").click(function(){
-    	// Impresión a la impresora fiscal 16/07/2022
-    	var id = <?php echo CurrentPage()->id->CurrentValue; ?>;
-    	var tipo_documento = "<?php echo CurrentPage()->tipo_documento->CurrentValue; ?>";
-    	var username = "<?php echo CurrentUserName(); ?>";
-    	if(confirm("Seguro de Imprimir la Factura Fiscal???")) {
-    		// var url = "<?php echo $RELATIVE_PATH; ?>reportes/factura_de_venta.php?id=" + id + "&tipo=" + tipo_documento + "&username=" + username;
-    		var url = "reportes/factura_de_venta.php?id=" + id + "&tipo=" + tipo_documento + "&username=" + username;
-    		window.open(url);
-    		/*
-    		if(checkUrl(url)) {
-    			window.open(url);
-    		}
-    		else {
-    			url = "../reportes/factura_de_venta.php?id=" + id + "&tipo=" + tipo_documento + "&username=" + username;
-    			if(checkUrl(url)) {
-    				window.open(url);
-    			}
-    		}
-    		*/
     	}
     });
 

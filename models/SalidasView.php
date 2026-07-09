@@ -576,6 +576,7 @@ class SalidasView extends Salidas
         $this->monto_base_igtf->setVisibility();
         $this->monto_igtf->setVisibility();
         $this->pago_premio->setVisibility();
+        $this->igtf_alicuota->setVisibility();
         $this->hideFieldsForAddEdit();
 
         // Do not use lookup cache
@@ -1024,6 +1025,7 @@ class SalidasView extends Salidas
         $this->monto_base_igtf->setDbValue($row['monto_base_igtf']);
         $this->monto_igtf->setDbValue($row['monto_igtf']);
         $this->pago_premio->setDbValue($row['pago_premio']);
+        $this->igtf_alicuota->setDbValue($row['igtf_alicuota']);
     }
 
     // Return a row with default values
@@ -1080,6 +1082,7 @@ class SalidasView extends Salidas
         $row['monto_base_igtf'] = null;
         $row['monto_igtf'] = null;
         $row['pago_premio'] = null;
+        $row['igtf_alicuota'] = null;
         return $row;
     }
 
@@ -1240,6 +1243,8 @@ class SalidasView extends Salidas
         // monto_igtf
 
         // pago_premio
+
+        // igtf_alicuota
         if ($this->RowType == ROWTYPE_VIEW) {
             // tipo_documento
             $this->tipo_documento->ViewValue = $this->tipo_documento->CurrentValue;
@@ -1533,6 +1538,11 @@ class SalidasView extends Salidas
                 $this->pago_premio->ViewValue = null;
             }
             $this->pago_premio->ViewCustomAttributes = "";
+
+            // igtf_alicuota
+            $this->igtf_alicuota->ViewValue = $this->igtf_alicuota->CurrentValue;
+            $this->igtf_alicuota->ViewValue = FormatNumber($this->igtf_alicuota->ViewValue, 2, -2, -2, -2);
+            $this->igtf_alicuota->ViewCustomAttributes = "";
 
             // tipo_documento
             $this->tipo_documento->LinkCustomAttributes = "";
@@ -1893,7 +1903,7 @@ class SalidasView extends Salidas
        		$tipo = $_REQUEST["tipo"];
        		$sql = "SELECT descripcion FROM tipo_documento WHERE codigo = '$tipo';";
        		$tipo_name = ExecuteScalar($sql);
-       		$tipo_name = '<a href="../SalidasList?tipo=' . $tipo . '">' . $tipo_name . '</a>';
+       		$tipo_name = '<a href="SalidasList?tipo=' . $tipo . '">' . $tipo_name . '</a>';
        		$this->setTableCaption($tipo_name);
         }
         else header("Location: Home");
@@ -2091,10 +2101,25 @@ class SalidasView extends Salidas
     			$header .= '<a class="btn btn-primary" href="' . $url . '">Ver Pago(s)</a>&nbsp&nbsp';
     		}
     		else {
-    			$dsc = intval($this->descuento->CurrentValue);
-    			$cashea = $this->ci_rif->CurrentValue;
-    			$url = "../CobrosClienteAdd?showdetail=&id_compra=" . $this->id->CurrentValue . "&dsc=$dsc&" . "cashea=$cashea&pago_divisa=$pago_divisa";
-    			$header .= '<a class="btn btn-primary" href="' . $url . '">Registrar Pago</a>&nbsp&nbsp';
+    			// ==================================================================
+    			// VALIDACIÓN DE DETALLES (Evitar Registrar Pago si no hay artículos)
+    			// ==================================================================
+    			$sqlCheckDetalle = "SELECT COUNT(*) FROM entradas_salidas WHERE id_documento = " . $this->id->CurrentValue . " AND tipo_documento = '" . $this->tipo_documento->CurrentValue . "';";
+    			$cantidadArticulos = intval(ExecuteScalar($sqlCheckDetalle));
+    			if ($cantidadArticulos > 0) {
+    				// Si tiene artículos, mostramos el botón normalmente
+    				$dsc = intval($this->descuento->CurrentValue);
+    				$cashea = $this->ci_rif->CurrentValue;
+    				$url = "../CobrosClienteAdd?showdetail=&id_compra=" . $this->id->CurrentValue . "&dsc=$dsc&" . "cashea=$cashea&pago_divisa=$pago_divisa";
+    				$header .= '<a class="btn btn-primary" href="' . $url . '">Registrar Pago</a>&nbsp&nbsp';
+    			} else {
+    				// Si NO tiene artículos, deshabilitamos el botón o mostramos una alerta
+    				$header .= '<button class="btn btn-secondary" disabled title="No puede registrar pago sin artículos">Registrar Pago</button>&nbsp&nbsp';
+
+    				// Opcional: Agrega una pequeña alerta visual arriba del botón para guiar al usuario
+    				$header .= '<span class="text-danger d-block mb-2"><i class="fa fa-exclamation-triangle"></i> Debe ingresar artículos antes de registrar el pago.</span>';
+    			}
+    			// ==================================================================
     		}
     		$sql = "SELECT c.id
     				FROM cobros_cliente AS a JOIN recarga AS b ON b.cobro_cliente_reverso = a.id

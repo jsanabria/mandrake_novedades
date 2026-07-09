@@ -228,10 +228,10 @@ function Api_Action($app) {
         $idCompra = Param("id_compra");
 
         // 1. Validar Tarifa
-        $tarifa = ExecuteScalar("SELECT tarifa FROM cliente WHERE id = '" . AdjustSql($clienteId) . "'") ?: 3;
+        $sanera = ExecuteScalar("SELECT IFNULL(web, 'N') AS sanera FROM cliente WHERE id = '" . AdjustSql($clienteId) . "'") ?: 'S';
         $parametro = ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '085'") ?: "N";
         $valorExito = 0;
-        if ($tarifa == 3 && $parametro == "S") {
+        if ($sanera == "S" && $parametro == "S") {
             $sql = "SELECT SUM(ABS(a.cantidad_movimiento)) FROM entradas_salidas AS a 
                     JOIN articulo AS b ON b.id = a.articulo 
                     WHERE a.id_documento = '$idCompra' AND a.tipo_documento = 'TDCNET' AND b.codigo_ims NOT LIKE 'CAT-%'";

@@ -119,18 +119,6 @@ $Page->showMessage();
 </td>
     </tr>
 <?php } ?>
-<?php if ($Page->foto->Visible) { // foto ?>
-    <tr id="r_foto">
-        <td class="<?= $Page->TableLeftColumnClass ?>"><span id="elh_articulo_foto"><?= $Page->foto->caption() ?></span></td>
-        <td data-name="foto" <?= $Page->foto->cellAttributes() ?>>
-<span id="el_articulo_foto">
-<span>
-<?= GetFileViewTag($Page->foto, $Page->foto->getViewValue(), false) ?>
-</span>
-</span>
-</td>
-    </tr>
-<?php } ?>
 <?php if ($Page->cantidad_minima->Visible) { // cantidad_minima ?>
     <tr id="r_cantidad_minima">
         <td class="<?= $Page->TableLeftColumnClass ?>"><span id="elh_articulo_cantidad_minima"><?= $Page->cantidad_minima->caption() ?></span></td>
@@ -292,6 +280,51 @@ $Page->showMessage();
 <span id="el_articulo_sincroniza">
 <span<?= $Page->sincroniza->viewAttributes() ?>>
 <?= $Page->sincroniza->getViewValue() ?></span>
+</span>
+</td>
+    </tr>
+<?php } ?>
+<?php if ($Page->foto2->Visible) { // foto2 ?>
+    <tr id="r_foto2">
+        <td class="<?= $Page->TableLeftColumnClass ?>"><span id="elh_articulo_foto2"><?= $Page->foto2->caption() ?></span></td>
+        <td data-name="foto2" <?= $Page->foto2->cellAttributes() ?>>
+<span id="el_articulo_foto2">
+<span>
+<?= GetFileViewTag($Page->foto2, $Page->foto2->getViewValue(), false) ?>
+</span>
+</span>
+</td>
+    </tr>
+<?php } ?>
+<?php if ($Page->foto2_tipo->Visible) { // foto2_tipo ?>
+    <tr id="r_foto2_tipo">
+        <td class="<?= $Page->TableLeftColumnClass ?>"><span id="elh_articulo_foto2_tipo"><?= $Page->foto2_tipo->caption() ?></span></td>
+        <td data-name="foto2_tipo" <?= $Page->foto2_tipo->cellAttributes() ?>>
+<span id="el_articulo_foto2_tipo">
+<span<?= $Page->foto2_tipo->viewAttributes() ?>>
+<?= $Page->foto2_tipo->getViewValue() ?></span>
+</span>
+</td>
+    </tr>
+<?php } ?>
+<?php if ($Page->foto2_nombre->Visible) { // foto2_nombre ?>
+    <tr id="r_foto2_nombre">
+        <td class="<?= $Page->TableLeftColumnClass ?>"><span id="elh_articulo_foto2_nombre"><?= $Page->foto2_nombre->caption() ?></span></td>
+        <td data-name="foto2_nombre" <?= $Page->foto2_nombre->cellAttributes() ?>>
+<span id="el_articulo_foto2_nombre">
+<span<?= $Page->foto2_nombre->viewAttributes() ?>>
+<?= $Page->foto2_nombre->getViewValue() ?></span>
+</span>
+</td>
+    </tr>
+<?php } ?>
+<?php if ($Page->foto2_size->Visible) { // foto2_size ?>
+    <tr id="r_foto2_size">
+        <td class="<?= $Page->TableLeftColumnClass ?>"><span id="elh_articulo_foto2_size"><?= $Page->foto2_size->caption() ?></span></td>
+        <td data-name="foto2_size" <?= $Page->foto2_size->cellAttributes() ?>>
+<span id="el_articulo_foto2_size">
+<span<?= $Page->foto2_size->viewAttributes() ?>>
+<?= $Page->foto2_size->getViewValue() ?></span>
 </span>
 </td>
     </tr>

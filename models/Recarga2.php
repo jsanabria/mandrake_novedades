@@ -130,7 +130,7 @@ class Recarga2 extends DbTable
         $this->Fields['metodo_pago'] = &$this->metodo_pago;
 
         // referencia
-        $this->referencia = new DbField('recarga2', 'recarga2', 'x_referencia', 'referencia', '`referencia`', '`referencia`', 200, 20, -1, false, '`referencia`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->referencia = new DbField('recarga2', 'recarga2', 'x_referencia', 'referencia', '`referencia`', '`referencia`', 200, 50, -1, false, '`referencia`', false, false, false, 'FORMATTED TEXT', 'TEXT');
         $this->referencia->Sortable = true; // Allow sort
         $this->referencia->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->referencia->Param, "CustomMsg");
         $this->Fields['referencia'] = &$this->referencia;
@@ -1182,7 +1182,7 @@ SORTHTML;
 
         // monto_moneda
         $this->monto_moneda->ViewValue = $this->monto_moneda->CurrentValue;
-        $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, -2, -1);
+        $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, 0, -1);
         $this->monto_moneda->ViewCustomAttributes = "";
 
         // moneda
@@ -1227,7 +1227,7 @@ SORTHTML;
 
         // monto_usd
         $this->monto_usd->ViewValue = $this->monto_usd->CurrentValue;
-        $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, -2, -1);
+        $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, 0, -1);
         $this->monto_usd->CssClass = "font-weight-bold";
         $this->monto_usd->ViewCustomAttributes = "";
 

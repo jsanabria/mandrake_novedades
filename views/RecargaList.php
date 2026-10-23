@@ -37,7 +37,8 @@ loadjs.ready("head", function () {
         ["tasa_usd", [], fields.tasa_usd.isInvalid],
         ["monto_usd", [], fields.monto_usd.isInvalid],
         ["saldo", [], fields.saldo.isInvalid],
-        ["_username", [], fields._username.isInvalid]
+        ["_username", [], fields._username.isInvalid],
+        ["nota_entrega", [], fields.nota_entrega.isInvalid]
     ]);
 
     // Set invalid fields
@@ -173,7 +174,7 @@ $Page->renderRow();
         <label for="x_fecha" class="ew-search-caption ew-label"><?= $Page->fecha->caption() ?></label>
         <span class="ew-search-operator">
 <?= $Language->phrase("<=") ?>
-<input type="hidden" name="z_fecha" id="z_fecha" value="<=">
+<input type="hidden" name="z_fecha" id="z_fecha" value="&lt;=">
 </span>
         <span id="el_recarga_fecha" class="ew-search-field">
 <input type="<?= $Page->fecha->getInputTextType() ?>" data-table="recarga" data-field="x_fecha" data-format="7" name="x_fecha" id="x_fecha" maxlength="10" placeholder="<?= HtmlEncode($Page->fecha->getPlaceHolder()) ?>" value="<?= $Page->fecha->EditValue ?>"<?= $Page->fecha->editAttributes() ?>>
@@ -384,6 +385,9 @@ $Page->ListOptions->render("header", "left");
 <?php if ($Page->_username->Visible) { // username ?>
         <th data-name="_username" class="<?= $Page->_username->headerCellClass() ?>"><div id="elh_recarga__username" class="recarga__username"><?= $Page->renderSort($Page->_username) ?></div></th>
 <?php } ?>
+<?php if ($Page->nota_entrega->Visible) { // nota_entrega ?>
+        <th data-name="nota_entrega" class="<?= $Page->nota_entrega->headerCellClass() ?>"><div id="elh_recarga_nota_entrega" class="recarga_nota_entrega"><?= $Page->renderSort($Page->nota_entrega) ?></div></th>
+<?php } ?>
 <?php
 // Render list options (header, right)
 $Page->ListOptions->render("header", "right");
@@ -536,6 +540,14 @@ $Page->ListOptions->render("body", "left", $Page->RowCount);
 <span id="el<?= $Page->RowCount ?>_recarga__username">
 <span<?= $Page->_username->viewAttributes() ?>>
 <?= $Page->_username->getViewValue() ?></span>
+</span>
+</td>
+    <?php } ?>
+    <?php if ($Page->nota_entrega->Visible) { // nota_entrega ?>
+        <td data-name="nota_entrega" <?= $Page->nota_entrega->cellAttributes() ?>>
+<span id="el<?= $Page->RowCount ?>_recarga_nota_entrega">
+<span<?= $Page->nota_entrega->viewAttributes() ?>>
+<?= $Page->nota_entrega->getViewValue() ?></span>
 </span>
 </td>
     <?php } ?>

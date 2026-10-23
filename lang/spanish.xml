@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<ew-language date="2026/7/8" version="17.0.4" id="es-419" name="Spanish" desc="Spanish" author="ELA83">
+<ew-language date="2026/8/18" version="17.0.4" id="es-419" name="Spanish" desc="Spanish" author="ELA83">
   <!--
     *** Important Notes:
     1. Language ID should follow: https://developers.google.com/recaptcha/docs/language,
@@ -4804,6 +4804,12 @@
       <field id="telefono2">
         <phrase id="fldcaption" value="Teléfono 2" />
       </field>
+      <field id="direccion">
+        <phrase id="fldcaption" value="Direccion" />
+      </field>
+      <field id="email1">
+        <phrase id="fldcaption" value="Email" />
+      </field>
       <field id="saldo">
         <phrase id="fldcaption" value="Saldo" />
       </field>
@@ -5029,6 +5035,12 @@
       </field>
       <field id="telefono2">
         <phrase id="fldcaption" value="Teléfono 2" />
+      </field>
+      <field id="direccion">
+        <phrase id="fldcaption" value="Direccion" />
+      </field>
+      <field id="email1">
+        <phrase id="fldcaption" value="Email" />
       </field>
       <field id="saldo">
         <phrase id="fldcaption" value="Saldo" />

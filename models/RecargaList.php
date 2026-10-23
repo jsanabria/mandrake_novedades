@@ -640,6 +640,7 @@ class RecargaList extends Recarga
         $this->nota_recepcion->Visible = false;
         $this->id->Visible = false;
         $this->abono->Visible = false;
+        $this->nota_entrega->setVisibility();
         $this->hideFieldsForAddEdit();
 
         // Global Page Loading event (in userfn*.php)
@@ -1012,6 +1013,7 @@ class RecargaList extends Recarga
         $filterList = Concat($filterList, $this->nota_recepcion->AdvancedSearch->toJson(), ","); // Field nota_recepcion
         $filterList = Concat($filterList, $this->id->AdvancedSearch->toJson(), ","); // Field id
         $filterList = Concat($filterList, $this->abono->AdvancedSearch->toJson(), ","); // Field abono
+        $filterList = Concat($filterList, $this->nota_entrega->AdvancedSearch->toJson(), ","); // Field nota_entrega
         if ($this->BasicSearch->Keyword != "") {
             $wrk = "\"" . Config("TABLE_BASIC_SEARCH") . "\":\"" . JsEncode($this->BasicSearch->Keyword) . "\",\"" . Config("TABLE_BASIC_SEARCH_TYPE") . "\":\"" . JsEncode($this->BasicSearch->Type) . "\"";
             $filterList = Concat($filterList, $wrk, ",");
@@ -1203,6 +1205,14 @@ class RecargaList extends Recarga
         $this->abono->AdvancedSearch->SearchValue2 = @$filter["y_abono"];
         $this->abono->AdvancedSearch->SearchOperator2 = @$filter["w_abono"];
         $this->abono->AdvancedSearch->save();
+
+        // Field nota_entrega
+        $this->nota_entrega->AdvancedSearch->SearchValue = @$filter["x_nota_entrega"];
+        $this->nota_entrega->AdvancedSearch->SearchOperator = @$filter["z_nota_entrega"];
+        $this->nota_entrega->AdvancedSearch->SearchCondition = @$filter["v_nota_entrega"];
+        $this->nota_entrega->AdvancedSearch->SearchValue2 = @$filter["y_nota_entrega"];
+        $this->nota_entrega->AdvancedSearch->SearchOperator2 = @$filter["w_nota_entrega"];
+        $this->nota_entrega->AdvancedSearch->save();
         $this->BasicSearch->setKeyword(@$filter[Config("TABLE_BASIC_SEARCH")]);
         $this->BasicSearch->setType(@$filter[Config("TABLE_BASIC_SEARCH_TYPE")]);
     }
@@ -1234,6 +1244,7 @@ class RecargaList extends Recarga
         $this->buildSearchSql($where, $this->nota_recepcion, $default, false); // nota_recepcion
         $this->buildSearchSql($where, $this->id, $default, false); // id
         $this->buildSearchSql($where, $this->abono, $default, false); // abono
+        $this->buildSearchSql($where, $this->nota_entrega, $default, false); // nota_entrega
 
         // Set up search parm
         if (!$default && $where != "" && in_array($this->Command, ["", "reset", "resetall"])) {
@@ -1259,6 +1270,7 @@ class RecargaList extends Recarga
             $this->nota_recepcion->AdvancedSearch->save(); // nota_recepcion
             $this->id->AdvancedSearch->save(); // id
             $this->abono->AdvancedSearch->save(); // abono
+            $this->nota_entrega->AdvancedSearch->save(); // nota_entrega
         }
         return $where;
     }
@@ -1510,6 +1522,9 @@ class RecargaList extends Recarga
         if ($this->abono->AdvancedSearch->issetSession()) {
             return true;
         }
+        if ($this->nota_entrega->AdvancedSearch->issetSession()) {
+            return true;
+        }
         return false;
     }
 
@@ -1561,6 +1576,7 @@ class RecargaList extends Recarga
                 $this->nota_recepcion->AdvancedSearch->unsetSession();
                 $this->id->AdvancedSearch->unsetSession();
                 $this->abono->AdvancedSearch->unsetSession();
+                $this->nota_entrega->AdvancedSearch->unsetSession();
     }
 
     // Restore all search parameters
@@ -1591,6 +1607,7 @@ class RecargaList extends Recarga
                 $this->nota_recepcion->AdvancedSearch->load();
                 $this->id->AdvancedSearch->load();
                 $this->abono->AdvancedSearch->load();
+                $this->nota_entrega->AdvancedSearch->load();
     }
 
     // Set up sort parameters
@@ -2098,6 +2115,14 @@ class RecargaList extends Recarga
                 $this->Command = "search";
             }
         }
+
+        // nota_entrega
+        if (!$this->isAddOrEdit() && $this->nota_entrega->AdvancedSearch->get()) {
+            $hasValue = true;
+            if (($this->nota_entrega->AdvancedSearch->SearchValue != "" || $this->nota_entrega->AdvancedSearch->SearchValue2 != "") && $this->Command == "") {
+                $this->Command = "search";
+            }
+        }
         return $hasValue;
     }
 
@@ -2188,6 +2213,7 @@ class RecargaList extends Recarga
         $this->nota_recepcion->setDbValue($row['nota_recepcion']);
         $this->id->setDbValue($row['id']);
         $this->abono->setDbValue($row['abono']);
+        $this->nota_entrega->setDbValue($row['nota_entrega']);
     }
 
     // Return a row with default values
@@ -2213,6 +2239,7 @@ class RecargaList extends Recarga
         $row['nota_recepcion'] = null;
         $row['id'] = null;
         $row['abono'] = null;
+        $row['nota_entrega'] = null;
         return $row;
     }
 
@@ -2312,6 +2339,8 @@ class RecargaList extends Recarga
         // id
 
         // abono
+
+        // nota_entrega
         if ($this->RowType == ROWTYPE_VIEW) {
             // nro_recibo
             $this->nro_recibo->ViewValue = $this->nro_recibo->CurrentValue;
@@ -2383,7 +2412,7 @@ class RecargaList extends Recarga
 
             // monto_moneda
             $this->monto_moneda->ViewValue = $this->monto_moneda->CurrentValue;
-            $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, -2, -1);
+            $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, 0, -1);
             $this->monto_moneda->ViewCustomAttributes = "";
 
             // moneda
@@ -2428,7 +2457,7 @@ class RecargaList extends Recarga
 
             // monto_usd
             $this->monto_usd->ViewValue = $this->monto_usd->CurrentValue;
-            $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, -2, -1);
+            $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, 0, -1);
             $this->monto_usd->CssClass = "font-weight-bold";
             $this->monto_usd->ViewCustomAttributes = "";
 
@@ -2482,6 +2511,11 @@ class RecargaList extends Recarga
             $this->abono->ViewValue = $this->abono->CurrentValue;
             $this->abono->ViewValue = FormatNumber($this->abono->ViewValue, 0, -2, -2, -2);
             $this->abono->ViewCustomAttributes = "";
+
+            // nota_entrega
+            $this->nota_entrega->ViewValue = $this->nota_entrega->CurrentValue;
+            $this->nota_entrega->ViewValue = FormatNumber($this->nota_entrega->ViewValue, 0, -2, -2, -2);
+            $this->nota_entrega->ViewCustomAttributes = "";
 
             // cliente
             $this->cliente->LinkCustomAttributes = "";
@@ -2537,6 +2571,11 @@ class RecargaList extends Recarga
             $this->_username->LinkCustomAttributes = "";
             $this->_username->HrefValue = "";
             $this->_username->TooltipValue = "";
+
+            // nota_entrega
+            $this->nota_entrega->LinkCustomAttributes = "";
+            $this->nota_entrega->HrefValue = "";
+            $this->nota_entrega->TooltipValue = "";
         } elseif ($this->RowType == ROWTYPE_SEARCH) {
             // cliente
             $this->cliente->EditAttrs["class"] = "form-control";
@@ -2654,6 +2693,12 @@ class RecargaList extends Recarga
             }
             $this->_username->EditValue = HtmlEncode($this->_username->AdvancedSearch->SearchValue);
             $this->_username->PlaceHolder = RemoveHtml($this->_username->caption());
+
+            // nota_entrega
+            $this->nota_entrega->EditAttrs["class"] = "form-control";
+            $this->nota_entrega->EditCustomAttributes = "";
+            $this->nota_entrega->EditValue = HtmlEncode($this->nota_entrega->AdvancedSearch->SearchValue);
+            $this->nota_entrega->PlaceHolder = RemoveHtml($this->nota_entrega->caption());
         }
         if ($this->RowType == ROWTYPE_ADD || $this->RowType == ROWTYPE_EDIT || $this->RowType == ROWTYPE_SEARCH) { // Add/Edit/Search row
             $this->setupFieldTitles();
@@ -2710,6 +2755,7 @@ class RecargaList extends Recarga
         $this->nota_recepcion->AdvancedSearch->load();
         $this->id->AdvancedSearch->load();
         $this->abono->AdvancedSearch->load();
+        $this->nota_entrega->AdvancedSearch->load();
     }
 
     // Get export HTML tag

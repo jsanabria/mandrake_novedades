@@ -532,6 +532,7 @@ class RecargaGrid extends Recarga
         $this->nota_recepcion->Visible = false;
         $this->id->Visible = false;
         $this->abono->Visible = false;
+        $this->nota_entrega->setVisibility();
         $this->hideFieldsForAddEdit();
 
         // Global Page Loading event (in userfn*.php)
@@ -1014,6 +1015,9 @@ class RecargaGrid extends Recarga
         if ($CurrentForm->hasValue("x__username") && $CurrentForm->hasValue("o__username") && $this->_username->CurrentValue != $this->_username->OldValue) {
             return false;
         }
+        if ($CurrentForm->hasValue("x_nota_entrega") && $CurrentForm->hasValue("o_nota_entrega") && $this->nota_entrega->CurrentValue != $this->nota_entrega->OldValue) {
+            return false;
+        }
         return true;
     }
 
@@ -1106,6 +1110,7 @@ class RecargaGrid extends Recarga
         $this->monto_usd->clearErrorMessage();
         $this->saldo->clearErrorMessage();
         $this->_username->clearErrorMessage();
+        $this->nota_entrega->clearErrorMessage();
     }
 
     // Set up sort parameters
@@ -1362,6 +1367,8 @@ class RecargaGrid extends Recarga
         $this->id->OldValue = $this->id->CurrentValue;
         $this->abono->CurrentValue = 0;
         $this->abono->OldValue = $this->abono->CurrentValue;
+        $this->nota_entrega->CurrentValue = null;
+        $this->nota_entrega->OldValue = $this->nota_entrega->CurrentValue;
     }
 
     // Load form values
@@ -1515,6 +1522,19 @@ class RecargaGrid extends Recarga
             $this->_username->setOldValue($CurrentForm->getValue("o__username"));
         }
 
+        // Check field name 'nota_entrega' first before field var 'x_nota_entrega'
+        $val = $CurrentForm->hasValue("nota_entrega") ? $CurrentForm->getValue("nota_entrega") : $CurrentForm->getValue("x_nota_entrega");
+        if (!$this->nota_entrega->IsDetailKey) {
+            if (IsApi() && $val === null) {
+                $this->nota_entrega->Visible = false; // Disable update for API request
+            } else {
+                $this->nota_entrega->setFormValue($val);
+            }
+        }
+        if ($CurrentForm->hasValue("o_nota_entrega")) {
+            $this->nota_entrega->setOldValue($CurrentForm->getValue("o_nota_entrega"));
+        }
+
         // Check field name 'id' first before field var 'x_id'
         $val = $CurrentForm->hasValue("id") ? $CurrentForm->getValue("id") : $CurrentForm->getValue("x_id");
         if (!$this->id->IsDetailKey && !$this->isGridAdd() && !$this->isAdd()) {
@@ -1541,6 +1561,7 @@ class RecargaGrid extends Recarga
         $this->monto_usd->CurrentValue = $this->monto_usd->FormValue;
         $this->saldo->CurrentValue = $this->saldo->FormValue;
         $this->_username->CurrentValue = $this->_username->FormValue;
+        $this->nota_entrega->CurrentValue = $this->nota_entrega->FormValue;
     }
 
     // Load recordset
@@ -1630,6 +1651,7 @@ class RecargaGrid extends Recarga
         $this->nota_recepcion->setDbValue($row['nota_recepcion']);
         $this->id->setDbValue($row['id']);
         $this->abono->setDbValue($row['abono']);
+        $this->nota_entrega->setDbValue($row['nota_entrega']);
     }
 
     // Return a row with default values
@@ -1656,6 +1678,7 @@ class RecargaGrid extends Recarga
         $row['nota_recepcion'] = $this->nota_recepcion->CurrentValue;
         $row['id'] = $this->id->CurrentValue;
         $row['abono'] = $this->abono->CurrentValue;
+        $row['nota_entrega'] = $this->nota_entrega->CurrentValue;
         return $row;
     }
 
@@ -1753,6 +1776,8 @@ class RecargaGrid extends Recarga
         // id
 
         // abono
+
+        // nota_entrega
         if ($this->RowType == ROWTYPE_VIEW) {
             // nro_recibo
             $this->nro_recibo->ViewValue = $this->nro_recibo->CurrentValue;
@@ -1824,7 +1849,7 @@ class RecargaGrid extends Recarga
 
             // monto_moneda
             $this->monto_moneda->ViewValue = $this->monto_moneda->CurrentValue;
-            $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, -2, -1);
+            $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, 0, -1);
             $this->monto_moneda->ViewCustomAttributes = "";
 
             // moneda
@@ -1869,7 +1894,7 @@ class RecargaGrid extends Recarga
 
             // monto_usd
             $this->monto_usd->ViewValue = $this->monto_usd->CurrentValue;
-            $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, -2, -1);
+            $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, 0, -1);
             $this->monto_usd->CssClass = "font-weight-bold";
             $this->monto_usd->ViewCustomAttributes = "";
 
@@ -1923,6 +1948,11 @@ class RecargaGrid extends Recarga
             $this->abono->ViewValue = $this->abono->CurrentValue;
             $this->abono->ViewValue = FormatNumber($this->abono->ViewValue, 0, -2, -2, -2);
             $this->abono->ViewCustomAttributes = "";
+
+            // nota_entrega
+            $this->nota_entrega->ViewValue = $this->nota_entrega->CurrentValue;
+            $this->nota_entrega->ViewValue = FormatNumber($this->nota_entrega->ViewValue, 0, -2, -2, -2);
+            $this->nota_entrega->ViewCustomAttributes = "";
 
             // cliente
             $this->cliente->LinkCustomAttributes = "";
@@ -1978,6 +2008,11 @@ class RecargaGrid extends Recarga
             $this->_username->LinkCustomAttributes = "";
             $this->_username->HrefValue = "";
             $this->_username->TooltipValue = "";
+
+            // nota_entrega
+            $this->nota_entrega->LinkCustomAttributes = "";
+            $this->nota_entrega->HrefValue = "";
+            $this->nota_entrega->TooltipValue = "";
         } elseif ($this->RowType == ROWTYPE_ADD) {
             // cliente
             $this->cliente->EditCustomAttributes = "";
@@ -2162,6 +2197,12 @@ class RecargaGrid extends Recarga
             }
             $this->_username->PlaceHolder = RemoveHtml($this->_username->caption());
 
+            // nota_entrega
+            $this->nota_entrega->EditAttrs["class"] = "form-control";
+            $this->nota_entrega->EditCustomAttributes = "";
+            $this->nota_entrega->EditValue = HtmlEncode($this->nota_entrega->CurrentValue);
+            $this->nota_entrega->PlaceHolder = RemoveHtml($this->nota_entrega->caption());
+
             // Add refer script
 
             // cliente
@@ -2207,6 +2248,10 @@ class RecargaGrid extends Recarga
             // username
             $this->_username->LinkCustomAttributes = "";
             $this->_username->HrefValue = "";
+
+            // nota_entrega
+            $this->nota_entrega->LinkCustomAttributes = "";
+            $this->nota_entrega->HrefValue = "";
         } elseif ($this->RowType == ROWTYPE_EDIT) {
             // cliente
             $this->cliente->EditCustomAttributes = "";
@@ -2392,6 +2437,12 @@ class RecargaGrid extends Recarga
             }
             $this->_username->PlaceHolder = RemoveHtml($this->_username->caption());
 
+            // nota_entrega
+            $this->nota_entrega->EditAttrs["class"] = "form-control";
+            $this->nota_entrega->EditCustomAttributes = "";
+            $this->nota_entrega->EditValue = HtmlEncode($this->nota_entrega->CurrentValue);
+            $this->nota_entrega->PlaceHolder = RemoveHtml($this->nota_entrega->caption());
+
             // Edit refer script
 
             // cliente
@@ -2438,6 +2489,10 @@ class RecargaGrid extends Recarga
             // username
             $this->_username->LinkCustomAttributes = "";
             $this->_username->HrefValue = "";
+
+            // nota_entrega
+            $this->nota_entrega->LinkCustomAttributes = "";
+            $this->nota_entrega->HrefValue = "";
         }
         if ($this->RowType == ROWTYPE_ADD || $this->RowType == ROWTYPE_EDIT || $this->RowType == ROWTYPE_SEARCH) { // Add/Edit/Search row
             $this->setupFieldTitles();
@@ -2527,6 +2582,14 @@ class RecargaGrid extends Recarga
             if (!$this->_username->IsDetailKey && EmptyValue($this->_username->FormValue)) {
                 $this->_username->addErrorMessage(str_replace("%s", $this->_username->caption(), $this->_username->RequiredErrorMessage));
             }
+        }
+        if ($this->nota_entrega->Required) {
+            if (!$this->nota_entrega->IsDetailKey && EmptyValue($this->nota_entrega->FormValue)) {
+                $this->nota_entrega->addErrorMessage(str_replace("%s", $this->nota_entrega->caption(), $this->nota_entrega->RequiredErrorMessage));
+            }
+        }
+        if (!CheckInteger($this->nota_entrega->FormValue)) {
+            $this->nota_entrega->addErrorMessage($this->nota_entrega->getErrorMessage(false));
         }
 
         // Return validate result
@@ -2670,6 +2733,9 @@ class RecargaGrid extends Recarga
             // username
             $this->_username->setDbValueDef($rsnew, $this->_username->CurrentValue, null, $this->_username->ReadOnly);
 
+            // nota_entrega
+            $this->nota_entrega->setDbValueDef($rsnew, $this->nota_entrega->CurrentValue, null, $this->nota_entrega->ReadOnly);
+
             // Check referential integrity for master table 'abono'
             $validMasterRecord = true;
             $masterFilter = $this->sqlMasterFilter_abono();
@@ -2800,6 +2866,9 @@ class RecargaGrid extends Recarga
 
         // username
         $this->_username->setDbValueDef($rsnew, $this->_username->CurrentValue, null, false);
+
+        // nota_entrega
+        $this->nota_entrega->setDbValueDef($rsnew, $this->nota_entrega->CurrentValue, null, false);
 
         // abono
         if ($this->abono->getSessionValue() != "") {

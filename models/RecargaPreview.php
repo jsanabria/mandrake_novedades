@@ -417,6 +417,7 @@ class RecargaPreview extends Recarga
         $this->nota_recepcion->Visible = false;
         $this->id->Visible = false;
         $this->abono->Visible = false;
+        $this->nota_entrega->setVisibility();
         $this->hideFieldsForAddEdit();
 
         // Do not use lookup cache
@@ -805,6 +806,7 @@ class RecargaPreview extends Recarga
     public function listOptionsRendered()
     {
         // Example:
+        /*
         $url = "ConfirmPage?page=REVERSO&id=" . $this->id->CurrentValue;
         if($this->fecha->CurrentValue == date("Y-m-d") and !($this->metodo_pago->CurrentValue == "RC" or $this->metodo_pago->CurrentValue == "DV" or $this->metodo_pago->CurrentValue == "ND" or $this->metodo_pago->CurrentValue == "NC")) {
         	if($this->reverso->CurrentValue == "N")
@@ -814,5 +816,36 @@ class RecargaPreview extends Recarga
         }
         else
         	$this->ListOptions["reverso"]->Body = '';
+        */
+
+        // 1. Validaciones iniciales
+        if (
+            $this->fecha->CurrentValue == date("Y-m-d") &&
+            !in_array($this->metodo_pago->CurrentValue, ["RC", "DV", "ND", "NC"]) &&
+            $this->reverso->CurrentValue == "N"
+        ) {
+            // 2. Consulta para verificar si existe un reverso previo con los mismos datos
+            $sql = "SELECT COUNT(*) FROM recarga WHERE " .
+                "cliente = '" . AdjustSql($this->cliente->CurrentValue) . "' AND " .
+                "fecha = '" . AdjustSql($this->fecha->CurrentValue) . "' AND " .
+                "metodo_pago = '" . AdjustSql($this->metodo_pago->CurrentValue) . "' AND " .
+                "reverso = 'S' AND " .
+                "monto_moneda = " . (is_numeric($this->monto_moneda->CurrentValue) ? $this->monto_moneda->CurrentValue : 0) . " AND " .
+                "moneda = '" . AdjustSql($this->moneda->CurrentValue) . "' AND " .
+                "nro_recibo = " . (is_numeric($this->nro_recibo->CurrentValue) ? $this->nro_recibo->CurrentValue : 0);
+
+            // 3. Ejecutar consulta
+            $existeReverso = ExecuteScalar($sql);
+
+            // 4. Si NO existe ningún registro ($existeReverso == 0), habilitamos el botón
+            if ($existeReverso == 0) {
+                $url = "ConfirmPage?page=REVERSO&id=" . $this->id->CurrentValue;
+                $this->ListOptions["reverso"]->Body = '<a class="btn btn-primary" target="_blank" href="' . $url . '"><i class="fas fa-clock"></i></a>';
+            } else {
+                $this->ListOptions["reverso"]->Body = '';
+            }
+        } else {
+            $this->ListOptions["reverso"]->Body = '';
+        }
     }
 }

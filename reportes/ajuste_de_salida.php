@@ -7,7 +7,7 @@ require("../include/connect.php");
 $id = isset($_REQUEST["id"])?$_REQUEST["id"]:"0";
 
 $sql = "SELECT 
-			id, date_format(fecha, '%d/%m/%Y') as fecha, cliente, nro_documento, tipo_documento, estatus 
+			id, date_format(fecha, '%d/%m/%Y') as fecha, cliente, nro_documento, tipo_documento, estatus, nota  
 		FROM salidas where id = '$id'";
 $rs = mysqli_query($link, $sql);
 $row = mysqli_fetch_array($rs);
@@ -17,14 +17,15 @@ $GLOBALS["fecha"] = $row["fecha"];
 $GLOBALS["tipo_documento"] = $row["tipo_documento"];
 $GLOBALS["nro_documento"] = $row["nro_documento"];
 $GLOBALS["estatus"] = $row["estatus"];
+$GLOBALS["nota"] = $row["nota"];
 
 
 class PDF extends FPDF
 {
-	// Cabecera de página
+	// Cabecera de p?gina
 	function Header()
 	{
-		// Consulto datos de la compañía 
+		// Consulto datos de la compa??a 
 		require("../include/connect.php");
 		$sql = "SELECT id FROM compania ORDER BY id ASC LIMIT 0,1;";
 		$rs = mysqli_query($link, $sql);
@@ -107,19 +108,28 @@ class PDF extends FPDF
 		$this->Cell(10, 6, substr(($GLOBALS["fecha"]),0,2),0,0,'L');
 		$this->Cell(10, 6, substr(($GLOBALS["fecha"]),3,2),0,0,'C');
 		$this->Cell(20, 6, substr(($GLOBALS["fecha"]),6,4),0,0,'C');
-		$this->Ln(10);
+		$this->Ln(6);
 
-		$this->Cell(10, 6);
-		$this->Cell(30, 6,"cliente: ",'0','0','L');
-		$this->Cell(130, 6, $razon_social,'0','0','L');
+		$this->Cell(10, 5);
+		$this->Cell(30, 5,"CLIENTE: ",'0','0','L');
+		$this->Cell(130, 5, $razon_social,'0','0','L');
 	
 
-		$this->Ln(10);
-		$this->Cell(10, 6);
-		$this->Cell(30, 6,'DIRECCION: ','0','0','L');
-		$this->MultiCell(160, 6, "$direccion_cliente. $ciudad_cliente", '0', 'L');
+		$this->Ln(5);
+		$this->Cell(10, 5);
+		$this->Cell(30, 5,'DIRECCION: ','0','0','L');
+		$this->MultiCell(160, 5, "$direccion_cliente. $ciudad_cliente", '0', 'L');
 
-		$this->Ln(10);
+		if(!empty(trim($GLOBALS["nota"]))) {
+			// $this->Ln(2); // PequeÃ±o espacio debajo de la direcciÃ³n
+			$this->Cell(10, 5);
+			$this->SetFont('Arial', 'B', 8); // Cambiamos a fuente Negrita
+			$this->Cell(30, 5, 'NOTA: ', 0, 0, 'L');
+			$this->MultiCell(160, 5, $GLOBALS["nota"], 0, 'L');
+			$this->SetFont('Arial', '', 8); // Restauramos a fuente Normal
+		}
+
+		$this->Ln(5);
 		$this->Cell(10, 6);
 		$this->Cell(70,6,'R.I.F.: ' . $rif,'0',0,'L');
 		$this->Cell(80,6,'Telf:'.  $telf,'0','0','L');
@@ -138,14 +148,14 @@ class PDF extends FPDF
 		$this->Ln(6);
 	}
 	
-	// Pie de página
+	// Pie de p?gina
 	function Footer()
 	{
-		// Posición: a 1,5 cm del final
+		// Posici?n: a 1,5 cm del final
 		$this->SetY(-15);
 		// Arial italic 8
 		$this->SetFont('Arial','I',8);
-		// Número de página
+		// N?mero de p?gina
 		$this->Cell(0,10,'Page '.$this->PageNo().'/{nb}',0,0,'C');
 	}
 	
@@ -159,7 +169,7 @@ class PDF extends FPDF
 	}
 }
 
-// Creación del objeto de la clase heredada
+// Creaci?n del objeto de la clase heredada
 $pdf = new PDF('P', 'mm', 'Letter');
 $pdf->SetMargins(2,10,10);
 $pdf->AliasNbPages();

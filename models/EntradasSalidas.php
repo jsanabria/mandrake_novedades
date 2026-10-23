@@ -2467,6 +2467,8 @@ SORTHTML;
     	$tipo = $rsnew["tipo_documento"];
     	switch($tipo) {
     	case "TDCFCC":
+    	case "TDCPDC":
+    	case "TDCNRP":
     		$sql = "SELECT 
     					SUM(costo) AS costo, 
     					SUM((costo * (alicuota/100))) AS iva, 
@@ -2499,8 +2501,10 @@ SORTHTML;
     					WHERE a.id = '" . $rsnew["articulo"] . "';";
     			Execute($sql);
     		}
-    		CalcularRetenciones($rsnew["id_documento"], $rsnew["tipo_documento"]);
-    		break;
+    		if($tipo == "TDCFCC") {
+    			CalcularRetenciones($rsnew["id_documento"], $rsnew["tipo_documento"]);
+    		}
+    		break;		
     	case "TDCPDV":
     		$sql = "SELECT
     					SUM(precio) AS precio, 
@@ -2538,54 +2542,6 @@ SORTHTML;
     	//ActualizarExitencia();
     	$articulo = $rsnew["articulo"];
     	ActualizarExitenciaArticulo($articulo);
-
-    	/* Actualizo Monto de compra en los casos de pedido de compra y notas de recepción */
-    	if($tipo == "TDCPDC" or $tipo == "TDCNRP") {
-    		$sql = "SELECT moneda FROM entradas WHERE id = '" . $rsnew["id_documento"]. "'";
-    		$moneda = ExecuteScalar($sql);
-    		if(substr(strtoupper($moneda), 0, 2) == "BS") {
-    			$sql = "SELECT 
-    					SUM(costo) AS costo, 
-    					SUM((costo * (alicuota/100))) AS iva, 
-    					SUM(costo) + SUM((costo * (alicuota/100))) AS total 
-    				FROM 
-    					entradas_salidas
-    				WHERE tipo_documento = '" . $rsnew["tipo_documento"]. "' AND 
-    					id_documento = '" . $rsnew["id_documento"]. "'";
-    		}
-    		else {
-    			$alicuota = 0;
-    			$sql = "SELECT 
-    					SUM(costo) AS costo,
-    					0 AS iva,
-    					SUM(costo) AS total 
-    				FROM 
-    					entradas_salidas
-    				WHERE tipo_documento = '" . $rsnew["tipo_documento"]. "' AND 
-    					id_documento = '" . $rsnew["id_documento"]. "'";
-    		}
-    		$row = ExecuteRow($sql);
-    		$costo = floatval($row["costo"]);
-    		$iva = floatval($row["iva"]);
-    		$total = floatval($row["total"]);
-    		$sql = "UPDATE entradas 
-    				SET
-    					monto_total = $costo,
-    					alicuota_iva = $alicuota, 
-    					iva = $iva,
-    					total = $total
-    				WHERE tipo_documento = '" . $rsnew["tipo_documento"]. "' AND
-    					id = '" . $rsnew["id_documento"] . "';";
-    		Execute($sql);
-    		if(floatval($rsnew["costo_unidad"]) > 0) {
-    			$sql = "UPDATE
-    						articulo AS a 
-    					SET
-    						a.ultimo_costo = " . round((floatval($rsnew["costo_unidad"])/floatval($rsnew["cantidad_unidad_medida"])),2) . "
-    					WHERE a.id = '" . $rsnew["articulo"] . "';";
-    			Execute($sql);
-    		}
-    	}
     }
 
     // Row Updating event	// Defino la unidad (UDM001) para todos los articulos que ingresan 26/12/2020, ya no es seleccionable por cada item en el detalle 
@@ -2847,7 +2803,7 @@ SORTHTML;
     public function rowUpdated($rsold, &$rsnew) {
     	//echo "Row Updated";
     	$sql = "SELECT 
-    				COUNT(DISTINCT alicuota ) AS cantidad  
+    				COUNT(DISTINCT alicuota) AS cantidad  
     			FROM 
     				entradas_salidas
     			WHERE 
@@ -2864,17 +2820,18 @@ SORTHTML;
     					AND id_documento = '" . $rsold["id_documento"]. "';";
     		$alicuota = floatval(ExecuteScalar($sql));
     	}
-
-       	// $tipo = isset($_REQUEST["tipo"]) ? $_REQUEST["tipo"] : $_REQUEST["x_tipo_documento"];
-       	$tipo = $rsold["tipo_documento"];
+    	$tipo = $rsold["tipo_documento"];
     	switch($tipo) {
     	case "TDCPDC":
     		if(floatval($rsnew["cantidad_articulo"]) == 0) {
     			$sql = "DELETE FROM entradas_salidas
     				WHERE id = '" . $rsold["id"] . "';";
     			Execute($sql);
+    			break; // Si se elimina, rompemos para que no siga calculando abajo
     		}
-    		break;
+    		// Si no se elimina, continúa y cae en la lógica unificada de abajo (junto con TDCNRP y TDCFCC)
+    		// No ponemos break aquí intencionalmente para que pase al siguiente case (o podemos agruparlos como abajo)
+    	case "TDCNRP":
     	case "TDCFCC":
     		$sql = "SELECT 
     					SUM(costo) AS costo, 
@@ -2898,8 +2855,7 @@ SORTHTML;
     					id = '" . $rsold["id_documento"] . "';";
     		Execute($sql);
 
-    		/*** --- Se actualiza el último precio y las existencias al ingresar un artículo al inventaio --- ***/
-    		/* ------- Actualizo último costo tabla artículo si el costo viene distinto de cero y está facturado el encabezado ------- */
+    		/*** --- Se actualiza el último precio al ingresar un artículo al inventario --- ***/
     		if(floatval($rsnew["costo_unidad"]) > 0) {
     			$sql = "UPDATE
     						articulo AS a 
@@ -2908,7 +2864,11 @@ SORTHTML;
     					WHERE a.id = '" . $rsnew["articulo"] . "';";
     			Execute($sql);
     		}
-    		CalcularRetenciones($rsold["id_documento"], $rsold["tipo_documento"]);
+
+    		// Solo se ejecuta para TDCFCC
+    		if($tipo == "TDCFCC") {
+    			CalcularRetenciones($rsold["id_documento"], $rsold["tipo_documento"]);
+    		}
     		break;
     	case "TDCPDV":
     		$sql = "SELECT
@@ -2934,7 +2894,6 @@ SORTHTML;
     		Execute($sql);
     		break;
     	case "TDCFCV":
-    		// ActualizarTotalFacturaVenta($rsold["id_documento"], $rsold["tipo_documento"]);
     		ActualizarTotalFacturaVenta($rsnew["id_documento"], $rsnew["tipo_documento"]);
     		break;
     	case "TDCNET":
@@ -2942,61 +2901,12 @@ SORTHTML;
     		break;
     	}	
 
-    	/**** Actualizo la unidades en el encabezado de las salidas ****/
+    	/**** Actualizo las unidades en el encabezado de las salidas ****/
     	ActualizarUnidadesSalidas($rsold["id_documento"], $rsold["tipo_documento"]);
 
-    	/* ------- Actualizo cantidad en mano, en pedido y en transito  ------- */
-    	//ActualizarExitencia();
+    	/* ------- Actualizo cantidad en mano, en pedido y en transito ------- */
     	$articulo = $rsnew["articulo"];
     	ActualizarExitenciaArticulo($articulo);
-
-    	/* Actualizo Monto de compra en los casos de pedido de compra y notas de recepción */
-    	if($tipo == "TDCPDC" or $tipo == "TDCNRP") {
-    		$sql = "SELECT moneda FROM entradas WHERE id = '" . $rsold["id_documento"]. "'";
-    		$moneda = ExecuteScalar($sql);
-    		if(substr(strtoupper($moneda), 0, 2) == "BS") {
-    			$sql = "SELECT 
-    					SUM(costo) AS costo, 
-    					SUM((costo * (alicuota/100))) AS iva, 
-    					SUM(costo) + SUM((costo * (alicuota/100))) AS total 
-    				FROM 
-    					entradas_salidas
-    				WHERE tipo_documento = '" . $rsold["tipo_documento"]. "' AND 
-    					id_documento = '" . $rsold["id_documento"]. "'";
-    		}
-    		else {
-    			$alicuota = 0;
-    			$sql = "SELECT 
-    					SUM(costo) AS costo,
-    					0 AS iva,
-    					SUM(costo) AS total 
-    				FROM 
-    					entradas_salidas
-    				WHERE tipo_documento = '" . $rsold["tipo_documento"]. "' AND 
-    					id_documento = '" . $rsold["id_documento"]. "'";
-    		}
-    		$row = ExecuteRow($sql);
-    		$costo = floatval($row["costo"]);
-    		$iva = floatval($row["iva"]);
-    		$total = floatval($row["total"]);
-    		$sql = "UPDATE entradas 
-    				SET
-    					monto_total = $costo,
-    					alicuota_iva = $alicuota, 
-    					iva = $iva,
-    					total = $total
-    				WHERE tipo_documento = '" . $rsold["tipo_documento"]. "' AND
-    					id = '" . $rsold["id_documento"] . "';";
-    		Execute($sql);
-    		if(floatval($rsnew["costo_unidad"]) > 0) {
-    			$sql = "UPDATE
-    						articulo AS a 
-    					SET
-    						a.ultimo_costo = " . round((floatval($rsnew["costo_unidad"])/floatval($rsnew["cantidad_unidad_medida"])),2) . "
-    					WHERE a.id = '" . $rsnew["articulo"] . "';";
-    			Execute($sql);
-    		}
-    	}
     }
 
     // Row Update Conflict event

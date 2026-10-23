@@ -805,6 +805,7 @@ class Recarga2Preview extends Recarga2
     public function listOptionsRendered()
     {
         // Example:
+        /*
         $url = "ConfirmPage?page=REVERSO2&id=" . $this->id->CurrentValue;
         if($this->fecha->CurrentValue == date("Y-m-d") and !($this->metodo_pago->CurrentValue == "RD" or $this->metodo_pago->CurrentValue == "DV" or $this->metodo_pago->CurrentValue == "ND" or $this->metodo_pago->CurrentValue == "NC")) {
         	if($this->reverso->CurrentValue == "N")
@@ -814,5 +815,36 @@ class Recarga2Preview extends Recarga2
         }
         else
         	$this->ListOptions["reverso"]->Body = '';
+        */
+
+        // 1. Validaciones iniciales (excluyendo RD, DV, ND, NC)
+        if (
+            $this->fecha->CurrentValue == date("Y-m-d") &&
+            !in_array($this->metodo_pago->CurrentValue, ["RD", "DV", "ND", "NC"]) &&
+            $this->reverso->CurrentValue == "N"
+        ) {
+            // 2. Consulta para verificar si existe un registro previo con reverso = 'S'
+            $sql = "SELECT COUNT(*) FROM recarga2 WHERE " .
+                "cliente = '" . AdjustSql($this->cliente->CurrentValue) . "' AND " .
+                "fecha = '" . AdjustSql($this->fecha->CurrentValue) . "' AND " .
+                "metodo_pago = '" . AdjustSql($this->metodo_pago->CurrentValue) . "' AND " .
+                "reverso = 'S' AND " .
+                "monto_moneda = " . (is_numeric($this->monto_moneda->CurrentValue) ? $this->monto_moneda->CurrentValue : 0) . " AND " .
+                "moneda = '" . AdjustSql($this->moneda->CurrentValue) . "' AND " .
+                "nro_recibo = " . (is_numeric($this->nro_recibo->CurrentValue) ? $this->nro_recibo->CurrentValue : 0);
+
+            // 3. Ejecutar la consulta
+            $existeReverso = ExecuteScalar($sql);
+
+            // 4. Si NO existe ningún registro ($existeReverso == 0), habilitamos el enlace a REVERSO2
+            if ($existeReverso == 0) {
+                $url = "ConfirmPage?page=REVERSO2&id=" . $this->id->CurrentValue;
+                $this->ListOptions["reverso"]->Body = '<a class="btn btn-primary" target="_blank" href="' . $url . '"><i class="fas fa-clock"></i></a>';
+            } else {
+                $this->ListOptions["reverso"]->Body = '';
+            }
+        } else {
+            $this->ListOptions["reverso"]->Body = '';
+        }
     }
 }

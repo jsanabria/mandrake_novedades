@@ -20,7 +20,7 @@ $fecha = substr($fecha, 0, 10);
 $fecha2 = substr($fecha2, 0, 10); 
 
 
-$sql = "SELECT 
+/*$sql = "SELECT 
 			b.tasa_usd AS tasa  
 		FROM 
 			cobros_cliente AS a 
@@ -39,7 +39,8 @@ $sql = "SELECT
 			recarga2 AS a 
 		WHERE 
 			a.fecha = '$fecha' 
-		LIMIT 0,1;"; 
+		LIMIT 0,1;"; */
+$sql = "SELECT a.tasa FROM tasa_usd AS a WHERE a.fecha = '$fecha' ORDER BY a.id DESC LIMIT 0, 1;";
 $rs = mysqli_query($link, $sql) or die(mysqli_error());
 if($row = mysqli_fetch_array($rs))
 	$GLOBALS["tasa_usd"] = floatval($row["tasa"]);

@@ -26,11 +26,13 @@ if($consignacion == "S") {
 $sql = "INSERT INTO entradas
 			(id, tipo_documento, username, fecha, 
 			proveedor, nro_documento, almacen, estatus, 
-			id_documento_padre, consignacion, descuento)
+			id_documento_padre, consignacion, descuento,
+			monto_total, alicuota_iva, iva, total)
 		SELECT 
 			NULL, 'TDCFCC', '" . CurrentUserName() . "', NOW(), 
 			proveedor, '', '$almacen', 'NUEVO', 
-			'$id', consignacion, descuento 
+			'$id', consignacion, descuento,
+			monto_total, alicuota_iva, iva, total 
 		FROM entradas 
 		WHERE id = '$id';";
 Execute($sql);
@@ -42,13 +44,13 @@ $sql = "INSERT INTO entradas_salidas
 			fabricante, articulo, almacen, 
 			cantidad_articulo, articulo_unidad_medida, cantidad_unidad_medida, 
 			cantidad_movimiento, lote, fecha_vencimiento, costo_unidad, costo,
-			precio_unidad_sin_desc, descuento)
+			precio_unidad_sin_desc, descuento, alicuota)
 		SELECT 
 			NULL, 'TDCFCC', '$newid', 
 			fabricante, articulo, '$almacen', 
 			cantidad_articulo, articulo_unidad_medida, cantidad_unidad_medida, 
 			cantidad_movimiento, lote, fecha_vencimiento, costo_unidad, costo,
-			precio_unidad_sin_desc, descuento 
+			precio_unidad_sin_desc, descuento, alicuota 
 		FROM entradas_salidas
 		WHERE id_documento = '$id' AND tipo_documento = '$tipo'";
 Execute($sql);

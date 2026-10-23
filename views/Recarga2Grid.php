@@ -456,14 +456,14 @@ loadjs.ready("head", function() {
         <td data-name="referencia" <?= $Grid->referencia->cellAttributes() ?>>
 <?php if ($Grid->RowType == ROWTYPE_ADD) { // Add record ?>
 <span id="el<?= $Grid->RowCount ?>_recarga2_referencia" class="form-group">
-<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga2" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="20" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
+<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga2" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="50" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
 <div class="invalid-feedback"><?= $Grid->referencia->getErrorMessage() ?></div>
 </span>
 <input type="hidden" data-table="recarga2" data-field="x_referencia" data-hidden="1" name="o<?= $Grid->RowIndex ?>_referencia" id="o<?= $Grid->RowIndex ?>_referencia" value="<?= HtmlEncode($Grid->referencia->OldValue) ?>">
 <?php } ?>
 <?php if ($Grid->RowType == ROWTYPE_EDIT) { // Edit record ?>
 <span id="el<?= $Grid->RowCount ?>_recarga2_referencia" class="form-group">
-<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga2" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="20" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
+<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga2" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="50" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
 <div class="invalid-feedback"><?= $Grid->referencia->getErrorMessage() ?></div>
 </span>
 <?php } ?>
@@ -875,7 +875,7 @@ loadjs.ready("head", function() {
         <td data-name="referencia">
 <?php if (!$Grid->isConfirm()) { ?>
 <span id="el$rowindex$_recarga2_referencia" class="form-group recarga2_referencia">
-<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga2" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="20" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
+<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga2" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="50" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
 <div class="invalid-feedback"><?= $Grid->referencia->getErrorMessage() ?></div>
 </span>
 <?php } else { ?>

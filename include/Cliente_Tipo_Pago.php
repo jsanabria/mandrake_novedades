@@ -80,11 +80,10 @@ $tasa_cambio = $row["tasa"];
 							$rs = mysqli_query($link, $sql);
 							if($row = mysqli_fetch_array($rs)) {
 								$combo = '<input type="hidden" id="referencia" name="referencia" value="' . $row["id"] . '"><input type="text" id="disponible" name="disponible" value="' . number_format($row["saldo"], 2, ".", ",") . '" class="form-control text-right input-sm" size="10" readonly="yes">';
-								// $combo .= $row["saldo"];
 							} 
 							else {
 								$combo = '<input type="hidden" id="referencia" name="referencia" value=""><input type="text" id="disponible" name="disponible" value="0.00" class="form-control text-right input-sm" size="10" readonly="yes">';
-								}
+							}
 							break;
 						case "RD":
 							$puede= "S";
@@ -92,11 +91,10 @@ $tasa_cambio = $row["tasa"];
 							$rs = mysqli_query($link, $sql);
 							if($row = mysqli_fetch_array($rs)) {
 								$combo = '<input type="hidden" id="referencia" name="referencia" value="' . $row["id"] . '"><input type="text" id="disponible" name="disponible" value="' . number_format($row["saldo"], 2, ".", ",") . '" class="form-control text-right input-sm" size="10" readonly="yes">';
-								// $combo .= $row["saldo"];
 							} 
 							else {
 								$combo = '<input type="hidden" id="referencia" name="referencia" value=""><input type="text" id="disponible" name="disponible" value="0.00" class="form-control text-right input-sm" size="10" readonly="yes">';
-								}
+							}
 							break;
 						case "EF":
 							$combo = '<input type="hidden" id="referencia" name="referencia" value="" class="form-control text-left input-sm" size="10" readonly="yes">';
@@ -125,7 +123,7 @@ $tasa_cambio = $row["tasa"];
 								$combo = '<select id="moneda" name="moneda" class="form-control">';
 							} 
 							else {
-									if($dsc >= 25)
+								if($dsc >= 25)
 							  		$sql = "SELECT valor1 FROM parametro WHERE codigo = '006' AND SUBSTRING(valor1, 1, 3) <> 'Bs.';"; 
 							  	else 
 							  		$sql = "SELECT valor1 FROM parametro WHERE codigo = '006';"; 
@@ -166,9 +164,11 @@ $tasa_cambio = $row["tasa"];
 							$sql = "SELECT valor2 FROM parametro WHERE codigo = '009' AND valor1 = '" . $arr2[1] . "';";
 							$rs = mysqli_query($link, $sql);
 							$row = mysqli_fetch_array($rs);
+							// Validación robusta por si el parámetro no existe en la BD
+							$nombre_parametro = ($row && isset($row["valor2"])) ? $row["valor2"] : $arr2[1];
 					  		?>
 							  <tr>
-							    <td class="col-sm-2"><?php echo $row["valor2"]; ?></td>
+							    <td class="col-sm-2"><?php echo $nombre_parametro; ?></td>
 							    <td class="col-sm-2"><?php echo $arr2[2]; ?></td>
 							    <td class="col-sm-2 text-right"><?php echo number_format(floatval($arr2[4]), 2, ".", ","); ?></td>
 							    <td class="col-sm-2 text-center"><?php echo $arr2[5]; ?></td>
@@ -176,7 +176,6 @@ $tasa_cambio = $row["tasa"];
 							  </tr>
 					  		<?php
 
-					  		/////////////////
 					  		$monto_moneda = floatval($arr2[4]);
 							$sql = "SELECT tasa FROM tasa_usd
 									WHERE moneda = '" . $arr2[5] . "' ORDER BY id DESC LIMIT 0, 1;";
@@ -193,7 +192,6 @@ $tasa_cambio = $row["tasa"];
 					    	$tasa_usd = $row["tasa"];
 
 					    	$monto_usd = $monto_bs / $tasa_usd;
-					  		/////////////////
 
 					  		$total += $monto_usd;
 					  		if($arr2[1] == "RC") $abono += floatval($arr2[4]);
@@ -207,59 +205,70 @@ $tasa_cambio = $row["tasa"];
 		</table>
 	</div>
 </div>
+
 <script type="text/javascript">
 	$(document).ready(function() {
-		if(isNaN(parseFloat($("#monto").val()))) {
-			alert("Debe seleccionar una factura");
-			location.reload();
+		// Búsqueda robusta del monto total de la factura en los diferentes IDs posibles de PHPMaker
+		var xMonto = parseFloat($("#monto").val() || $("#x_monto").val() || 0);
+		
+		if(isNaN(xMonto) || xMonto <= 0) {
+			var inputAceptar = $("input[name='a_pagar'], input[id*='A_Pagar'], input[id*='pagar']").first().val();
+			xMonto = parseFloat(inputAceptar) || 0;
 		}
 
 	    $("#x_pago").val((<?php echo $total ?>).toFixed(2));
 	    $("#abono").val(<?php echo $abono ?>);
 	    $("#abono2").val(<?php echo $abono2 ?>);
 
-		if(parseFloat($("#x_pago").val()) == 0.00 || parseFloat($("#monto").val()) == 0.00 || parseFloat($("#x_pago").val()) < parseFloat($("#monto").val())) { 
+		if(parseFloat($("#x_pago").val() || 0) == 0.00 || xMonto == 0.00 || parseFloat($("#x_pago").val() || 0) < xMonto) { 
 			$("#btn-action").prop('disabled', true);
-			$("#" + $("#xctrl").val()).css({ 'background-color': 'red', 'color': 'white' });
+			if($("#xctrl").val() && $("#" + $("#xctrl").val()).length) {
+				$("#" + $("#xctrl").val()).css({ 'background-color': 'red', 'color': 'white' });
+			}
 		}
 		else {
 			$("#btn-action").prop('disabled', false);
-			$("#" + $("#xctrl").val()).css({ 'background-color': 'green', 'color': 'white' });
+			if($("#xctrl").val() && $("#" + $("#xctrl").val()).length) {
+				$("#" + $("#xctrl").val()).css({ 'background-color': 'green', 'color': 'white' });
+			}
 		}
 
-		if(parseFloat($("#x_saldo_0").val()) == 0.00) {
+		if($("#x_saldo_0").length && parseFloat($("#x_saldo_0").val()) == 0.00) {
 			$("#btn-action").prop('disabled', false);
-			$("#" + $("#xctrl").val()).css({ 'background-color': 'green', 'color': 'white' });
+			if($("#xctrl").val() && $("#" + $("#xctrl").val()).length) {
+				$("#" + $("#xctrl").val()).css({ 'background-color': 'green', 'color': 'white' });
+			}
 		}
 
-		var xMonto = parseFloat($("#monto").val());
-		var xTot = parseFloat($("#x_pago").val());
-		var xsal = parseFloat($("#saldo").val());
-		$("#pagar").val((xMonto-xTot).toFixed(2));
-		$("#saldo").val((xMonto-xTot).toFixed(2));
+		var xTot = parseFloat($("#x_pago").val() || 0);
+		
+		if($("#pagar").length) $("#pagar").val((xMonto - xTot).toFixed(2));
+		if($("#saldo").length) $("#saldo").val((xMonto - xTot).toFixed(2));
 
-		$("#" + $("#xctrl").val()).val((xMonto-xTot).toFixed(2));
-
-		if($("#tipo_pago").val() == "RC") {
-			$("#disponible").val(($("#disponible").val().replace(",","")-$("#abono").val().replace(",","")).toFixed(2));
-			// alert($("#disponible").val() + " | " + $("#abono").val());
+		if($("#xctrl").length && $("#xctrl").val() && $("#" + $("#xctrl").val()).length) {
+			$("#" + $("#xctrl").val()).val((xMonto - xTot).toFixed(2));
 		}
 
-		if($("#tipo_pago").val() == "RD") {
-			$("#disponible").val(($("#disponible").val().replace(",","")-$("#abono2").val().replace(",","")).toFixed(2));
-			// alert($("#disponible").val() + " | " + $("#abono2").val());
+		if($("#tipo_pago").val() == "RC" && $("#disponible").length && $("#abono").length) {
+			var dispVal = $("#disponible").val() ? $("#disponible").val().replace(/,/g,"") : "0";
+			var abonoVal = $("#abono").val() ? $("#abono").val().replace(/,/g,"") : "0";
+			$("#disponible").val((parseFloat(dispVal) - parseFloat(abonoVal)).toFixed(2));
+		}
+
+		if($("#tipo_pago").val() == "RD" && $("#disponible").length && $("#abono2").length) {
+			var dispVal2 = $("#disponible").val() ? $("#disponible").val().replace(/,/g,"") : "0";
+			var abonoVal2 = $("#abono2").val() ? $("#abono2").val().replace(/,/g,"") : "0";
+			$("#disponible").val((parseFloat(dispVal2) - parseFloat(abonoVal2)).toFixed(2));
 		}
 	});
 
-	$("#agregar").click(function() {
+$("#agregar").click(function() {
 	  var tipo_pago = $("#tipo_pago").val();
 	  var referencia = $("#referencia").val().trim();
 	  var disponible = tipo_pago=="RC" ? $("#disponible").val() : (tipo_pago=="RD" ? $("#disponible").val() : 0);
 	  var pagar = parseFloat($("#pagar").val());
 	  var moneda = $("#moneda").val();
-	  var monto = $("#monto").val();
-	  var abono = $("#abono").val();
-	  var abono2 = $("#abono2").val();
+	  var cliente = "<?php echo $cliente; ?>";
 	  var continua = true;
 
 	  if(tipo_pago == "TC" || tipo_pago == "TD" || tipo_pago == "PM") { 
@@ -281,29 +290,12 @@ $tasa_cambio = $row["tasa"];
   		return false;
 	  }
 
-	  if(pagar <= 0) {
-  		// alert("El monto debe ser mayor a 0");
-  		// return false;
-	  }
-
-	  if(tipo_pago == "RC") {
+	  if(tipo_pago == "RC" || tipo_pago == "RD") {
 	  	if(pagar > (disponible)) {
 	  		alert("El monto es mayor a lo disponible ( USD " + (disponible) + " )");
 	  		return false;
 	  	}
-
-	  	if(pagar > $("#saldo").val()) {
-	  		alert("No se puede pagar con abonos un monto superior al saldo del documento");
-	  		return false;
-	  	}
-	  }
-	  else if(tipo_pago == "RD") {
-	  	if(pagar > (disponible)) {
-	  		alert("El monto es mayor a lo disponible ( USD " + (disponible) + " )");
-	  		return false;
-	  	}
-
-	  	if(pagar > $("#saldo").val()) {
+	  	if($("#saldo").length && pagar > $("#saldo").val()) {
 	  		alert("No se puede pagar con abonos un monto superior al saldo del documento");
 	  		return false;
 	  	}
@@ -313,33 +305,59 @@ $tasa_cambio = $row["tasa"];
 	  		alert("Debe seleccionar tipo de moneda");
 	  		return false;
 	  	}
-
 	  	if(tipo_pago != "EF" && referencia == "") {
 	  		alert("Debe colocar un Nro. de Referencia");
 	  		return false;
 	  	}
 	  }
 
-	  /////////////////////////////////////////////
-		$.ajax({
-		    url : 'include/buscar_nro_referencia.php',
-		    data : { tipo_pago : tipo_pago, referencia : referencia },
-		    async: true,
-		    type : 'POST',
-		    dataType: "text",
-		    success : function(data) {
-			  if(referencia.trim() != "") { 
-		        if(data == "1") {
-		        	alert("El número de referencia ya existe en los pagos y/o en los abono para este tipo de pago.");
-		        	continua = false;
-		        } 
-			  }
-		    },
-		    error : function(xhr, status) {
-		        alert('Disculpe, existió un problema');
-		    },
-		    complete : function(xhr, status) {
-			  if(continua) { 
+	  // --- VALIDACIÓN DE 90 DÍAS PARA RC Y RD (MODIFICADA PARA ASEGURAR APERTURA) ---
+	  if(tipo_pago == "RC" || tipo_pago == "RD") {
+	      var requiereAuth = false;
+	      $.ajax({
+	          url: 'include/validar_dias_recarga.php',
+	          type: 'GET',
+	          data: { cliente: cliente, tipo_pago: tipo_pago },
+	          async: false,
+	          success: function(response) {
+	              // Limpiamos cualquier espacio o salto de línea fantasma del PHP
+	              var resTrim = response ? response.trim() : "";
+	              if(resTrim === "S") {
+	                  requiereAuth = true;
+	              }
+	          }
+	      });
+
+	      if(requiereAuth) {
+	          $("#txtCtrl").val(tipo_pago);
+	          $("#txtvalor").val(pagar);
+	          // Forzamos la apertura del modal directamente con Bootstrap JS
+	          $('#ventanaModal').modal('show');
+	          return false; // Detenemos el flujo hasta que introduzca la clave en el modal
+	      }
+	  }
+	  // -----------------------------------------------------------------------------
+
+	  // Validación de número de referencia duplicado
+	  $.ajax({
+	      url : 'include/buscar_nro_referencia.php',
+	      data : { tipo_pago : tipo_pago, referencia : referencia },
+	      async: true,
+	      type : 'POST',
+	      dataType: "text",
+	      success : function(data) {
+		      if(referencia.trim() != "") { 
+	            if(data == "1") {
+	        	    alert("El número de referencia ya existe en los pagos y/o en los abono para este tipo de pago.");
+	        	    continua = false;
+	            } 
+		      }
+	      },
+	      error : function(xhr, status) {
+	          alert('Disculpe, existió un problema');
+	      },
+	      complete : function(xhr, status) {
+		      if(continua) { 
 			  	var xPagos = $("#pagos").val().split(",-,");
 			  	var xThePay = "|" + tipo_pago + "|" + referencia + "|" + disponible + "|" + pagar + "|" + moneda + "|";
 			  	var xExit = true;
@@ -350,26 +368,54 @@ $tasa_cambio = $row["tasa"];
 			  	}
 			  	if(xExit) {
 					$("#pagos").val($("#pagos").val() + ",-," + "|" + tipo_pago + "|" + referencia + "|" + disponible + "|" + pagar + "|" + moneda + "|");
-				    var arr = $("#pagos").val();
 					$('#x_tipo_pago').val('').trigger('change');
 			  	}
-			  }
-		    }
-		});
-	  /////////////////////////////////////////////
+		      }
+	      }
+	  });
+	});
 
-	});	
+	// Botón Aceptar de la ventana modal de autorización
+	$("#btnAceptarAuth").click(function() {
+	    var user = $("#xusername").val();
+	    var pass = $("#xpassword").val();
+
+	    $.ajax({
+	        url: 'include/Validar_Usuario.php',
+	        type: 'POST',
+	        data: { usernama: user, password: pass },
+	        success: function(res) {
+	            if(res.trim() == "S") {
+	                $('#ventanaModal').modal('hide');
+	                $('.modal-backdrop').remove();
+	                $('body').removeClass('modal-open');
+	                $("#xpassword").val("");
+	                
+	                // Capturamos correctamente los valores con .val() y validaciones seguras
+	                var tipo_pago = $("#tipo_pago").val();
+	                var referencia = $("#referencia").length ? $("#referencia").val().trim() : "";
+	                var disponible = $("#disponible").length ? $("#disponible").val() : "0";
+	                var pagar = parseFloat($("#pagar").val()) || 0;
+	                var moneda = $("#moneda").length ? $("#moneda").val() : "";
+
+	                // Añadimos limpio al campo de pagos
+	                $("#pagos").val($("#pagos").val() + ",-," + "|" + tipo_pago + "|" + referencia + "|" + disponible + "|" + pagar + "|" + moneda + "|");
+	                $('#x_tipo_pago').val('').trigger('change');
+	            } else {
+	                alert("Usuario o Clave de Autorización incorrectos.");
+	            }
+	        }
+	    });
+	});
 
 	$("#moneda").change(function() {
 		var moneda = $("#moneda").val();
 		var tasa_usd = <?php echo $tasa_cambio; ?>;
-		var monto = parseFloat($("#x_saldo_0").val());
-
+		var monto = parseFloat($("#x_saldo_0").val() || 0);
 
 		if(moneda.substring(0, 3) == "Bs.") {
-			monto = monto*tasa_usd;
-			monto = (Math.round( monto * 100 )/100 );
-			// alert(monto);
+			monto = monto * tasa_usd;
+			monto = (Math.round(monto * 100) / 100);
 			$("#pagar").val((monto).toFixed(2));
 		} 
 		else $("#pagar").val((monto).toFixed(2));
@@ -379,12 +425,9 @@ $tasa_cambio = $row["tasa"];
 		$("#pagos").val($("#pagos").val().replace(Item, ''));
 		$('#x_tipo_pago').val('').trigger('change');
 	}
-</script>
 
-<script type="text/javascript">
 	function tieneSoloNumeros(texto) {
-	    //const regex = /[!@#$%^&*()_+=\[\]{};':\",<.>?~\\|]/; // Define la expresión regular con caracteres especiales
-	    const regex = (/^[0-9]+$/); // Define la expresión regular con solo números
+	    const regex = (/^[0-9]+$/);
 	    return regex.test(texto);
 	}
 
@@ -392,4 +435,42 @@ $tasa_cambio = $row["tasa"];
 	  return typeof valor === 'number' && !isNaN(valor);
 	}
 </script>
+
+<!-- Botón oculto para disparar el modal y estructura de la Clave de Autorización -->
+<button class="btn btn-default" data-toggle="modal" data-target="#ventanaModal" id="btnClave" style="display:none;"></button>
+<div class="modal fade" id="ventanaModal" tabindex="-1" role="dialog" aria-labelledby="tituloVentana" aria-label="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog" role="document">
+        <form class="form-horizontal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="tituloVentana">Clave de Autorizaci&oacute;n</h5>
+                </div>
+                <div class="modal-body text-center">
+                  <div class="form-group">
+                    <div class="col-sm-10">
+                      <input type="text" class="form-control" id="xusername" name="xusername" size="20" placeholder="Coloque Usuario">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <div class="col-sm-10">
+                      <input type="password" class="form-control" id="xpassword" name="xpassword" size="20" placeholder="Coloque Password">
+                    </div>
+                  </div>
+                  <input type="hidden" id="txtCtrl" value="">
+                  <input type="hidden" id="txtvalor" value="">
+                  <input type="hidden" id="txtCtrl2" value="">
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-warning" type="button" data-dismiss="modal" id="btnCerrar">
+                        Cerrar
+                    </button>
+                    <button class="btn btn-success" type="button" id="btnAceptarAuth">
+                        Aceptar
+                    </button>
+                </div>
+            </div>
+        </form>                   
+    </div>
+</div>
+
 <?php include "connect.php"; ?>

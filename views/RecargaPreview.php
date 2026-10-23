@@ -121,6 +121,15 @@ $Page->ListOptions->render("header", "left");
         </div></div></th>
     <?php } ?>
 <?php } ?>
+<?php if ($Page->nota_entrega->Visible) { // nota_entrega ?>
+    <?php if ($Page->SortUrl($Page->nota_entrega) == "") { ?>
+        <th class="<?= $Page->nota_entrega->headerCellClass() ?>"><?= $Page->nota_entrega->caption() ?></th>
+    <?php } else { ?>
+        <th class="<?= $Page->nota_entrega->headerCellClass() ?>"><div class="ew-pointer" data-sort="<?= HtmlEncode($Page->nota_entrega->Name) ?>" data-sort-type="0" data-sort-order="<?= $Page->nota_entrega->getNextSort() ?>">
+            <div class="ew-table-header-btn"><span class="ew-table-header-caption"><?= $Page->nota_entrega->caption() ?></span><span class="ew-table-header-sort"><?php if ($Page->nota_entrega->getSort() == "ASC") { ?><i class="fas fa-sort-up"></i><?php } elseif ($Page->nota_entrega->getSort() == "DESC") { ?><i class="fas fa-sort-down"></i><?php } ?></span>
+        </div></div></th>
+    <?php } ?>
+<?php } ?>
 <?php
 // Render list options (header, right)
 $Page->ListOptions->render("header", "right");
@@ -226,6 +235,13 @@ $Page->ListOptions->render("body", "left", $Page->RowCount);
         <td<?= $Page->_username->cellAttributes() ?>>
 <span<?= $Page->_username->viewAttributes() ?>>
 <?= $Page->_username->getViewValue() ?></span>
+</td>
+<?php } ?>
+<?php if ($Page->nota_entrega->Visible) { // nota_entrega ?>
+        <!-- nota_entrega -->
+        <td<?= $Page->nota_entrega->cellAttributes() ?>>
+<span<?= $Page->nota_entrega->viewAttributes() ?>>
+<?= $Page->nota_entrega->getViewValue() ?></span>
 </td>
 <?php } ?>
 <?php

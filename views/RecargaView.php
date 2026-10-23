@@ -218,6 +218,17 @@ $Page->showMessage();
 </td>
     </tr>
 <?php } ?>
+<?php if ($Page->nota_entrega->Visible) { // nota_entrega ?>
+    <tr id="r_nota_entrega">
+        <td class="<?= $Page->TableLeftColumnClass ?>"><span id="elh_recarga_nota_entrega"><?= $Page->nota_entrega->caption() ?></span></td>
+        <td data-name="nota_entrega" <?= $Page->nota_entrega->cellAttributes() ?>>
+<span id="el_recarga_nota_entrega">
+<span<?= $Page->nota_entrega->viewAttributes() ?>>
+<?= $Page->nota_entrega->getViewValue() ?></span>
+</span>
+</td>
+    </tr>
+<?php } ?>
 </table>
 <?php if (!$Page->IsModal) { ?>
 <?php if (!$Page->isExport()) { ?>

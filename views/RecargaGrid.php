@@ -32,7 +32,8 @@ loadjs.ready("head", function () {
         ["tasa_usd", [fields.tasa_usd.visible && fields.tasa_usd.required ? ew.Validators.required(fields.tasa_usd.caption) : null, ew.Validators.float], fields.tasa_usd.isInvalid],
         ["monto_usd", [fields.monto_usd.visible && fields.monto_usd.required ? ew.Validators.required(fields.monto_usd.caption) : null, ew.Validators.float], fields.monto_usd.isInvalid],
         ["saldo", [fields.saldo.visible && fields.saldo.required ? ew.Validators.required(fields.saldo.caption) : null, ew.Validators.float], fields.saldo.isInvalid],
-        ["_username", [fields._username.visible && fields._username.required ? ew.Validators.required(fields._username.caption) : null], fields._username.isInvalid]
+        ["_username", [fields._username.visible && fields._username.required ? ew.Validators.required(fields._username.caption) : null], fields._username.isInvalid],
+        ["nota_entrega", [fields.nota_entrega.visible && fields.nota_entrega.required ? ew.Validators.required(fields.nota_entrega.caption) : null, ew.Validators.integer], fields.nota_entrega.isInvalid]
     ]);
 
     // Set invalid fields
@@ -107,6 +108,8 @@ loadjs.ready("head", function () {
         if (ew.valueChanged(fobj, rowIndex, "saldo", false))
             return false;
         if (ew.valueChanged(fobj, rowIndex, "_username", false))
+            return false;
+        if (ew.valueChanged(fobj, rowIndex, "nota_entrega", false))
             return false;
         return true;
     }
@@ -187,6 +190,9 @@ $Grid->ListOptions->render("header", "left");
 <?php } ?>
 <?php if ($Grid->_username->Visible) { // username ?>
         <th data-name="_username" class="<?= $Grid->_username->headerCellClass() ?>"><div id="elh_recarga__username" class="recarga__username"><?= $Grid->renderSort($Grid->_username) ?></div></th>
+<?php } ?>
+<?php if ($Grid->nota_entrega->Visible) { // nota_entrega ?>
+        <th data-name="nota_entrega" class="<?= $Grid->nota_entrega->headerCellClass() ?>"><div id="elh_recarga_nota_entrega" class="recarga_nota_entrega"><?= $Grid->renderSort($Grid->nota_entrega) ?></div></th>
 <?php } ?>
 <?php
 // Render list options (header, right)
@@ -456,14 +462,14 @@ loadjs.ready("head", function() {
         <td data-name="referencia" <?= $Grid->referencia->cellAttributes() ?>>
 <?php if ($Grid->RowType == ROWTYPE_ADD) { // Add record ?>
 <span id="el<?= $Grid->RowCount ?>_recarga_referencia" class="form-group">
-<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="20" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
+<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="50" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
 <div class="invalid-feedback"><?= $Grid->referencia->getErrorMessage() ?></div>
 </span>
 <input type="hidden" data-table="recarga" data-field="x_referencia" data-hidden="1" name="o<?= $Grid->RowIndex ?>_referencia" id="o<?= $Grid->RowIndex ?>_referencia" value="<?= HtmlEncode($Grid->referencia->OldValue) ?>">
 <?php } ?>
 <?php if ($Grid->RowType == ROWTYPE_EDIT) { // Edit record ?>
 <span id="el<?= $Grid->RowCount ?>_recarga_referencia" class="form-group">
-<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="20" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
+<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="50" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
 <div class="invalid-feedback"><?= $Grid->referencia->getErrorMessage() ?></div>
 </span>
 <?php } ?>
@@ -738,6 +744,33 @@ loadjs.ready(["frecargagrid"], function() {
 <?php } ?>
 </td>
     <?php } ?>
+    <?php if ($Grid->nota_entrega->Visible) { // nota_entrega ?>
+        <td data-name="nota_entrega" <?= $Grid->nota_entrega->cellAttributes() ?>>
+<?php if ($Grid->RowType == ROWTYPE_ADD) { // Add record ?>
+<span id="el<?= $Grid->RowCount ?>_recarga_nota_entrega" class="form-group">
+<input type="<?= $Grid->nota_entrega->getInputTextType() ?>" data-table="recarga" data-field="x_nota_entrega" name="x<?= $Grid->RowIndex ?>_nota_entrega" id="x<?= $Grid->RowIndex ?>_nota_entrega" size="30" maxlength="10" placeholder="<?= HtmlEncode($Grid->nota_entrega->getPlaceHolder()) ?>" value="<?= $Grid->nota_entrega->EditValue ?>"<?= $Grid->nota_entrega->editAttributes() ?>>
+<div class="invalid-feedback"><?= $Grid->nota_entrega->getErrorMessage() ?></div>
+</span>
+<input type="hidden" data-table="recarga" data-field="x_nota_entrega" data-hidden="1" name="o<?= $Grid->RowIndex ?>_nota_entrega" id="o<?= $Grid->RowIndex ?>_nota_entrega" value="<?= HtmlEncode($Grid->nota_entrega->OldValue) ?>">
+<?php } ?>
+<?php if ($Grid->RowType == ROWTYPE_EDIT) { // Edit record ?>
+<span id="el<?= $Grid->RowCount ?>_recarga_nota_entrega" class="form-group">
+<input type="<?= $Grid->nota_entrega->getInputTextType() ?>" data-table="recarga" data-field="x_nota_entrega" name="x<?= $Grid->RowIndex ?>_nota_entrega" id="x<?= $Grid->RowIndex ?>_nota_entrega" size="30" maxlength="10" placeholder="<?= HtmlEncode($Grid->nota_entrega->getPlaceHolder()) ?>" value="<?= $Grid->nota_entrega->EditValue ?>"<?= $Grid->nota_entrega->editAttributes() ?>>
+<div class="invalid-feedback"><?= $Grid->nota_entrega->getErrorMessage() ?></div>
+</span>
+<?php } ?>
+<?php if ($Grid->RowType == ROWTYPE_VIEW) { // View record ?>
+<span id="el<?= $Grid->RowCount ?>_recarga_nota_entrega">
+<span<?= $Grid->nota_entrega->viewAttributes() ?>>
+<?= $Grid->nota_entrega->getViewValue() ?></span>
+</span>
+<?php if ($Grid->isConfirm()) { ?>
+<input type="hidden" data-table="recarga" data-field="x_nota_entrega" data-hidden="1" name="frecargagrid$x<?= $Grid->RowIndex ?>_nota_entrega" id="frecargagrid$x<?= $Grid->RowIndex ?>_nota_entrega" value="<?= HtmlEncode($Grid->nota_entrega->FormValue) ?>">
+<input type="hidden" data-table="recarga" data-field="x_nota_entrega" data-hidden="1" name="frecargagrid$o<?= $Grid->RowIndex ?>_nota_entrega" id="frecargagrid$o<?= $Grid->RowIndex ?>_nota_entrega" value="<?= HtmlEncode($Grid->nota_entrega->OldValue) ?>">
+<?php } ?>
+<?php } ?>
+</td>
+    <?php } ?>
 <?php
 // Render list options (body, right)
 $Grid->ListOptions->render("body", "right", $Grid->RowCount);
@@ -875,7 +908,7 @@ loadjs.ready("head", function() {
         <td data-name="referencia">
 <?php if (!$Grid->isConfirm()) { ?>
 <span id="el$rowindex$_recarga_referencia" class="form-group recarga_referencia">
-<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="20" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
+<input type="<?= $Grid->referencia->getInputTextType() ?>" data-table="recarga" data-field="x_referencia" name="x<?= $Grid->RowIndex ?>_referencia" id="x<?= $Grid->RowIndex ?>_referencia" size="30" maxlength="50" placeholder="<?= HtmlEncode($Grid->referencia->getPlaceHolder()) ?>" value="<?= $Grid->referencia->EditValue ?>"<?= $Grid->referencia->editAttributes() ?>>
 <div class="invalid-feedback"><?= $Grid->referencia->getErrorMessage() ?></div>
 </span>
 <?php } else { ?>
@@ -1040,6 +1073,23 @@ loadjs.ready(["frecargagrid"], function() {
 <input type="hidden" data-table="recarga" data-field="x__username" data-hidden="1" name="x<?= $Grid->RowIndex ?>__username" id="x<?= $Grid->RowIndex ?>__username" value="<?= HtmlEncode($Grid->_username->FormValue) ?>">
 <?php } ?>
 <input type="hidden" data-table="recarga" data-field="x__username" data-hidden="1" name="o<?= $Grid->RowIndex ?>__username" id="o<?= $Grid->RowIndex ?>__username" value="<?= HtmlEncode($Grid->_username->OldValue) ?>">
+</td>
+    <?php } ?>
+    <?php if ($Grid->nota_entrega->Visible) { // nota_entrega ?>
+        <td data-name="nota_entrega">
+<?php if (!$Grid->isConfirm()) { ?>
+<span id="el$rowindex$_recarga_nota_entrega" class="form-group recarga_nota_entrega">
+<input type="<?= $Grid->nota_entrega->getInputTextType() ?>" data-table="recarga" data-field="x_nota_entrega" name="x<?= $Grid->RowIndex ?>_nota_entrega" id="x<?= $Grid->RowIndex ?>_nota_entrega" size="30" maxlength="10" placeholder="<?= HtmlEncode($Grid->nota_entrega->getPlaceHolder()) ?>" value="<?= $Grid->nota_entrega->EditValue ?>"<?= $Grid->nota_entrega->editAttributes() ?>>
+<div class="invalid-feedback"><?= $Grid->nota_entrega->getErrorMessage() ?></div>
+</span>
+<?php } else { ?>
+<span id="el$rowindex$_recarga_nota_entrega" class="form-group recarga_nota_entrega">
+<span<?= $Grid->nota_entrega->viewAttributes() ?>>
+<input type="text" readonly class="form-control-plaintext" value="<?= HtmlEncode(RemoveHtml($Grid->nota_entrega->getDisplayValue($Grid->nota_entrega->ViewValue))) ?>"></span>
+</span>
+<input type="hidden" data-table="recarga" data-field="x_nota_entrega" data-hidden="1" name="x<?= $Grid->RowIndex ?>_nota_entrega" id="x<?= $Grid->RowIndex ?>_nota_entrega" value="<?= HtmlEncode($Grid->nota_entrega->FormValue) ?>">
+<?php } ?>
+<input type="hidden" data-table="recarga" data-field="x_nota_entrega" data-hidden="1" name="o<?= $Grid->RowIndex ?>_nota_entrega" id="o<?= $Grid->RowIndex ?>_nota_entrega" value="<?= HtmlEncode($Grid->nota_entrega->OldValue) ?>">
 </td>
     <?php } ?>
 <?php

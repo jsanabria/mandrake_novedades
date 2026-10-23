@@ -596,6 +596,7 @@ class RecargaView extends Recarga
         $this->nota_recepcion->setVisibility();
         $this->id->setVisibility();
         $this->abono->setVisibility();
+        $this->nota_entrega->setVisibility();
         $this->hideFieldsForAddEdit();
 
         // Do not use lookup cache
@@ -849,6 +850,7 @@ class RecargaView extends Recarga
         $this->nota_recepcion->setDbValue($row['nota_recepcion']);
         $this->id->setDbValue($row['id']);
         $this->abono->setDbValue($row['abono']);
+        $this->nota_entrega->setDbValue($row['nota_entrega']);
     }
 
     // Return a row with default values
@@ -874,6 +876,7 @@ class RecargaView extends Recarga
         $row['nota_recepcion'] = null;
         $row['id'] = null;
         $row['abono'] = null;
+        $row['nota_entrega'] = null;
         return $row;
     }
 
@@ -962,6 +965,8 @@ class RecargaView extends Recarga
         // id
 
         // abono
+
+        // nota_entrega
         if ($this->RowType == ROWTYPE_VIEW) {
             // nro_recibo
             $this->nro_recibo->ViewValue = $this->nro_recibo->CurrentValue;
@@ -1033,7 +1038,7 @@ class RecargaView extends Recarga
 
             // monto_moneda
             $this->monto_moneda->ViewValue = $this->monto_moneda->CurrentValue;
-            $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, -2, -1);
+            $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, 0, -1);
             $this->monto_moneda->ViewCustomAttributes = "";
 
             // moneda
@@ -1078,7 +1083,7 @@ class RecargaView extends Recarga
 
             // monto_usd
             $this->monto_usd->ViewValue = $this->monto_usd->CurrentValue;
-            $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, -2, -1);
+            $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, 0, -1);
             $this->monto_usd->CssClass = "font-weight-bold";
             $this->monto_usd->ViewCustomAttributes = "";
 
@@ -1132,6 +1137,11 @@ class RecargaView extends Recarga
             $this->abono->ViewValue = $this->abono->CurrentValue;
             $this->abono->ViewValue = FormatNumber($this->abono->ViewValue, 0, -2, -2, -2);
             $this->abono->ViewCustomAttributes = "";
+
+            // nota_entrega
+            $this->nota_entrega->ViewValue = $this->nota_entrega->CurrentValue;
+            $this->nota_entrega->ViewValue = FormatNumber($this->nota_entrega->ViewValue, 0, -2, -2, -2);
+            $this->nota_entrega->ViewCustomAttributes = "";
 
             // nro_recibo
             $this->nro_recibo->LinkCustomAttributes = "";
@@ -1207,6 +1217,11 @@ class RecargaView extends Recarga
             $this->_username->LinkCustomAttributes = "";
             $this->_username->HrefValue = "";
             $this->_username->TooltipValue = "";
+
+            // nota_entrega
+            $this->nota_entrega->LinkCustomAttributes = "";
+            $this->nota_entrega->HrefValue = "";
+            $this->nota_entrega->TooltipValue = "";
         }
 
         // Call Row Rendered event

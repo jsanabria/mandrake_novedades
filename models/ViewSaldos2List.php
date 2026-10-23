@@ -614,6 +614,8 @@ class ViewSaldos2List extends ViewSaldos2
         $this->codigo->setVisibility();
         $this->telefono1->setVisibility();
         $this->telefono2->setVisibility();
+        $this->direccion->setVisibility();
+        $this->email1->setVisibility();
         $this->saldo->setVisibility();
         $this->hideFieldsForAddEdit();
 
@@ -917,6 +919,8 @@ class ViewSaldos2List extends ViewSaldos2
         $filterList = Concat($filterList, $this->codigo->AdvancedSearch->toJson(), ","); // Field codigo
         $filterList = Concat($filterList, $this->telefono1->AdvancedSearch->toJson(), ","); // Field telefono1
         $filterList = Concat($filterList, $this->telefono2->AdvancedSearch->toJson(), ","); // Field telefono2
+        $filterList = Concat($filterList, $this->direccion->AdvancedSearch->toJson(), ","); // Field direccion
+        $filterList = Concat($filterList, $this->email1->AdvancedSearch->toJson(), ","); // Field email1
         $filterList = Concat($filterList, $this->saldo->AdvancedSearch->toJson(), ","); // Field saldo
         if ($this->BasicSearch->Keyword != "") {
             $wrk = "\"" . Config("TABLE_BASIC_SEARCH") . "\":\"" . JsEncode($this->BasicSearch->Keyword) . "\",\"" . Config("TABLE_BASIC_SEARCH_TYPE") . "\":\"" . JsEncode($this->BasicSearch->Type) . "\"";
@@ -998,6 +1002,22 @@ class ViewSaldos2List extends ViewSaldos2
         $this->telefono2->AdvancedSearch->SearchOperator2 = @$filter["w_telefono2"];
         $this->telefono2->AdvancedSearch->save();
 
+        // Field direccion
+        $this->direccion->AdvancedSearch->SearchValue = @$filter["x_direccion"];
+        $this->direccion->AdvancedSearch->SearchOperator = @$filter["z_direccion"];
+        $this->direccion->AdvancedSearch->SearchCondition = @$filter["v_direccion"];
+        $this->direccion->AdvancedSearch->SearchValue2 = @$filter["y_direccion"];
+        $this->direccion->AdvancedSearch->SearchOperator2 = @$filter["w_direccion"];
+        $this->direccion->AdvancedSearch->save();
+
+        // Field email1
+        $this->email1->AdvancedSearch->SearchValue = @$filter["x_email1"];
+        $this->email1->AdvancedSearch->SearchOperator = @$filter["z_email1"];
+        $this->email1->AdvancedSearch->SearchCondition = @$filter["v_email1"];
+        $this->email1->AdvancedSearch->SearchValue2 = @$filter["y_email1"];
+        $this->email1->AdvancedSearch->SearchOperator2 = @$filter["w_email1"];
+        $this->email1->AdvancedSearch->save();
+
         // Field saldo
         $this->saldo->AdvancedSearch->SearchValue = @$filter["x_saldo"];
         $this->saldo->AdvancedSearch->SearchOperator = @$filter["z_saldo"];
@@ -1018,6 +1038,8 @@ class ViewSaldos2List extends ViewSaldos2
         $this->buildBasicSearchSql($where, $this->codigo, $arKeywords, $type);
         $this->buildBasicSearchSql($where, $this->telefono1, $arKeywords, $type);
         $this->buildBasicSearchSql($where, $this->telefono2, $arKeywords, $type);
+        $this->buildBasicSearchSql($where, $this->direccion, $arKeywords, $type);
+        $this->buildBasicSearchSql($where, $this->email1, $arKeywords, $type);
         return $where;
     }
 
@@ -1185,6 +1207,8 @@ class ViewSaldos2List extends ViewSaldos2
             $this->updateSort($this->codigo); // codigo
             $this->updateSort($this->telefono1); // telefono1
             $this->updateSort($this->telefono2); // telefono2
+            $this->updateSort($this->direccion); // direccion
+            $this->updateSort($this->email1); // email1
             $this->updateSort($this->saldo); // saldo
             $this->setStartRecordNumber(1); // Reset start position
         }
@@ -1230,6 +1254,8 @@ class ViewSaldos2List extends ViewSaldos2
                 $this->codigo->setSort("");
                 $this->telefono1->setSort("");
                 $this->telefono2->setSort("");
+                $this->direccion->setSort("");
+                $this->email1->setSort("");
                 $this->saldo->setSort("");
             }
 
@@ -1579,6 +1605,8 @@ class ViewSaldos2List extends ViewSaldos2
         $this->codigo->setDbValue($row['codigo']);
         $this->telefono1->setDbValue($row['telefono1']);
         $this->telefono2->setDbValue($row['telefono2']);
+        $this->direccion->setDbValue($row['direccion']);
+        $this->email1->setDbValue($row['email1']);
         $this->saldo->setDbValue($row['saldo']);
     }
 
@@ -1591,6 +1619,8 @@ class ViewSaldos2List extends ViewSaldos2
         $row['codigo'] = null;
         $row['telefono1'] = null;
         $row['telefono2'] = null;
+        $row['direccion'] = null;
+        $row['email1'] = null;
         $row['saldo'] = null;
         return $row;
     }
@@ -1634,6 +1664,10 @@ class ViewSaldos2List extends ViewSaldos2
 
         // telefono2
 
+        // direccion
+
+        // email1
+
         // saldo
         if ($this->RowType == ROWTYPE_VIEW) {
             // nombre
@@ -1655,6 +1689,14 @@ class ViewSaldos2List extends ViewSaldos2
             // telefono2
             $this->telefono2->ViewValue = $this->telefono2->CurrentValue;
             $this->telefono2->ViewCustomAttributes = "";
+
+            // direccion
+            $this->direccion->ViewValue = $this->direccion->CurrentValue;
+            $this->direccion->ViewCustomAttributes = "";
+
+            // email1
+            $this->email1->ViewValue = $this->email1->CurrentValue;
+            $this->email1->ViewCustomAttributes = "";
 
             // saldo
             $this->saldo->ViewValue = $this->saldo->CurrentValue;
@@ -1685,6 +1727,16 @@ class ViewSaldos2List extends ViewSaldos2
             $this->telefono2->LinkCustomAttributes = "";
             $this->telefono2->HrefValue = "";
             $this->telefono2->TooltipValue = "";
+
+            // direccion
+            $this->direccion->LinkCustomAttributes = "";
+            $this->direccion->HrefValue = "";
+            $this->direccion->TooltipValue = "";
+
+            // email1
+            $this->email1->LinkCustomAttributes = "";
+            $this->email1->HrefValue = "";
+            $this->email1->TooltipValue = "";
 
             // saldo
             $this->saldo->LinkCustomAttributes = "";

@@ -33,6 +33,8 @@ class ViewSaldos extends DbTable
     public $codigo;
     public $telefono1;
     public $telefono2;
+    public $direccion;
+    public $email1;
     public $saldo;
 
     // Page ID
@@ -99,6 +101,18 @@ class ViewSaldos extends DbTable
         $this->telefono2->Sortable = true; // Allow sort
         $this->telefono2->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->telefono2->Param, "CustomMsg");
         $this->Fields['telefono2'] = &$this->telefono2;
+
+        // direccion
+        $this->direccion = new DbField('view_saldos', 'view_saldos', 'x_direccion', 'direccion', '`direccion`', '`direccion`', 200, 150, -1, false, '`direccion`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->direccion->Sortable = true; // Allow sort
+        $this->direccion->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->direccion->Param, "CustomMsg");
+        $this->Fields['direccion'] = &$this->direccion;
+
+        // email1
+        $this->email1 = new DbField('view_saldos', 'view_saldos', 'x_email1', 'email1', '`email1`', '`email1`', 200, 100, -1, false, '`email1`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->email1->Sortable = true; // Allow sort
+        $this->email1->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->email1->Param, "CustomMsg");
+        $this->Fields['email1'] = &$this->email1;
 
         // saldo
         $this->saldo = new DbField('view_saldos', 'view_saldos', 'x_saldo', 'saldo', '`saldo`', '`saldo`', 131, 36, -1, false, '`saldo`', false, false, false, 'FORMATTED TEXT', 'TEXT');
@@ -519,6 +533,8 @@ class ViewSaldos extends DbTable
         $this->codigo->DbValue = $row['codigo'];
         $this->telefono1->DbValue = $row['telefono1'];
         $this->telefono2->DbValue = $row['telefono2'];
+        $this->direccion->DbValue = $row['direccion'];
+        $this->email1->DbValue = $row['email1'];
         $this->saldo->DbValue = $row['saldo'];
     }
 
@@ -799,6 +815,8 @@ SORTHTML;
         $this->codigo->setDbValue($row['codigo']);
         $this->telefono1->setDbValue($row['telefono1']);
         $this->telefono2->setDbValue($row['telefono2']);
+        $this->direccion->setDbValue($row['direccion']);
+        $this->email1->setDbValue($row['email1']);
         $this->saldo->setDbValue($row['saldo']);
     }
 
@@ -822,6 +840,10 @@ SORTHTML;
 
         // telefono2
 
+        // direccion
+
+        // email1
+
         // saldo
 
         // nombre
@@ -843,6 +865,14 @@ SORTHTML;
         // telefono2
         $this->telefono2->ViewValue = $this->telefono2->CurrentValue;
         $this->telefono2->ViewCustomAttributes = "";
+
+        // direccion
+        $this->direccion->ViewValue = $this->direccion->CurrentValue;
+        $this->direccion->ViewCustomAttributes = "";
+
+        // email1
+        $this->email1->ViewValue = $this->email1->CurrentValue;
+        $this->email1->ViewCustomAttributes = "";
 
         // saldo
         $this->saldo->ViewValue = $this->saldo->CurrentValue;
@@ -873,6 +903,16 @@ SORTHTML;
         $this->telefono2->LinkCustomAttributes = "";
         $this->telefono2->HrefValue = "";
         $this->telefono2->TooltipValue = "";
+
+        // direccion
+        $this->direccion->LinkCustomAttributes = "";
+        $this->direccion->HrefValue = "";
+        $this->direccion->TooltipValue = "";
+
+        // email1
+        $this->email1->LinkCustomAttributes = "";
+        $this->email1->HrefValue = "";
+        $this->email1->TooltipValue = "";
 
         // saldo
         $this->saldo->LinkCustomAttributes = "";
@@ -939,6 +979,24 @@ SORTHTML;
         $this->telefono2->EditValue = $this->telefono2->CurrentValue;
         $this->telefono2->PlaceHolder = RemoveHtml($this->telefono2->caption());
 
+        // direccion
+        $this->direccion->EditAttrs["class"] = "form-control";
+        $this->direccion->EditCustomAttributes = "";
+        if (!$this->direccion->Raw) {
+            $this->direccion->CurrentValue = HtmlDecode($this->direccion->CurrentValue);
+        }
+        $this->direccion->EditValue = $this->direccion->CurrentValue;
+        $this->direccion->PlaceHolder = RemoveHtml($this->direccion->caption());
+
+        // email1
+        $this->email1->EditAttrs["class"] = "form-control";
+        $this->email1->EditCustomAttributes = "";
+        if (!$this->email1->Raw) {
+            $this->email1->CurrentValue = HtmlDecode($this->email1->CurrentValue);
+        }
+        $this->email1->EditValue = $this->email1->CurrentValue;
+        $this->email1->PlaceHolder = RemoveHtml($this->email1->caption());
+
         // saldo
         $this->saldo->EditAttrs["class"] = "form-control";
         $this->saldo->EditCustomAttributes = "";
@@ -981,6 +1039,8 @@ SORTHTML;
                     $doc->exportCaption($this->codigo);
                     $doc->exportCaption($this->telefono1);
                     $doc->exportCaption($this->telefono2);
+                    $doc->exportCaption($this->direccion);
+                    $doc->exportCaption($this->email1);
                     $doc->exportCaption($this->saldo);
                 } else {
                     $doc->exportCaption($this->nombre);
@@ -988,6 +1048,8 @@ SORTHTML;
                     $doc->exportCaption($this->codigo);
                     $doc->exportCaption($this->telefono1);
                     $doc->exportCaption($this->telefono2);
+                    $doc->exportCaption($this->direccion);
+                    $doc->exportCaption($this->email1);
                     $doc->exportCaption($this->saldo);
                 }
                 $doc->endExportRow();
@@ -1023,6 +1085,8 @@ SORTHTML;
                         $doc->exportField($this->codigo);
                         $doc->exportField($this->telefono1);
                         $doc->exportField($this->telefono2);
+                        $doc->exportField($this->direccion);
+                        $doc->exportField($this->email1);
                         $doc->exportField($this->saldo);
                     } else {
                         $doc->exportField($this->nombre);
@@ -1030,6 +1094,8 @@ SORTHTML;
                         $doc->exportField($this->codigo);
                         $doc->exportField($this->telefono1);
                         $doc->exportField($this->telefono2);
+                        $doc->exportField($this->direccion);
+                        $doc->exportField($this->email1);
                         $doc->exportField($this->saldo);
                     }
                     $doc->endExportRow($rowCnt);

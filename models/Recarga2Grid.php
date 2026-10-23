@@ -1823,7 +1823,7 @@ class Recarga2Grid extends Recarga2
 
             // monto_moneda
             $this->monto_moneda->ViewValue = $this->monto_moneda->CurrentValue;
-            $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, -2, -1);
+            $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, 0, -1);
             $this->monto_moneda->ViewCustomAttributes = "";
 
             // moneda
@@ -1868,7 +1868,7 @@ class Recarga2Grid extends Recarga2
 
             // monto_usd
             $this->monto_usd->ViewValue = $this->monto_usd->CurrentValue;
-            $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, -2, -1);
+            $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, 0, -1);
             $this->monto_usd->CssClass = "font-weight-bold";
             $this->monto_usd->ViewCustomAttributes = "";
 

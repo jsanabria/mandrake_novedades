@@ -55,6 +55,7 @@ class Recarga extends DbTable
     public $nota_recepcion;
     public $id;
     public $abono;
+    public $nota_entrega;
 
     // Page ID
     public $PageID = ""; // To be overridden by subclass
@@ -100,7 +101,7 @@ class Recarga extends DbTable
         $this->Fields['nro_recibo'] = &$this->nro_recibo;
 
         // cliente
-        $this->cliente = new DbField('recarga', 'recarga', 'x_cliente', 'cliente', '`cliente`', '`cliente`', 19, 11, -1, false, '`cliente`', false, false, false, 'FORMATTED TEXT', 'SELECT');
+        $this->cliente = new DbField('recarga', 'recarga', 'x_cliente', 'cliente', '`cliente`', '`cliente`', 19, 10, -1, false, '`cliente`', false, false, false, 'FORMATTED TEXT', 'SELECT');
         $this->cliente->Required = true; // Required field
         $this->cliente->Sortable = true; // Allow sort
         $this->cliente->UsePleaseSelect = true; // Use PleaseSelect by default
@@ -129,7 +130,7 @@ class Recarga extends DbTable
         $this->Fields['metodo_pago'] = &$this->metodo_pago;
 
         // referencia
-        $this->referencia = new DbField('recarga', 'recarga', 'x_referencia', 'referencia', '`referencia`', '`referencia`', 200, 20, -1, false, '`referencia`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->referencia = new DbField('recarga', 'recarga', 'x_referencia', 'referencia', '`referencia`', '`referencia`', 200, 50, -1, false, '`referencia`', false, false, false, 'FORMATTED TEXT', 'TEXT');
         $this->referencia->Sortable = true; // Allow sort
         $this->referencia->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->referencia->Param, "CustomMsg");
         $this->Fields['referencia'] = &$this->referencia;
@@ -251,6 +252,13 @@ class Recarga extends DbTable
         $this->abono->DefaultErrorMessage = $Language->phrase("IncorrectInteger");
         $this->abono->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->abono->Param, "CustomMsg");
         $this->Fields['abono'] = &$this->abono;
+
+        // nota_entrega
+        $this->nota_entrega = new DbField('recarga', 'recarga', 'x_nota_entrega', 'nota_entrega', '`nota_entrega`', '`nota_entrega`', 19, 10, -1, false, '`nota_entrega`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->nota_entrega->Sortable = true; // Allow sort
+        $this->nota_entrega->DefaultErrorMessage = $Language->phrase("IncorrectInteger");
+        $this->nota_entrega->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->nota_entrega->Param, "CustomMsg");
+        $this->Fields['nota_entrega'] = &$this->nota_entrega;
     }
 
     // Field Visibility
@@ -730,6 +738,7 @@ class Recarga extends DbTable
         $this->nota_recepcion->DbValue = $row['nota_recepcion'];
         $this->id->DbValue = $row['id'];
         $this->abono->DbValue = $row['abono'];
+        $this->nota_entrega->DbValue = $row['nota_entrega'];
     }
 
     // Delete uploaded files
@@ -1063,6 +1072,7 @@ SORTHTML;
         $this->nota_recepcion->setDbValue($row['nota_recepcion']);
         $this->id->setDbValue($row['id']);
         $this->abono->setDbValue($row['abono']);
+        $this->nota_entrega->setDbValue($row['nota_entrega']);
     }
 
     // Render list row values
@@ -1112,6 +1122,8 @@ SORTHTML;
         // id
 
         // abono
+
+        // nota_entrega
 
         // nro_recibo
         $this->nro_recibo->ViewValue = $this->nro_recibo->CurrentValue;
@@ -1183,7 +1195,7 @@ SORTHTML;
 
         // monto_moneda
         $this->monto_moneda->ViewValue = $this->monto_moneda->CurrentValue;
-        $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, -2, -1);
+        $this->monto_moneda->ViewValue = FormatNumber($this->monto_moneda->ViewValue, 2, -1, 0, -1);
         $this->monto_moneda->ViewCustomAttributes = "";
 
         // moneda
@@ -1228,7 +1240,7 @@ SORTHTML;
 
         // monto_usd
         $this->monto_usd->ViewValue = $this->monto_usd->CurrentValue;
-        $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, -2, -1);
+        $this->monto_usd->ViewValue = FormatNumber($this->monto_usd->ViewValue, 2, -1, 0, -1);
         $this->monto_usd->CssClass = "font-weight-bold";
         $this->monto_usd->ViewCustomAttributes = "";
 
@@ -1282,6 +1294,11 @@ SORTHTML;
         $this->abono->ViewValue = $this->abono->CurrentValue;
         $this->abono->ViewValue = FormatNumber($this->abono->ViewValue, 0, -2, -2, -2);
         $this->abono->ViewCustomAttributes = "";
+
+        // nota_entrega
+        $this->nota_entrega->ViewValue = $this->nota_entrega->CurrentValue;
+        $this->nota_entrega->ViewValue = FormatNumber($this->nota_entrega->ViewValue, 0, -2, -2, -2);
+        $this->nota_entrega->ViewCustomAttributes = "";
 
         // nro_recibo
         $this->nro_recibo->LinkCustomAttributes = "";
@@ -1377,6 +1394,11 @@ SORTHTML;
         $this->abono->LinkCustomAttributes = "";
         $this->abono->HrefValue = "";
         $this->abono->TooltipValue = "";
+
+        // nota_entrega
+        $this->nota_entrega->LinkCustomAttributes = "";
+        $this->nota_entrega->HrefValue = "";
+        $this->nota_entrega->TooltipValue = "";
 
         // Call Row Rendered event
         $this->rowRendered();
@@ -1536,6 +1558,12 @@ SORTHTML;
             $this->abono->PlaceHolder = RemoveHtml($this->abono->caption());
         }
 
+        // nota_entrega
+        $this->nota_entrega->EditAttrs["class"] = "form-control";
+        $this->nota_entrega->EditCustomAttributes = "";
+        $this->nota_entrega->EditValue = $this->nota_entrega->CurrentValue;
+        $this->nota_entrega->PlaceHolder = RemoveHtml($this->nota_entrega->caption());
+
         // Call Row Rendered event
         $this->rowRendered();
     }
@@ -1579,6 +1607,7 @@ SORTHTML;
                     $doc->exportCaption($this->saldo);
                     $doc->exportCaption($this->nota);
                     $doc->exportCaption($this->_username);
+                    $doc->exportCaption($this->nota_entrega);
                 } else {
                     $doc->exportCaption($this->nro_recibo);
                     $doc->exportCaption($this->cliente);
@@ -1599,6 +1628,7 @@ SORTHTML;
                     $doc->exportCaption($this->nota_recepcion);
                     $doc->exportCaption($this->id);
                     $doc->exportCaption($this->abono);
+                    $doc->exportCaption($this->nota_entrega);
                 }
                 $doc->endExportRow();
             }
@@ -1643,6 +1673,7 @@ SORTHTML;
                         $doc->exportField($this->saldo);
                         $doc->exportField($this->nota);
                         $doc->exportField($this->_username);
+                        $doc->exportField($this->nota_entrega);
                     } else {
                         $doc->exportField($this->nro_recibo);
                         $doc->exportField($this->cliente);
@@ -1663,6 +1694,7 @@ SORTHTML;
                         $doc->exportField($this->nota_recepcion);
                         $doc->exportField($this->id);
                         $doc->exportField($this->abono);
+                        $doc->exportField($this->nota_entrega);
                     }
                     $doc->endExportRow($rowCnt);
                 }

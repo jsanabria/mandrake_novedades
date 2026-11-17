@@ -94,7 +94,7 @@ class Cliente extends DbTable
         $this->BasicSearch = new BasicSearch($this->TableVar);
 
         // id
-        $this->id = new DbField('cliente', 'cliente', 'x_id', 'id', '`id`', '`id`', 19, 11, -1, false, '`id`', false, false, false, 'FORMATTED TEXT', 'NO');
+        $this->id = new DbField('cliente', 'cliente', 'x_id', 'id', '`id`', '`id`', 19, 10, -1, false, '`id`', false, false, false, 'FORMATTED TEXT', 'NO');
         $this->id->IsAutoIncrement = true; // Autoincrement field
         $this->id->IsPrimaryKey = true; // Primary key field
         $this->id->IsForeignKey = true; // Foreign key field
@@ -200,7 +200,7 @@ class Cliente extends DbTable
         $this->Fields['tipo_cliente'] = &$this->tipo_cliente;
 
         // tarifa
-        $this->tarifa = new DbField('cliente', 'cliente', 'x_tarifa', 'tarifa', '`tarifa`', '`tarifa`', 19, 11, -1, false, '`tarifa`', false, false, false, 'FORMATTED TEXT', 'SELECT');
+        $this->tarifa = new DbField('cliente', 'cliente', 'x_tarifa', 'tarifa', '`tarifa`', '`tarifa`', 19, 10, -1, false, '`tarifa`', false, false, false, 'FORMATTED TEXT', 'SELECT');
         $this->tarifa->Required = true; // Required field
         $this->tarifa->Sortable = true; // Allow sort
         $this->tarifa->UsePleaseSelect = true; // Use PleaseSelect by default
@@ -211,7 +211,7 @@ class Cliente extends DbTable
         $this->Fields['tarifa'] = &$this->tarifa;
 
         // cuenta
-        $this->cuenta = new DbField('cliente', 'cliente', 'x_cuenta', 'cuenta', '`cuenta`', '`cuenta`', 19, 11, -1, false, '`cuenta`', false, false, false, 'FORMATTED TEXT', 'SELECT');
+        $this->cuenta = new DbField('cliente', 'cliente', 'x_cuenta', 'cuenta', '`cuenta`', '`cuenta`', 19, 10, -1, false, '`cuenta`', false, false, false, 'FORMATTED TEXT', 'SELECT');
         $this->cuenta->Sortable = true; // Allow sort
         $this->cuenta->UsePleaseSelect = true; // Use PleaseSelect by default
         $this->cuenta->PleaseSelectText = $Language->phrase("PleaseSelect"); // "PleaseSelect" text

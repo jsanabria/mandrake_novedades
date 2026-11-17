@@ -10,11 +10,16 @@ $moneda = trim($_REQUEST["moneda"]) == "" ? "USD" : $_REQUEST["moneda"];
 $pago_divisa = trim($_REQUEST["pago_divisa"]) == "" ? "N" : $_REQUEST["pago_divisa"];
 $dsc = $_REQUEST["dsc"];
 
-if($tipo_pago == "RD") $puede = $_REQUEST["puede"];
+if($tipo_pago == "RC" || $tipo_pago == "RD" || $tipo_pago == "CS") $puede = $_REQUEST["puede"];
 else $puede = "S";
 
 if($puede == "S") {
-	// if($tipo_pago == "RC") $puede = "N";
+	if($tipo_pago == "CS" && (strpos($pagos, "|RC|") !== false || strpos($pagos, "|RD|") !== false)) {
+		$puede = "N";
+	}
+	if(($tipo_pago == "RC" || $tipo_pago == "RD") && strpos($pagos, "|CS|") !== false) {
+		$puede = "N";
+	}
 }
 
 $arr = explode(",-,", $pagos);
@@ -86,7 +91,6 @@ $tasa_cambio = $row["tasa"];
 							}
 							break;
 						case "RD":
-							$puede= "S";
 							$sql = "SELECT id, saldo FROM recarga2 WHERE cliente = $cliente ORDER BY id DESC LIMIT 0, 1;";
 							$rs = mysqli_query($link, $sql);
 							if($row = mysqli_fetch_array($rs)) {
@@ -140,7 +144,7 @@ $tasa_cambio = $row["tasa"];
 					  ?>
 					</td>
 					<td>
-						<?= ($puede=='S' ? '<a class="btn btn-primary" id="agregar" name="agregar">Agregar</a>' : '') ?>
+						<a class="btn btn-primary" id="agregar" name="agregar">Agregar</a>
 					</td>
 				</tr>
 				<?php
@@ -164,7 +168,6 @@ $tasa_cambio = $row["tasa"];
 							$sql = "SELECT valor2 FROM parametro WHERE codigo = '009' AND valor1 = '" . $arr2[1] . "';";
 							$rs = mysqli_query($link, $sql);
 							$row = mysqli_fetch_array($rs);
-							// Validación robusta por si el parámetro no existe en la BD
 							$nombre_parametro = ($row && isset($row["valor2"])) ? $row["valor2"] : $arr2[1];
 					  		?>
 							  <tr>
@@ -208,7 +211,6 @@ $tasa_cambio = $row["tasa"];
 
 <script type="text/javascript">
 	$(document).ready(function() {
-		// Búsqueda robusta del monto total de la factura en los diferentes IDs posibles de PHPMaker
 		var xMonto = parseFloat($("#monto").val() || $("#x_monto").val() || 0);
 		
 		if(isNaN(xMonto) || xMonto <= 0) {
@@ -270,6 +272,8 @@ $("#agregar").click(function() {
 	  var moneda = $("#moneda").val();
 	  var cliente = "<?php echo $cliente; ?>";
 	  var continua = true;
+	  var pagosActuales = $("#pagos").val();
+
 
 	  if(tipo_pago == "TC" || tipo_pago == "TD" || tipo_pago == "PM") { 
 	  	if(moneda != "Bs.") {
@@ -311,7 +315,6 @@ $("#agregar").click(function() {
 	  	}
 	  }
 
-	  // --- VALIDACIÓN DE 90 DÍAS PARA RC Y RD (MODIFICADA PARA ASEGURAR APERTURA) ---
 	  if(tipo_pago == "RC" || tipo_pago == "RD") {
 	      var requiereAuth = false;
 	      $.ajax({
@@ -320,7 +323,6 @@ $("#agregar").click(function() {
 	          data: { cliente: cliente, tipo_pago: tipo_pago },
 	          async: false,
 	          success: function(response) {
-	              // Limpiamos cualquier espacio o salto de línea fantasma del PHP
 	              var resTrim = response ? response.trim() : "";
 	              if(resTrim === "S") {
 	                  requiereAuth = true;
@@ -331,14 +333,11 @@ $("#agregar").click(function() {
 	      if(requiereAuth) {
 	          $("#txtCtrl").val(tipo_pago);
 	          $("#txtvalor").val(pagar);
-	          // Forzamos la apertura del modal directamente con Bootstrap JS
 	          $('#ventanaModal').modal('show');
-	          return false; // Detenemos el flujo hasta que introduzca la clave en el modal
+	          return false;
 	      }
 	  }
-	  // -----------------------------------------------------------------------------
 
-	  // Validación de número de referencia duplicado
 	  $.ajax({
 	      url : 'include/buscar_nro_referencia.php',
 	      data : { tipo_pago : tipo_pago, referencia : referencia },
@@ -375,7 +374,6 @@ $("#agregar").click(function() {
 	  });
 	});
 
-	// Botón Aceptar de la ventana modal de autorización
 	$("#btnAceptarAuth").click(function() {
 	    var user = $("#xusername").val();
 	    var pass = $("#xpassword").val();
@@ -391,14 +389,12 @@ $("#agregar").click(function() {
 	                $('body').removeClass('modal-open');
 	                $("#xpassword").val("");
 	                
-	                // Capturamos correctamente los valores con .val() y validaciones seguras
 	                var tipo_pago = $("#tipo_pago").val();
 	                var referencia = $("#referencia").length ? $("#referencia").val().trim() : "";
 	                var disponible = $("#disponible").length ? $("#disponible").val() : "0";
 	                var pagar = parseFloat($("#pagar").val()) || 0;
 	                var moneda = $("#moneda").length ? $("#moneda").val() : "";
 
-	                // Añadimos limpio al campo de pagos
 	                $("#pagos").val($("#pagos").val() + ",-," + "|" + tipo_pago + "|" + referencia + "|" + disponible + "|" + pagar + "|" + moneda + "|");
 	                $('#x_tipo_pago').val('').trigger('change');
 	            } else {
@@ -436,7 +432,6 @@ $("#agregar").click(function() {
 	}
 </script>
 
-<!-- Botón oculto para disparar el modal y estructura de la Clave de Autorización -->
 <button class="btn btn-default" data-toggle="modal" data-target="#ventanaModal" id="btnClave" style="display:none;"></button>
 <div class="modal fade" id="ventanaModal" tabindex="-1" role="dialog" aria-labelledby="tituloVentana" aria-label="true" data-backdrop="static" data-keyboard="false">
     <div class="modal-dialog" role="document">

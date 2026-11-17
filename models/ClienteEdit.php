@@ -494,7 +494,7 @@ class ClienteEdit extends Cliente
         $this->cuenta->setVisibility();
         $this->activo->setVisibility();
         $this->consignacion->Visible = false;
-        $this->refiere->setVisibility();
+        $this->refiere->Visible = false;
         $this->puntos_refiere->Visible = false;
         $this->hideFieldsForAddEdit();
 
@@ -876,16 +876,6 @@ class ClienteEdit extends Cliente
             }
         }
 
-        // Check field name 'refiere' first before field var 'x_refiere'
-        $val = $CurrentForm->hasValue("refiere") ? $CurrentForm->getValue("refiere") : $CurrentForm->getValue("x_refiere");
-        if (!$this->refiere->IsDetailKey) {
-            if (IsApi() && $val === null) {
-                $this->refiere->Visible = false; // Disable update for API request
-            } else {
-                $this->refiere->setFormValue($val);
-            }
-        }
-
         // Check field name 'id' first before field var 'x_id'
         $val = $CurrentForm->hasValue("id") ? $CurrentForm->getValue("id") : $CurrentForm->getValue("x_id");
         if (!$this->id->IsDetailKey) {
@@ -912,7 +902,6 @@ class ClienteEdit extends Cliente
         $this->tarifa->CurrentValue = $this->tarifa->FormValue;
         $this->cuenta->CurrentValue = $this->cuenta->FormValue;
         $this->activo->CurrentValue = $this->activo->FormValue;
-        $this->refiere->CurrentValue = $this->refiere->FormValue;
     }
 
     // Load recordset
@@ -1375,11 +1364,6 @@ class ClienteEdit extends Cliente
             $this->activo->LinkCustomAttributes = "";
             $this->activo->HrefValue = "";
             $this->activo->TooltipValue = "";
-
-            // refiere
-            $this->refiere->LinkCustomAttributes = "";
-            $this->refiere->HrefValue = "";
-            $this->refiere->TooltipValue = "";
         } elseif ($this->RowType == ROWTYPE_EDIT) {
             // ci_rif
             $this->ci_rif->EditAttrs["class"] = "form-control";
@@ -1567,39 +1551,6 @@ class ClienteEdit extends Cliente
             $this->activo->EditValue = $this->activo->options(true);
             $this->activo->PlaceHolder = RemoveHtml($this->activo->caption());
 
-            // refiere
-            $this->refiere->EditCustomAttributes = "";
-            $curVal = trim(strval($this->refiere->CurrentValue));
-            if ($curVal != "") {
-                $this->refiere->ViewValue = $this->refiere->lookupCacheOption($curVal);
-            } else {
-                $this->refiere->ViewValue = $this->refiere->Lookup !== null && is_array($this->refiere->Lookup->Options) ? $curVal : null;
-            }
-            if ($this->refiere->ViewValue !== null) { // Load from cache
-                $this->refiere->EditValue = array_values($this->refiere->Lookup->Options);
-                if ($this->refiere->ViewValue == "") {
-                    $this->refiere->ViewValue = $Language->phrase("PleaseSelect");
-                }
-            } else { // Lookup from database
-                if ($curVal == "") {
-                    $filterWrk = "0=1";
-                } else {
-                    $filterWrk = "`id`" . SearchString("=", $this->refiere->CurrentValue, DATATYPE_NUMBER, "");
-                }
-                $sqlWrk = $this->refiere->Lookup->getSql(true, $filterWrk, '', $this, false, true);
-                $rswrk = Conn()->executeQuery($sqlWrk)->fetchAll(\PDO::FETCH_BOTH);
-                $ari = count($rswrk);
-                if ($ari > 0) { // Lookup values found
-                    $arwrk = $this->refiere->Lookup->renderViewRow($rswrk[0]);
-                    $this->refiere->ViewValue = $this->refiere->displayValue($arwrk);
-                } else {
-                    $this->refiere->ViewValue = $Language->phrase("PleaseSelect");
-                }
-                $arwrk = $rswrk;
-                $this->refiere->EditValue = $arwrk;
-            }
-            $this->refiere->PlaceHolder = RemoveHtml($this->refiere->caption());
-
             // Edit refer script
 
             // ci_rif
@@ -1657,10 +1608,6 @@ class ClienteEdit extends Cliente
             // activo
             $this->activo->LinkCustomAttributes = "";
             $this->activo->HrefValue = "";
-
-            // refiere
-            $this->refiere->LinkCustomAttributes = "";
-            $this->refiere->HrefValue = "";
         }
         if ($this->RowType == ROWTYPE_ADD || $this->RowType == ROWTYPE_EDIT || $this->RowType == ROWTYPE_SEARCH) { // Add/Edit/Search row
             $this->setupFieldTitles();
@@ -1754,11 +1701,6 @@ class ClienteEdit extends Cliente
                 $this->activo->addErrorMessage(str_replace("%s", $this->activo->caption(), $this->activo->RequiredErrorMessage));
             }
         }
-        if ($this->refiere->Required) {
-            if (!$this->refiere->IsDetailKey && EmptyValue($this->refiere->FormValue)) {
-                $this->refiere->addErrorMessage(str_replace("%s", $this->refiere->caption(), $this->refiere->RequiredErrorMessage));
-            }
-        }
 
         // Validate detail grid
         $detailTblVar = explode(",", $this->getCurrentDetailTable());
@@ -1844,9 +1786,6 @@ class ClienteEdit extends Cliente
 
             // activo
             $this->activo->setDbValueDef($rsnew, $this->activo->CurrentValue, null, $this->activo->ReadOnly);
-
-            // refiere
-            $this->refiere->setDbValueDef($rsnew, $this->refiere->CurrentValue, null, $this->refiere->ReadOnly);
 
             // Call Row Updating event
             $updateRow = $this->rowUpdating($rsold, $rsnew);

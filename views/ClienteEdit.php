@@ -33,8 +33,7 @@ loadjs.ready("head", function () {
         ["web", [fields.web.visible && fields.web.required ? ew.Validators.required(fields.web.caption) : null], fields.web.isInvalid],
         ["tarifa", [fields.tarifa.visible && fields.tarifa.required ? ew.Validators.required(fields.tarifa.caption) : null], fields.tarifa.isInvalid],
         ["cuenta", [fields.cuenta.visible && fields.cuenta.required ? ew.Validators.required(fields.cuenta.caption) : null], fields.cuenta.isInvalid],
-        ["activo", [fields.activo.visible && fields.activo.required ? ew.Validators.required(fields.activo.caption) : null], fields.activo.isInvalid],
-        ["refiere", [fields.refiere.visible && fields.refiere.required ? ew.Validators.required(fields.refiere.caption) : null], fields.refiere.isInvalid]
+        ["activo", [fields.activo.visible && fields.activo.required ? ew.Validators.required(fields.activo.caption) : null], fields.activo.isInvalid]
     ]);
 
     // Set invalid fields
@@ -106,7 +105,6 @@ loadjs.ready("head", function () {
     fclienteedit.lists.tarifa = <?= $Page->tarifa->toClientList($Page) ?>;
     fclienteedit.lists.cuenta = <?= $Page->cuenta->toClientList($Page) ?>;
     fclienteedit.lists.activo = <?= $Page->activo->toClientList($Page) ?>;
-    fclienteedit.lists.refiere = <?= $Page->refiere->toClientList($Page) ?>;
     loadjs.done("fclienteedit");
 });
 </script>
@@ -387,25 +385,6 @@ loadjs.ready("head", function() {
     ew.createSelect(options);
 });
 </script>
-</span>
-</div></div>
-    </div>
-<?php } ?>
-<?php if ($Page->refiere->Visible) { // refiere ?>
-    <div id="r_refiere" class="form-group row">
-        <label id="elh_cliente_refiere" for="x_refiere" class="<?= $Page->LeftColumnClass ?>"><?= $Page->refiere->caption() ?><?= $Page->refiere->Required ? $Language->phrase("FieldRequiredIndicator") : "" ?></label>
-        <div class="<?= $Page->RightColumnClass ?>"><div <?= $Page->refiere->cellAttributes() ?>>
-<span id="el_cliente_refiere">
-<div class="input-group ew-lookup-list" aria-describedby="x_refiere_help">
-    <div class="form-control ew-lookup-text" tabindex="-1" id="lu_x_refiere"><?= EmptyValue(strval($Page->refiere->ViewValue)) ? $Language->phrase("PleaseSelect") : $Page->refiere->ViewValue ?></div>
-    <div class="input-group-append">
-        <button type="button" title="<?= HtmlEncode(str_replace("%s", RemoveHtml($Page->refiere->caption()), $Language->phrase("LookupLink", true))) ?>" class="ew-lookup-btn btn btn-default"<?= ($Page->refiere->ReadOnly || $Page->refiere->Disabled) ? " disabled" : "" ?> onclick="ew.modalLookupShow({lnk:this,el:'x_refiere',m:0,n:10});"><i class="fas fa-search ew-icon"></i></button>
-    </div>
-</div>
-<div class="invalid-feedback"><?= $Page->refiere->getErrorMessage() ?></div>
-<?= $Page->refiere->getCustomMessage() ?>
-<?= $Page->refiere->Lookup->getParamTag($Page, "p_x_refiere") ?>
-<input type="hidden" is="selection-list" data-table="cliente" data-field="x_refiere" data-type="text" data-multiple="0" data-lookup="1" data-value-separator="<?= $Page->refiere->displayValueSeparatorAttribute() ?>" name="x_refiere" id="x_refiere" value="<?= $Page->refiere->CurrentValue ?>"<?= $Page->refiere->editAttributes() ?>>
 </span>
 </div></div>
     </div>

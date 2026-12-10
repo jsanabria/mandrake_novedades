@@ -3262,33 +3262,45 @@ SORTHTML;
     		$rsnew["moneda"] = $moneda;
     	}
     	if($rsold["tipo_documento"] == "TDCNET") {
-    		if($rsold["estatus"] != $rsnew["estatus"]) {
-    			if($rsnew["estatus"] == "ANULADO") {
+    		if ($rsold["estatus"] != $rsnew["estatus"]) {
+    			if ($rsnew["estatus"] == "ANULADO") {
+    				$idDoc = intval($rsold["id"]);
+    				$cliente = intval($rsold["cliente"]);
+    				$nro_documento = $rsold["nro_documento"];
+    				$tipo_documento = $rsold["tipo_documento"];
+
+    				// Evita re-anular si ya existió un reverso previo para este documento
+    				$yaReversadoEscala = intval(ExecuteScalar("SELECT COUNT(*) FROM recarga WHERE nota_entrega = $idDoc AND reverso = 'S'")) > 0;
+    				$yaReversadoPM     = floatval(ExecuteScalar("SELECT IFNULL(SUM(monto_pm), 0) FROM pagos_movil_ne WHERE id_documento = $idDoc")) <= 0
+    									 && intval(ExecuteScalar("SELECT COUNT(*) FROM pagos_movil_ne WHERE id_documento = $idDoc")) > 0;
+    				$yaReversadoDoc    = intval(ExecuteScalar("SELECT COUNT(*) FROM recarga WHERE reverso = 'S' AND nota LIKE '%Tipo documento " . AdjustSql($tipo_documento) . " Nro. " . AdjustSql($nro_documento) . "%'")) > 0;
+    				if ($yaReversadoEscala || $yaReversadoPM || $yaReversadoDoc) {
+    					$this->CancelMessage = "Este documento ya fue anulado/reversado anteriormente; no se puede volver a anular para evitar duplicar abonos o reversos.";
+    					return false;
+    				}
+
     				// Junior 14/07/2023
-    				if(CurrentUserLevel() != -1) {
+    				if (CurrentUserLevel() != -1) {
     					$fecha = date("Y-m-d");
-        				$sql = "SELECT fecha FROM cierre_de_caja WHERE fecha = '$fecha';";
-        				if($row = ExecuteRow($sql)) {
-        					$this->CancelMessage = "El d&iacute;a " . date("d/m/Y") . " est&aacute; cerrado; no se puede anular el documento. Verifique!";
-        					return FALSE;
-        				}
-    					if(substr($rsold["fecha"], 0, 10) != date("Y-m-d")) {
+    					$sql = "SELECT fecha FROM cierre_de_caja WHERE fecha = '$fecha';";
+    					if ($row = ExecuteRow($sql)) {
+    						$this->CancelMessage = "El d&iacute;a " . date("d/m/Y") . " est&aacute; cerrado; no se puede anular el documento. Verifique!";
+    						return FALSE;
+    					}
+    					if (substr($rsold["fecha"], 0, 10) != date("Y-m-d")) {
     						$this->CancelMessage = "Esta nota est&aacute; procesada y no es del d&iacute;a actual, no se puede anular.";
     						return false;
     					}
     				}
-    				// 
-    				if(strlen(trim($rsnew["nota"])) < 10) {
+    				//
+    				if (strlen(trim($rsnew["nota"])) < 10) {
     					$this->CancelMessage = "Debe indicar por qu&eacute est&aacute; anulando esta Nota de Entrega. M&iacute;nimo colocar 10 caracteres en la nota.";
     					return false;
     				}
-    				$cliente = $rsold["cliente"];
-    				$nro_documento = $rsold["nro_documento"];
-    				$tipo_documento = $rsold["tipo_documento"];
-    				$sql = "SELECT id FROM cobros_cliente WHERE id_documento = " . $rsold["id"] . ";";
+    				$sql = "SELECT id FROM cobros_cliente WHERE id_documento = $idDoc;";
     				$rowsPagos = ExecuteRows($sql);
     				foreach ($rowsPagos as $keyPago => $rowPago) {
-    					$idPago = $rowPago["id"];
+    					$idPago = intval($rowPago["id"]);
 
     					/*** Reverso cobros en Bs ***/
     					$sql = "SELECT
@@ -3297,76 +3309,69 @@ SORTHTML;
     								tasa_moneda, monto_bs, tasa_usd,
     								monto_usd, banco
     							FROM cobros_cliente_detalle
-    							WHERE cobros_cliente = $idPago AND metodo_pago = 'RC';"; 
+    							WHERE cobros_cliente = $idPago AND metodo_pago = 'RC';";
     					$rows = ExecuteRows($sql);
-                        foreach ($rows as $key => $row) {
-                        	$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;";
-                        	$nro_recibo = 0; // ExecuteScalar($sql);
-                        	$sql = "INSERT INTO
-                        		abono 
-                        	SET 	
-                        		id = NULL,
-                        		cliente = $cliente,
-                        		fecha = NOW(),
-                        		metodo_pago = NULL,
-                        		nro_recibo = $nro_recibo,
-                        		nota = 'POR ANULACION',
-                        		username = '" . CurrentUserName() . "';";
-                        	Execute($sql);
-                        	$sql = "SELECT LAST_INSERT_ID();";
-                        	$Abono = ExecuteScalar($sql);
-                            $id = $row["cobros_cliente"];
-                            $referencia = $row["referencia"];
-                            $metodo_pago = 'DV'; // $row["metodo_pago"];
-                            $moneda = $row["moneda"];
-                            $monto_moneda = $row["monto_moneda"];
-                            $tasa = $row["tasa_moneda"];
-                            $monto_bs = $row["monto_bs"];
-                            $tasa_usd = $row["tasa_usd"];
-                            $monto_usd = $row["monto_usd"];
-                            $username = CurrentUserName();
-                            $sql = "INSERT INTO recarga(
-                                        id,
-                                        cliente,
-                                        fecha,
-                                        metodo_pago,
-                                        monto_moneda,
-                                        moneda,
-                                        tasa_moneda,
-                                        monto_bs,
-                                        tasa_usd,
-                                        monto_usd,
-                                        saldo,
-                                        nota,
-                                        username, reverso, abono)
-                                    VALUES (
-                                        NULL,
-                                        $cliente,
-                                        NOW(),
-                                        '$metodo_pago',
-                                        $monto_moneda,
-                                        '$moneda',
-                                        $tasa,
-                                        $monto_bs,
-                                        $tasa_usd,
-                                        $monto_usd,
-                                        0,
-                                        'Reverso por elminación de cobro Nro. $id, con referencia de recarga Nro. $referencia, Tipo documento $tipo_documento Nro. $nro_documento.',
-                                        '$username', 'S', $Abono)"; 
-                            Execute($sql);
-                            $sql = "SELECT LAST_INSERT_ID();";
-                            $id = ExecuteScalar($sql);
-                            $sql = "SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga
-                                    WHERE cliente = $cliente;";
-                            $saldo = ExecuteScalar($sql);
-                            $sql = "UPDATE recarga SET saldo = $saldo WHERE id = $id;";
-                            Execute($sql);
-                            $sql = "SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;";
-                            $monto_abono = ExecuteScalar($sql);
-                            $sql = "UPDATE abono SET pago = $monto_abono WHERE id = $Abono";
-                            Execute($sql);
-                        }
-                        ///////////////////////
+    					foreach ($rows as $key => $row) {
+    						$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;";
+    						$nro_recibo = 0; // ExecuteScalar($sql);
+    						$sql = "INSERT INTO
+    							abono
+    						SET
+    							id = NULL,
+    							cliente = $cliente,
+    							fecha = NOW(),
+    							metodo_pago = NULL,
+    							nro_recibo = $nro_recibo,
+    							nota = 'POR ANULACION',
+    							username = '" . AdjustSql(CurrentUserName()) . "';";
+    						Execute($sql);
+    						$Abono = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    						$id = $row["cobros_cliente"];
+    						$referencia = $row["referencia"];
+    						$metodo_pago = 'DV'; // $row["metodo_pago"];
+    						$moneda = $row["moneda"];
+    						$monto_moneda = $row["monto_moneda"];
+    						$tasa = $row["tasa_moneda"];
+    						$monto_bs = $row["monto_bs"];
+    						$tasa_usd = $row["tasa_usd"];
+    						$monto_usd = $row["monto_usd"];
+    						$username = AdjustSql(CurrentUserName());
+    						$sql = "INSERT INTO recarga(
+    									id,
+    									cliente,
+    									fecha,
+    									metodo_pago,
+    									monto_moneda,
+    									moneda,
+    									tasa_moneda,
+    									monto_bs,
+    									tasa_usd,
+    									monto_usd,
+    									saldo,
+    									nota,
+    									username, reverso, abono)
+    								VALUES (
+    									NULL,
+    									$cliente,
+    									NOW(),
+    									'$metodo_pago',
+    									$monto_moneda,
+    									'$moneda',
+    									$tasa,
+    									$monto_bs,
+    									$tasa_usd,
+    									$monto_usd,
+    									0,
+    									'Reverso por elminación de cobro Nro. $id, con referencia de recarga Nro. $referencia, Tipo documento $tipo_documento Nro. $nro_documento.',
+    									'$username', 'S', $Abono)";
+    						Execute($sql);
+    						$idRec = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    						$saldo = ExecuteScalar("SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga WHERE cliente = $cliente;");
+    						Execute("UPDATE recarga SET saldo = $saldo WHERE id = $idRec;");
+    						$monto_abono = ExecuteScalar("SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;");
+    						Execute("UPDATE abono SET pago = $monto_abono WHERE id = $Abono");
+    					}
+    					///////////////////////
 
     					/*** Reverso cobros en USD ***/
     					$sql = "SELECT
@@ -3375,248 +3380,225 @@ SORTHTML;
     								tasa_moneda, monto_bs, tasa_usd,
     								monto_usd, banco
     							FROM cobros_cliente_detalle
-    							WHERE cobros_cliente = $idPago AND metodo_pago = 'RD';"; 
+    							WHERE cobros_cliente = $idPago AND metodo_pago = 'RD';";
     					$rows = ExecuteRows($sql);
-                        foreach ($rows as $key => $row) {
-                        	$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono2 WHERE 1;";
-                        	$nro_recibo = 0; // ExecuteScalar($sql);
-                        	$sql = "INSERT INTO
-                        		abono2 
-                        	SET 	
-                        		id = NULL,
-                        		cliente = $cliente,
-                        		fecha = NOW(),
-                        		metodo_pago = NULL,
-                        		nro_recibo = $nro_recibo,
-                        		nota = 'POR ANULACION',
-                        		username = '" . CurrentUserName() . "';";
-                        	Execute($sql);
-                        	$sql = "SELECT LAST_INSERT_ID();";
-                        	$Abono = ExecuteScalar($sql);
-                            $id = $row["cobros_cliente"];
-                            $referencia = $row["referencia"];
-                            $metodo_pago = 'DV'; // $row["metodo_pago"];
-                            $moneda = $row["moneda"];
-                            $monto_moneda = $row["monto_moneda"];
-                            $tasa = $row["tasa_moneda"];
-                            $monto_bs = $row["monto_bs"];
-                            $tasa_usd = $row["tasa_usd"];
-                            $monto_usd = $row["monto_usd"];
-                            $username = CurrentUserName();
-                            $sql = "INSERT INTO recarga2(
-                                        id,
-                                        cliente,
-                                        fecha,
-                                        metodo_pago,
-                                        monto_moneda,
-                                        moneda,
-                                        tasa_moneda,
-                                        monto_bs,
-                                        tasa_usd,
-                                        monto_usd,
-                                        saldo,
-                                        nota,
-                                        username, reverso, abono)
-                                    VALUES (
-                                        NULL,
-                                        $cliente,
-                                        NOW(),
-                                        '$metodo_pago',
-                                        $monto_moneda,
-                                        '$moneda',
-                                        $tasa,
-                                        $monto_bs,
-                                        $tasa_usd,
-                                        $monto_usd,
-                                        0,
-                                        'Reverso por elminación de cobro Nro. $id, con referencia de recarga Nro. $referencia, Tipo documento $tipo_documento Nro. $nro_documento.',
-                                        '$username', 'S', $Abono)"; 
-                            Execute($sql);
-                            $sql = "SELECT LAST_INSERT_ID();";
-                            $id = ExecuteScalar($sql);
-                            $sql = "SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga2
-                                    WHERE cliente = $cliente;";
-                            $saldo = ExecuteScalar($sql);
-                            $sql = "UPDATE recarga2 SET saldo = $saldo WHERE id = $id;";
-                            Execute($sql);
-                            $sql = "SELECT SUM(monto_usd) AS pago FROM recarga2 WHERE abono = $Abono;";
-                            $monto_abono = ExecuteScalar($sql);
-                            $sql = "UPDATE abono2 SET pago = $monto_abono WHERE id = $Abono";
-                            Execute($sql);
-                        }
+    					foreach ($rows as $key => $row) {
+    						$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono2 WHERE 1;";
+    						$nro_recibo = 0; // ExecuteScalar($sql);
+    						$sql = "INSERT INTO
+    							abono2
+    						SET
+    							id = NULL,
+    							cliente = $cliente,
+    							fecha = NOW(),
+    							metodo_pago = NULL,
+    							nro_recibo = $nro_recibo,
+    							nota = 'POR ANULACION',
+    							username = '" . AdjustSql(CurrentUserName()) . "';";
+    						Execute($sql);
+    						$Abono = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    						$id = $row["cobros_cliente"];
+    						$referencia = $row["referencia"];
+    						$metodo_pago = 'DV'; // $row["metodo_pago"];
+    						$moneda = $row["moneda"];
+    						$monto_moneda = $row["monto_moneda"];
+    						$tasa = $row["tasa_moneda"];
+    						$monto_bs = $row["monto_bs"];
+    						$tasa_usd = $row["tasa_usd"];
+    						$monto_usd = $row["monto_usd"];
+    						$username = AdjustSql(CurrentUserName());
+    						$sql = "INSERT INTO recarga2(
+    									id,
+    									cliente,
+    									fecha,
+    									metodo_pago,
+    									monto_moneda,
+    									moneda,
+    									tasa_moneda,
+    									monto_bs,
+    									tasa_usd,
+    									monto_usd,
+    									saldo,
+    									nota,
+    									username, reverso, abono)
+    								VALUES (
+    									NULL,
+    									$cliente,
+    									NOW(),
+    									'$metodo_pago',
+    									$monto_moneda,
+    									'$moneda',
+    									$tasa,
+    									$monto_bs,
+    									$tasa_usd,
+    									$monto_usd,
+    									0,
+    									'Reverso por elminación de cobro Nro. $id, con referencia de recarga Nro. $referencia, Tipo documento $tipo_documento Nro. $nro_documento.',
+    									'$username', 'S', $Abono)";
+    						Execute($sql);
+    						$idRec = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    						$saldo = ExecuteScalar("SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga2 WHERE cliente = $cliente;");
+    						Execute("UPDATE recarga2 SET saldo = $saldo WHERE id = $idRec;");
+    						$monto_abono = ExecuteScalar("SELECT SUM(monto_usd) AS pago FROM recarga2 WHERE abono = $Abono;");
+    						Execute("UPDATE abono2 SET pago = $monto_abono WHERE id = $Abono");
+    					}
 
-                        //////////////////////////////////
-                        // *** Busca los excedentes *** //
-                        // *** En Abonos en Bs *** //
-                        $sql = "SELECT
-                                    id, cliente, CURDATE() AS fecha, metodo_pago,
-                                    id AS referencia, monto_moneda, moneda,
-                                    tasa_moneda, monto_bs, tasa_usd, monto_usd, saldo,
-                                    nota, username 
-                                FROM recarga WHERE cobro_cliente_reverso = $idPago";
-                        $rows = ExecuteRows($sql);
-                        foreach ($rows as $key => $row) {
-                        	$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;";
-                        	$nro_recibo = 0; // ExecuteScalar($sql);
-                        	$sql = "INSERT INTO
-                        		abono 
-                        	SET 	
-                        		id = NULL,
-                        		cliente = $cliente,
-                        		fecha = NOW(),
-                        		metodo_pago = NULL,
-                        		nro_recibo = $nro_recibo,
-                        		nota = 'POR ANULACION',
-                        		username = '" . CurrentUserName() . "';";
-                        	Execute($sql);
-                        	$sql = "SELECT LAST_INSERT_ID();";
-                        	$Abono = ExecuteScalar($sql);
-                            $id = $row["cobros_cliente"];
-                            $referencia = $row["referencia"];
-                            $metodo_pago = $row["metodo_pago"];
-                            $moneda = $row["moneda"];
-                            $monto_moneda = $row["monto_moneda"];
-                            $tasa = $row["tasa_moneda"];
-                            $monto_bs = $row["monto_bs"];
-                            $tasa_usd = $row["tasa_usd"];
-                            $monto_usd = $row["monto_usd"];
-                            $username = CurrentUserName();
-                            $sql = "INSERT INTO recarga(
-                                        id,
-                                        cliente,
-                                        fecha,
-                                        metodo_pago,
-                                        monto_moneda,
-                                        moneda,
-                                        tasa_moneda,
-                                        monto_bs,
-                                        tasa_usd,
-                                        monto_usd,
-                                        saldo,
-                                        nota,
-                                        username, reverso, abono)
-                                    VALUES (
-                                        NULL,
-                                        $cliente,
-                                        NOW(),
-                                        '$metodo_pago',
-                                        $monto_moneda,
-                                        '$moneda',
-                                        $tasa,
-                                        (-1)*$monto_bs,
-                                        $tasa_usd,
-                                        (-1)*$monto_usd,
-                                        0,
-                                        'Reverso de abono por elminación de cobro Nro. $id, con referencia de recarga Nro. $referencia, Tipo documento $tipo_documento Nro. $nro_documento.',
-                                        '$username', 'S', $Abono)";
-                            Execute($sql);
-                            $sql = "SELECT LAST_INSERT_ID();";
-                            $id = ExecuteScalar($sql);
-                            $sql = "SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga
-                                    WHERE cliente = $cliente;";
-                            $saldo = ExecuteScalar($sql);
-                            $sql = "UPDATE recarga SET saldo = $saldo WHERE id = $id;";
-                            Execute($sql);
-                            $sql = "SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;";
-                            $monto_abono = ExecuteScalar($sql);
-                            $sql = "UPDATE abono SET pago = $monto_abono WHERE id = $Abono";
-                            Execute($sql);
-                        }
+    					//////////////////////////////////
+    					// *** Busca los excedentes *** //
+    					// *** En Abonos en Bs *** //
+    					$sql = "SELECT
+    								id, cliente, CURDATE() AS fecha, metodo_pago,
+    								id AS referencia, monto_moneda, moneda,
+    								tasa_moneda, monto_bs, tasa_usd, monto_usd, saldo,
+    								nota, username
+    							FROM recarga WHERE cobro_cliente_reverso = $idPago";
+    					$rows = ExecuteRows($sql);
+    					foreach ($rows as $key => $row) {
+    						$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;";
+    						$nro_recibo = 0; // ExecuteScalar($sql);
+    						$sql = "INSERT INTO
+    							abono
+    						SET
+    							id = NULL,
+    							cliente = $cliente,
+    							fecha = NOW(),
+    							metodo_pago = NULL,
+    							nro_recibo = $nro_recibo,
+    							nota = 'POR ANULACION',
+    							username = '" . AdjustSql(CurrentUserName()) . "';";
+    						Execute($sql);
+    						$Abono = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    						$id = $row["id"];
+    						$referencia = $row["referencia"];
+    						$metodo_pago = $row["metodo_pago"];
+    						$moneda = $row["moneda"];
+    						$monto_moneda = $row["monto_moneda"];
+    						$tasa = $row["tasa_moneda"];
+    						$monto_bs = $row["monto_bs"];
+    						$tasa_usd = $row["tasa_usd"];
+    						$monto_usd = $row["monto_usd"];
+    						$username = AdjustSql(CurrentUserName());
+    						$sql = "INSERT INTO recarga(
+    									id,
+    									cliente,
+    									fecha,
+    									metodo_pago,
+    									monto_moneda,
+    									moneda,
+    									tasa_moneda,
+    									monto_bs,
+    									tasa_usd,
+    									monto_usd,
+    									saldo,
+    									nota,
+    									username, reverso, abono)
+    								VALUES (
+    									NULL,
+    									$cliente,
+    									NOW(),
+    									'$metodo_pago',
+    									$monto_moneda,
+    									'$moneda',
+    									$tasa,
+    									(-1)*$monto_bs,
+    									$tasa_usd,
+    									(-1)*$monto_usd,
+    									0,
+    									'Reverso de abono por elminación de cobro Nro. $idPago, con referencia de recarga Nro. $referencia, Tipo documento $tipo_documento Nro. $nro_documento.',
+    									'$username', 'S', $Abono)";
+    						Execute($sql);
+    						$idRec = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    						$saldo = ExecuteScalar("SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga WHERE cliente = $cliente;");
+    						Execute("UPDATE recarga SET saldo = $saldo WHERE id = $idRec;");
+    						$monto_abono = ExecuteScalar("SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;");
+    						Execute("UPDATE abono SET pago = $monto_abono WHERE id = $Abono");
+    					}
 
-                        //////////////////////////////////
+    					//////////////////////////////////
 
-                        // *** Busca los excedentes *** //
-                        // *** En Abonos en Dolares *** //
-                        $sql = "SELECT
-                                    id, cliente, CURDATE() AS fecha, metodo_pago,
-                                    id AS referencia, monto_moneda, moneda,
-                                    tasa_moneda, monto_bs, tasa_usd, monto_usd, saldo,
-                                    nota, username 
-                                FROM recarga2 WHERE cobro_cliente_reverso = $idPago";
-                        $rows = ExecuteRows($sql);
-                        foreach ($rows as $key => $row) {
-                        	$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono2 WHERE 1;";
-                        	$nro_recibo = 0; // ExecuteScalar($sql);
-                        	$sql = "INSERT INTO
-                        		abono2 
-                        	SET 	
-                        		id = NULL,
-                        		cliente = $cliente,
-                        		fecha = NOW(),
-                        		metodo_pago = NULL,
-                        		nro_recibo = $nro_recibo,
-                        		nota = 'POR ANULACION',
-                        		username = '" . CurrentUserName() . "';";
-                        	Execute($sql);
-                        	$sql = "SELECT LAST_INSERT_ID();";
-                        	$Abono = ExecuteScalar($sql);
-                            $id = $row["cobros_cliente"];
-                            $referencia = $row["referencia"];
-                            $metodo_pago = $row["metodo_pago"];
-                            $moneda = $row["moneda"];
-                            $monto_moneda = $row["monto_moneda"];
-                            $tasa = $row["tasa_moneda"];
-                            $monto_bs = $row["monto_bs"];
-                            $tasa_usd = $row["tasa_usd"];
-                            $monto_usd = $row["monto_usd"];
-                            $username = CurrentUserName();
-                            $sql = "INSERT INTO recarga2(
-                                        id,
-                                        cliente,
-                                        fecha,
-                                        metodo_pago,
-                                        monto_moneda,
-                                        moneda,
-                                        tasa_moneda,
-                                        monto_bs,
-                                        tasa_usd,
-                                        monto_usd,
-                                        saldo,
-                                        nota,
-                                        username, reverso, abono)
-                                    VALUES (
-                                        NULL,
-                                        $cliente,
-                                        NOW(),
-                                        '$metodo_pago',
-                                        $monto_moneda,
-                                        '$moneda',
-                                        $tasa,
-                                        (-1)*$monto_bs,
-                                        $tasa_usd,
-                                        (-1)*$monto_usd,
-                                        0,
-                                        'Reverso de abono por elminación de cobro Nro. $id, con referencia de recarga Nro. $referencia, Tipo documento $tipo_documento Nro. $nro_documento.',
-                                        '$username', 'S', $Abono)";
-                            Execute($sql);
-                            $sql = "SELECT LAST_INSERT_ID();";
-                            $id = ExecuteScalar($sql);
-                            $sql = "SELECT IFNULL(SUM(monto_usd), 0) AS saldo2 FROM recarga2 
-                                    WHERE cliente = $cliente;";
-                            $saldo = ExecuteScalar($sql);
-                            $sql = "UPDATE recarga2 SET saldo = $saldo WHERE id = $id;";
-                            Execute($sql);
-                            $sql = "SELECT SUM(monto_usd) AS pago FROM recarga2 WHERE abono = $Abono;";
-                            $monto_abono = ExecuteScalar($sql);
-                            $sql = "UPDATE abono2 SET pago = $monto_abono WHERE id = $Abono";
-                            Execute($sql);
-                        }
-                        $sql = "DELETE FROM cobros_cliente_detalle WHERE cobros_cliente = $idPago;";
-                        Execute($sql);
-                        $sql = "DELETE FROM cobros_cliente WHERE id = $idPago;";
-                        Execute($sql);
+    					// *** Busca los excedentes *** //
+    					// *** En Abonos en Dolares *** //
+    					$sql = "SELECT
+    								id, cliente, CURDATE() AS fecha, metodo_pago,
+    								id AS referencia, monto_moneda, moneda,
+    								tasa_moneda, monto_bs, tasa_usd, monto_usd, saldo,
+    								nota, username
+    							FROM recarga2 WHERE cobro_cliente_reverso = $idPago";
+    					$rows = ExecuteRows($sql);
+    					foreach ($rows as $key => $row) {
+    						$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono2 WHERE 1;";
+    						$nro_recibo = 0; // ExecuteScalar($sql);
+    						$sql = "INSERT INTO
+    							abono2
+    						SET
+    							id = NULL,
+    							cliente = $cliente,
+    							fecha = NOW(),
+    							metodo_pago = NULL,
+    							nro_recibo = $nro_recibo,
+    							nota = 'POR ANULACION',
+    							username = '" . AdjustSql(CurrentUserName()) . "';";
+    						Execute($sql);
+    						$Abono = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    						$id = $row["id"];
+    						$referencia = $row["referencia"];
+    						$metodo_pago = $row["metodo_pago"];
+    						$moneda = $row["moneda"];
+    						$monto_moneda = $row["monto_moneda"];
+    						$tasa = $row["tasa_moneda"];
+    						$monto_bs = $row["monto_bs"];
+    						$tasa_usd = $row["tasa_usd"];
+    						$monto_usd = $row["monto_usd"];
+    						$username = AdjustSql(CurrentUserName());
+    						$sql = "INSERT INTO recarga2(
+    									id,
+    									cliente,
+    									fecha,
+    									metodo_pago,
+    									monto_moneda,
+    									moneda,
+    									tasa_moneda,
+    									monto_bs,
+    									tasa_usd,
+    									monto_usd,
+    									saldo,
+    									nota,
+    									username, reverso, abono)
+    								VALUES (
+    									NULL,
+    									$cliente,
+    									NOW(),
+    									'$metodo_pago',
+    									$monto_moneda,
+    									'$moneda',
+    									$tasa,
+    									(-1)*$monto_bs,
+    									$tasa_usd,
+    									(-1)*$monto_usd,
+    									0,
+    									'Reverso de abono por elminación de cobro Nro. $idPago, con referencia de recarga Nro. $referencia, Tipo documento $tipo_documento Nro. $nro_documento.',
+    									'$username', 'S', $Abono)";
+    						Execute($sql);
+    						$idRec = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    						$saldo = ExecuteScalar("SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga2 WHERE cliente = $cliente;");
+    						Execute("UPDATE recarga2 SET saldo = $saldo WHERE id = $idRec;");
+    						$monto_abono = ExecuteScalar("SELECT SUM(monto_usd) AS pago FROM recarga2 WHERE abono = $Abono;");
+    						Execute("UPDATE abono2 SET pago = $monto_abono WHERE id = $Abono");
+    					}
+    					$sql = "DELETE FROM cobros_cliente_detalle WHERE cobros_cliente = $idPago;";
+    					Execute($sql);
+    					$sql = "DELETE FROM cobros_cliente WHERE id = $idPago;";
+    					Execute($sql);
     				}
 
     				/*** Se evalua si se reversan puntos por la venta de cada articulo en la nota por la anulación de la misma ***/
-    				$nro_documento = $rsold["nro_documento"];
-    				$cliente = $rsold["cliente"];
-    				$sql = "SELECT 
+    				$sql = "SELECT
     							tipo, referencia, puntos, nota
-    						FROM 
-    							puntos 
-    						WHERE 
-    							cliente = $cliente AND nro_documento = '$nro_documento';";
-    				$rows = ExecuteRows($sql);	
+    						FROM
+    							puntos
+    						WHERE
+    							cliente = $cliente AND nro_documento = '" . AdjustSql($nro_documento) . "';";
+    				$rows = ExecuteRows($sql);
     				foreach ($rows as $key => $value) {
     					$ref = $value["referencia"];
     					$puntos = (-1) * intval($value["puntos"]);
@@ -3624,88 +3606,100 @@ SORTHTML;
     					$sql = "INSERT INTO puntos
     								(id, cliente, fecha, tipo, nro_documento, referencia, puntos, saldo, nota, username)
     							VALUES
-    								(NULL, $cliente, '" . date("Y-m-d") . "', 'NE', '$nro_documento', '$ref', $puntos, 0, '$nota', '" . CurrentUserName() . "')";
+    								(NULL, $cliente, '" . date("Y-m-d") . "', 'NE', '" . AdjustSql($nro_documento) . "', '" . AdjustSql($ref) . "', $puntos, 0, '" . AdjustSql($nota) . "', '" . AdjustSql(CurrentUserName()) . "')";
     					Execute($sql);
-    					$sql = "SELECT IFNULL(SUM(puntos), 0) AS saldo FROM puntos
-    							WHERE cliente = $cliente;";
+    					$sql = "SELECT IFNULL(SUM(puntos), 0) AS saldo FROM puntos WHERE cliente = $cliente;";
     					$saldo = ExecuteScalar($sql);
-    					$sql = "SELECT LAST_INSERT_ID() AS id;";
-    					$id = ExecuteScalar($sql);
-    					$sql = "UPDATE puntos SET saldo = $saldo WHERE id = $id;";
-    					Execute($sql);		
+    					$idPto = ExecuteScalar("SELECT LAST_INSERT_ID() AS id;");
+    					Execute("UPDATE puntos SET saldo = $saldo WHERE id = $idPto;");
     				}
     				////////////////////////////////////////////////////////////////////////////////
 
     				/*** Se evalua si se reversan puntos por referido en la nota por la anulación de la misma ***/
-    				$nro_documento = $rsold["nro_documento"];
-    				$cliente = $rsold["cliente"];
     				$sql = "SELECT IFNULL(refiere, 0) AS refiere FROM cliente WHERE id = $cliente;";
     				$row = ExecuteRow($sql);
-    				$refiere = $row["refiere"];
-    				$sql = "SELECT 
-    							tipo, referencia, puntos, nota
-    						FROM 
-    							puntos 
-    						WHERE 
-    							cliente = $refiere AND nro_documento = '$nro_documento';"; 
-    				$rows = ExecuteRows($sql);	
-    				foreach ($rows as $key => $value) {
-    					$ref = $value["referencia"];
-    					$puntos = (-1) * intval($value["puntos"]);
-    					$nota = "SE ANULA N.E. " . $value["nota"] . " Y DEVUELVE PUNTOS POR REFERIDO";
-    					$sql = "INSERT INTO puntos
-    								(id, cliente, fecha, tipo, nro_documento, referencia, puntos, saldo, nota, username)
-    							VALUES
-    								(NULL, $refiere, '" . date("Y-m-d") . "', 'NE', '$nro_documento', '$ref', $puntos, 0, '$nota', '" . CurrentUserName() . "')";
-    					Execute($sql);
-    					$sql = "SELECT IFNULL(SUM(puntos), 0) AS saldo FROM puntos
-    							WHERE cliente = $refiere;";
-    					$saldo = ExecuteScalar($sql);
-    					$sql = "SELECT LAST_INSERT_ID() AS id;";
-    					$id = ExecuteScalar($sql);
-    					$sql = "UPDATE puntos SET saldo = $saldo WHERE id = $id;";
-    					Execute($sql);		
+    				$refiere = intval($row["refiere"] ?? 0);
+    				if ($refiere > 0) {
+    					$sql = "SELECT
+    								tipo, referencia, puntos, nota
+    							FROM
+    								puntos
+    							WHERE
+    								cliente = $refiere AND nro_documento = '" . AdjustSql($nro_documento) . "';";
+    					$rows = ExecuteRows($sql);
+    					foreach ($rows as $key => $value) {
+    						$ref = $value["referencia"];
+    						$puntos = (-1) * intval($value["puntos"]);
+    						$nota = "SE ANULA N.E. " . $value["nota"] . " Y DEVUELVE PUNTOS POR REFERIDO";
+    						$sql = "INSERT INTO puntos
+    									(id, cliente, fecha, tipo, nro_documento, referencia, puntos, saldo, nota, username)
+    								VALUES
+    									(NULL, $refiere, '" . date("Y-m-d") . "', 'NE', '" . AdjustSql($nro_documento) . "', '" . AdjustSql($ref) . "', $puntos, 0, '" . AdjustSql($nota) . "', '" . AdjustSql(CurrentUserName()) . "')";
+    						Execute($sql);
+    						$sql = "SELECT IFNULL(SUM(puntos), 0) AS saldo FROM puntos WHERE cliente = $refiere;";
+    						$saldo = ExecuteScalar($sql);
+    						$idPto = ExecuteScalar("SELECT LAST_INSERT_ID() AS id;");
+    						Execute("UPDATE puntos SET saldo = $saldo WHERE id = $idPto;");
+    					}
     				}
     				////////////////////////////////////////////////////////////////////////////////
 
-    				/*** Reverso Abono Escala de Exito ***/
-    				$sql = "SELECT id FROM recarga WHERE nota_entrega = " . $rsold["id"] . " AND reverso = 'N';";
-    				if($row = ExecuteRow($sql)) {
-    					$sql = "INSERT INTO abono
-    								(id, cliente, fecha, metodo_pago, nro_recibo, pago, nota, username, pivote, pivote2)
-    							SELECT NULL, cliente, NOW(), metodo_pago, nro_recibo, 0.00, nota, username, pivote, pivote2
-    								FROM abono WHERE id IN (SELECT abono FROM recarga WHERE nota_entrega = " . $rsold["id"] . " AND reverso = 'N');";
-    					Execute($sql);
-                        $sql = "SELECT LAST_INSERT_ID();";
-                        $Abono = ExecuteScalar($sql);
-                        $sql = "INSERT INTO recarga
-                        			(id, cliente, fecha, metodo_pago, referencia, reverso, monto_moneda, moneda, tasa_moneda, monto_bs, tasa_usd, monto_usd, saldo, nota, username, cobro_cliente_reverso, nro_recibo, nota_recepcion, nota_entrega, abono)
-                        		SELECT NULL, cliente, fecha, metodo_pago, referencia, 'S', (-1)*monto_moneda, moneda, tasa_moneda, (-1)*monto_bs, tasa_usd, (-1)*monto_usd, 0, 'REVERSO DE ABONO ESCALA DE EXITO', '" . CurrentUserName() . "', cobro_cliente_reverso, nro_recibo, nota_recepcion, nota_entrega, $Abono
-                        			FROM recarga WHERE nota_entrega = " . $rsold["id"] . " AND reverso = 'N';";
-                        Execute($sql);
-                        $sql = "SELECT LAST_INSERT_ID();";
-                        $id = ExecuteScalar($sql);
-                        $sql = "SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga
-                                WHERE cliente = $cliente;";
-                        $saldo = ExecuteScalar($sql);
-                        $sql = "UPDATE recarga SET saldo = $saldo WHERE id = $id;";
-                        Execute($sql);
-                        $sql = "SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;";
-                        $monto_abono = ExecuteScalar($sql);
-                        $sql = "UPDATE abono SET pago = $monto_abono WHERE id = $Abono";
-                        Execute($sql);
+    				/*** Reverso Abono Escala de Exito (solo si existe 'N' y aún no existe 'S') ***/
+    				$sql = "SELECT id FROM recarga WHERE nota_entrega = $idDoc AND reverso = 'N';";
+    				if ($row = ExecuteRow($sql)) {
+    					$existeReversoEE = intval(ExecuteScalar("SELECT COUNT(*) FROM recarga WHERE nota_entrega = $idDoc AND reverso = 'S' AND nota = 'REVERSO DE ABONO ESCALA DE EXITO'"));
+    					if ($existeReversoEE === 0) {
+    						$sql = "INSERT INTO abono
+    									(id, cliente, fecha, metodo_pago, nro_recibo, pago, nota, username, pivote, pivote2)
+    								SELECT NULL, cliente, NOW(), metodo_pago, nro_recibo, 0.00, nota, username, pivote, pivote2
+    								FROM abono WHERE id IN (SELECT abono FROM recarga WHERE nota_entrega = $idDoc AND reverso = 'N');";
+    						Execute($sql);
+    						$Abono = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    						$sql = "INSERT INTO recarga
+    									(id, cliente, fecha, metodo_pago, referencia, reverso, monto_moneda, moneda, tasa_moneda, monto_bs, tasa_usd, monto_usd, saldo, nota, username, cobro_cliente_reverso, nro_recibo, nota_recepcion, nota_entrega, abono)
+    								SELECT NULL, cliente, fecha, metodo_pago, referencia, 'S', (-1)*monto_moneda, moneda, tasa_moneda, (-1)*monto_bs, tasa_usd, (-1)*monto_usd, 0, 'REVERSO DE ABONO ESCALA DE EXITO', '" . AdjustSql(CurrentUserName()) . "', cobro_cliente_reverso, nro_recibo, nota_recepcion, nota_entrega, $Abono
+    								FROM recarga WHERE nota_entrega = $idDoc AND reverso = 'N';";
+    						Execute($sql);
+    						$idRec = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    						$saldo = ExecuteScalar("SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga WHERE cliente = $cliente;");
+    						Execute("UPDATE recarga SET saldo = $saldo WHERE id = $idRec;");
+    						$monto_abono = ExecuteScalar("SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;");
+    						Execute("UPDATE abono SET pago = $monto_abono WHERE id = $Abono");
+    					}
     				}
     				/*** --- ***/
-    				$sql = "INSERT INTO pagos_movil_ne
+
+    				/*** Reverso Pago Móvil NE (solo si hay saldo positivo pendiente de reversar) ***/
+    				$saldoPM = floatval(ExecuteScalar("SELECT IFNULL(SUM(monto_pm), 0) FROM pagos_movil_ne WHERE id_documento = $idDoc"));
+    				if ($saldoPM > 0) {
+    					$sql = "INSERT INTO pagos_movil_ne
     								(id, id_documento, nro_documento, fecha, monto_pm, username)
-    						SELECT NULL AS id, id_documento, nro_documento, fecha, (-1)*monto_pm, username
-    						FROM pagos_movil_ne WHERE id_documento = " . $rsold["id"];
-    				Execute($sql);
+    							SELECT NULL AS id, id_documento, nro_documento, '" . date("Y-m-d") . "', (-1)*monto_pm, '" . AdjustSql(CurrentUserName()) . "'
+    							FROM pagos_movil_ne WHERE id_documento = $idDoc AND monto_pm > 0";
+    					Execute($sql);
+    				}
+
+    				/*** Reverso / Anulación de Gasto en compra por Nota de Entrega de Premio ***/
+    				$maxLenDesc = intval(ExecuteScalar("SELECT CHARACTER_MAXIMUM_LENGTH FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'compra' AND COLUMN_NAME = 'descripcion' LIMIT 1")) ?: 255;
+    				$sqlCompra = "SELECT id
+    							  FROM compra
+    							  WHERE tipo_documento = 'NE'
+    								AND anulado = 'N'
+    								AND (documento = '" . AdjustSql($nro_documento) . "' OR nro_control = '" . AdjustSql($nro_documento) . "');";
+    				$rowsCompras = ExecuteRows($sqlCompra);
+    				foreach ($rowsCompras as $rowCompra) {
+    					$idCompraGasto = intval($rowCompra["id"]);
+    					$notaAnulacion = " [ANULADO POR ANULACION DE N/E # " . $nro_documento . " - " . date("Y-m-d H:i:s") . " - " . CurrentUserName() . "]";
+    					Execute("UPDATE compra
+    							 SET anulado = 'S',
+    								 descripcion = LEFT(CONCAT(IFNULL(descripcion, ''), '" . AdjustSql($notaAnulacion) . "'), $maxLenDesc)
+    							 WHERE id = $idCompraGasto;");
+    				}
+    				/*** --- ***/
     			}
-    			$sql = "SELECT id FROM cobros_cliente WHERE id_documento = " . $rsold["id"] . ";";
-    			if($row = ExecuteRow($sql)) $hay_pagos = true;
-    			else $hay_pagos = false;
-    			if($rsnew["estatus"] == "PROCESADO" and $hay_pagos == false) {
+    			$sql = "SELECT id FROM cobros_cliente WHERE id_documento = " . intval($rsold["id"]) . ";";
+    			$hay_pagos = (bool)ExecuteRow($sql);
+    			if ($rsnew["estatus"] == "PROCESADO" and $hay_pagos == false) {
     				$this->CancelMessage = "No hay pasgos asociados; no se puede procesar el documento. Verifique!";
     				return FALSE;
     			}

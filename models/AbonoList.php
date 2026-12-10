@@ -2221,7 +2221,7 @@ class AbonoList extends Abono
                 if ($this->metodo_pago->ViewValue === null) { // Lookup from database
                     $filterWrk = "`valor1`" . SearchString("=", $curVal, DATATYPE_STRING, "");
                     $lookupFilter = function() {
-                        return CurrentPageID() == "add" ? ("codigo = '009' AND valor1 NOT IN " . (CurrentUserLevel() == -1 || CurrentUserLevel() == 6 ? "('RC', 'RD', 'DV')" : "('RC', 'RD', 'DV', 'NC', 'ND', 'PF')")) : "codigo = '009'";
+                        return CurrentPageID() == "add" ? ("codigo = '009' AND valor1 NOT IN " . (CurrentUserLevel() == -1 || CurrentUserLevel() == 6 ? "('RC', 'RD', 'DV')" : "('RC', 'RD', 'DV', 'NC', 'ND', 'PF', 'EE')")) : "codigo = '009'";
                     };
                     $lookupFilter = $lookupFilter->bindTo($this);
                     $sqlWrk = $this->metodo_pago->Lookup->getSql(false, $filterWrk, $lookupFilter, $this, true, true);
@@ -2661,7 +2661,7 @@ class AbonoList extends Abono
                     break;
                 case "x_metodo_pago":
                     $lookupFilter = function () {
-                        return CurrentPageID() == "add" ? ("codigo = '009' AND valor1 NOT IN " . (CurrentUserLevel() == -1 || CurrentUserLevel() == 6 ? "('RC', 'RD', 'DV')" : "('RC', 'RD', 'DV', 'NC', 'ND', 'PF')")) : "codigo = '009'";
+                        return CurrentPageID() == "add" ? ("codigo = '009' AND valor1 NOT IN " . (CurrentUserLevel() == -1 || CurrentUserLevel() == 6 ? "('RC', 'RD', 'DV')" : "('RC', 'RD', 'DV', 'NC', 'ND', 'PF', 'EE')")) : "codigo = '009'";
                     };
                     $lookupFilter = $lookupFilter->bindTo($this);
                     break;

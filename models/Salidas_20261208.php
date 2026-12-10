@@ -57,6 +57,7 @@ class Salidas extends DbTable
     public $estatus;
     public $id_documento_padre;
     public $asesor;
+    public $pago_divisa;
     public $dias_credito;
     public $entregado;
     public $fecha_entrega;
@@ -84,6 +85,8 @@ class Salidas extends DbTable
     public $igtf;
     public $monto_base_igtf;
     public $monto_igtf;
+    public $pago_premio;
+    public $igtf_alicuota;
 
     // Page ID
     public $PageID = ""; // To be overridden by subclass
@@ -295,6 +298,17 @@ class Salidas extends DbTable
         $this->asesor->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->asesor->Param, "CustomMsg");
         $this->Fields['asesor'] = &$this->asesor;
 
+        // pago_divisa
+        $this->pago_divisa = new DbField('salidas', 'salidas', 'x_pago_divisa', 'pago_divisa', '`pago_divisa`', '`pago_divisa`', 202, 1, -1, false, '`pago_divisa`', false, false, false, 'FORMATTED TEXT', 'SELECT');
+        $this->pago_divisa->Required = true; // Required field
+        $this->pago_divisa->Sortable = true; // Allow sort
+        $this->pago_divisa->UsePleaseSelect = true; // Use PleaseSelect by default
+        $this->pago_divisa->PleaseSelectText = $Language->phrase("PleaseSelect"); // "PleaseSelect" text
+        $this->pago_divisa->Lookup = new Lookup('pago_divisa', 'salidas', false, '', ["","","",""], [], [], [], [], [], [], '', '');
+        $this->pago_divisa->OptionCount = 2;
+        $this->pago_divisa->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->pago_divisa->Param, "CustomMsg");
+        $this->Fields['pago_divisa'] = &$this->pago_divisa;
+
         // dias_credito
         $this->dias_credito = new DbField('salidas', 'salidas', 'x_dias_credito', 'dias_credito', '`dias_credito`', '`dias_credito`', 16, 4, -1, false, '`dias_credito`', false, false, false, 'FORMATTED TEXT', 'TEXT');
         $this->dias_credito->Sortable = true; // Allow sort
@@ -414,8 +428,10 @@ class Salidas extends DbTable
         $this->Fields['factura'] = &$this->factura;
 
         // ci_rif
-        $this->ci_rif = new DbField('salidas', 'salidas', 'x_ci_rif', 'ci_rif', '`ci_rif`', '`ci_rif`', 200, 30, -1, false, '`ci_rif`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->ci_rif = new DbField('salidas', 'salidas', 'x_ci_rif', 'ci_rif', '`ci_rif`', '`ci_rif`', 200, 30, -1, false, '`ci_rif`', false, false, false, 'FORMATTED TEXT', 'RADIO');
         $this->ci_rif->Sortable = true; // Allow sort
+        $this->ci_rif->Lookup = new Lookup('ci_rif', 'salidas', false, '', ["","","",""], [], [], [], [], [], [], '', '');
+        $this->ci_rif->OptionCount = 2;
         $this->ci_rif->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->ci_rif->Param, "CustomMsg");
         $this->Fields['ci_rif'] = &$this->ci_rif;
 
@@ -452,7 +468,7 @@ class Salidas extends DbTable
         $this->Fields['activo'] = &$this->activo;
 
         // comprobante
-        $this->comprobante = new DbField('salidas', 'salidas', 'x_comprobante', 'comprobante', '`comprobante`', '`comprobante`', 19, 11, -1, false, '`comprobante`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->comprobante = new DbField('salidas', 'salidas', 'x_comprobante', 'comprobante', '`comprobante`', '`comprobante`', 19, 10, -1, false, '`comprobante`', false, false, false, 'FORMATTED TEXT', 'TEXT');
         $this->comprobante->Sortable = true; // Allow sort
         $this->comprobante->Lookup = new Lookup('comprobante', 'cont_comprobante', false, 'id', ["id","descripcion","",""], [], [], [], [], [], [], '', '');
         $this->comprobante->DefaultErrorMessage = $Language->phrase("IncorrectInteger");
@@ -507,6 +523,24 @@ class Salidas extends DbTable
         $this->monto_igtf->DefaultErrorMessage = $Language->phrase("IncorrectFloat");
         $this->monto_igtf->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->monto_igtf->Param, "CustomMsg");
         $this->Fields['monto_igtf'] = &$this->monto_igtf;
+
+        // pago_premio
+        $this->pago_premio = new DbField('salidas', 'salidas', 'x_pago_premio', 'pago_premio', '`pago_premio`', '`pago_premio`', 202, 1, -1, false, '`pago_premio`', false, false, false, 'FORMATTED TEXT', 'SELECT');
+        $this->pago_premio->Sortable = true; // Allow sort
+        $this->pago_premio->UsePleaseSelect = true; // Use PleaseSelect by default
+        $this->pago_premio->PleaseSelectText = $Language->phrase("PleaseSelect"); // "PleaseSelect" text
+        $this->pago_premio->Lookup = new Lookup('pago_premio', 'salidas', false, '', ["","","",""], [], [], [], [], [], [], '', '');
+        $this->pago_premio->OptionCount = 2;
+        $this->pago_premio->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->pago_premio->Param, "CustomMsg");
+        $this->Fields['pago_premio'] = &$this->pago_premio;
+
+        // igtf_alicuota
+        $this->igtf_alicuota = new DbField('salidas', 'salidas', 'x_igtf_alicuota', 'igtf_alicuota', '`igtf_alicuota`', '`igtf_alicuota`', 131, 5, -1, false, '`igtf_alicuota`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->igtf_alicuota->Sortable = true; // Allow sort
+        $this->igtf_alicuota->DefaultDecimalPrecision = 2; // Default decimal precision
+        $this->igtf_alicuota->DefaultErrorMessage = $Language->phrase("IncorrectFloat");
+        $this->igtf_alicuota->CustomMsg = $Language->FieldPhrase($this->TableVar, $this->igtf_alicuota->Param, "CustomMsg");
+        $this->Fields['igtf_alicuota'] = &$this->igtf_alicuota;
     }
 
     // Field Visibility
@@ -987,6 +1021,7 @@ class Salidas extends DbTable
         $this->estatus->DbValue = $row['estatus'];
         $this->id_documento_padre->DbValue = $row['id_documento_padre'];
         $this->asesor->DbValue = $row['asesor'];
+        $this->pago_divisa->DbValue = $row['pago_divisa'];
         $this->dias_credito->DbValue = $row['dias_credito'];
         $this->entregado->DbValue = $row['entregado'];
         $this->fecha_entrega->DbValue = $row['fecha_entrega'];
@@ -1014,6 +1049,8 @@ class Salidas extends DbTable
         $this->igtf->DbValue = $row['igtf'];
         $this->monto_base_igtf->DbValue = $row['monto_base_igtf'];
         $this->monto_igtf->DbValue = $row['monto_igtf'];
+        $this->pago_premio->DbValue = $row['pago_premio'];
+        $this->igtf_alicuota->DbValue = $row['igtf_alicuota'];
     }
 
     // Delete uploaded files
@@ -1363,6 +1400,7 @@ SORTHTML;
         $this->estatus->setDbValue($row['estatus']);
         $this->id_documento_padre->setDbValue($row['id_documento_padre']);
         $this->asesor->setDbValue($row['asesor']);
+        $this->pago_divisa->setDbValue($row['pago_divisa']);
         $this->dias_credito->setDbValue($row['dias_credito']);
         $this->entregado->setDbValue($row['entregado']);
         $this->fecha_entrega->setDbValue($row['fecha_entrega']);
@@ -1390,6 +1428,8 @@ SORTHTML;
         $this->igtf->setDbValue($row['igtf']);
         $this->monto_base_igtf->setDbValue($row['monto_base_igtf']);
         $this->monto_igtf->setDbValue($row['monto_igtf']);
+        $this->pago_premio->setDbValue($row['pago_premio']);
+        $this->igtf_alicuota->setDbValue($row['igtf_alicuota']);
     }
 
     // Render list row values
@@ -1444,6 +1484,8 @@ SORTHTML;
 
         // asesor
 
+        // pago_divisa
+
         // dias_credito
 
         // entregado
@@ -1497,6 +1539,10 @@ SORTHTML;
         // monto_base_igtf
 
         // monto_igtf
+
+        // pago_premio
+
+        // igtf_alicuota
 
         // id
         $this->id->ViewValue = $this->id->CurrentValue;
@@ -1699,6 +1745,14 @@ SORTHTML;
         }
         $this->asesor->ViewCustomAttributes = "";
 
+        // pago_divisa
+        if (strval($this->pago_divisa->CurrentValue) != "") {
+            $this->pago_divisa->ViewValue = $this->pago_divisa->optionCaption($this->pago_divisa->CurrentValue);
+        } else {
+            $this->pago_divisa->ViewValue = null;
+        }
+        $this->pago_divisa->ViewCustomAttributes = "";
+
         // dias_credito
         $this->dias_credito->ViewValue = $this->dias_credito->CurrentValue;
         $this->dias_credito->ViewCustomAttributes = "";
@@ -1837,7 +1891,11 @@ SORTHTML;
         $this->factura->ViewCustomAttributes = "";
 
         // ci_rif
-        $this->ci_rif->ViewValue = $this->ci_rif->CurrentValue;
+        if (strval($this->ci_rif->CurrentValue) != "") {
+            $this->ci_rif->ViewValue = $this->ci_rif->optionCaption($this->ci_rif->CurrentValue);
+        } else {
+            $this->ci_rif->ViewValue = null;
+        }
         $this->ci_rif->ViewCustomAttributes = "";
 
         // nombre
@@ -1923,6 +1981,19 @@ SORTHTML;
         $this->monto_igtf->ViewValue = $this->monto_igtf->CurrentValue;
         $this->monto_igtf->ViewValue = FormatNumber($this->monto_igtf->ViewValue, 2, -2, -2, -2);
         $this->monto_igtf->ViewCustomAttributes = "";
+
+        // pago_premio
+        if (strval($this->pago_premio->CurrentValue) != "") {
+            $this->pago_premio->ViewValue = $this->pago_premio->optionCaption($this->pago_premio->CurrentValue);
+        } else {
+            $this->pago_premio->ViewValue = null;
+        }
+        $this->pago_premio->ViewCustomAttributes = "";
+
+        // igtf_alicuota
+        $this->igtf_alicuota->ViewValue = $this->igtf_alicuota->CurrentValue;
+        $this->igtf_alicuota->ViewValue = FormatNumber($this->igtf_alicuota->ViewValue, 2, -2, -2, -2);
+        $this->igtf_alicuota->ViewCustomAttributes = "";
 
         // id
         $this->id->LinkCustomAttributes = "";
@@ -2028,6 +2099,11 @@ SORTHTML;
         $this->asesor->LinkCustomAttributes = "";
         $this->asesor->HrefValue = "";
         $this->asesor->TooltipValue = "";
+
+        // pago_divisa
+        $this->pago_divisa->LinkCustomAttributes = "";
+        $this->pago_divisa->HrefValue = "";
+        $this->pago_divisa->TooltipValue = "";
 
         // dias_credito
         $this->dias_credito->LinkCustomAttributes = "";
@@ -2171,6 +2247,16 @@ SORTHTML;
         $this->monto_igtf->LinkCustomAttributes = "";
         $this->monto_igtf->HrefValue = "";
         $this->monto_igtf->TooltipValue = "";
+
+        // pago_premio
+        $this->pago_premio->LinkCustomAttributes = "";
+        $this->pago_premio->HrefValue = "";
+        $this->pago_premio->TooltipValue = "";
+
+        // igtf_alicuota
+        $this->igtf_alicuota->LinkCustomAttributes = "";
+        $this->igtf_alicuota->HrefValue = "";
+        $this->igtf_alicuota->TooltipValue = "";
 
         // Call Row Rendered event
         $this->rowRendered();
@@ -2330,6 +2416,12 @@ SORTHTML;
         $this->asesor->EditCustomAttributes = "";
         $this->asesor->PlaceHolder = RemoveHtml($this->asesor->caption());
 
+        // pago_divisa
+        $this->pago_divisa->EditAttrs["class"] = "form-control";
+        $this->pago_divisa->EditCustomAttributes = "";
+        $this->pago_divisa->EditValue = $this->pago_divisa->options(true);
+        $this->pago_divisa->PlaceHolder = RemoveHtml($this->pago_divisa->caption());
+
         // dias_credito
         $this->dias_credito->EditAttrs["class"] = "form-control";
         $this->dias_credito->EditCustomAttributes = "";
@@ -2424,12 +2516,8 @@ SORTHTML;
         $this->factura->PlaceHolder = RemoveHtml($this->factura->caption());
 
         // ci_rif
-        $this->ci_rif->EditAttrs["class"] = "form-control";
         $this->ci_rif->EditCustomAttributes = "";
-        if (!$this->ci_rif->Raw) {
-            $this->ci_rif->CurrentValue = HtmlDecode($this->ci_rif->CurrentValue);
-        }
-        $this->ci_rif->EditValue = $this->ci_rif->CurrentValue;
+        $this->ci_rif->EditValue = $this->ci_rif->options(false);
         $this->ci_rif->PlaceHolder = RemoveHtml($this->ci_rif->caption());
 
         // nombre
@@ -2527,6 +2615,21 @@ SORTHTML;
             $this->monto_igtf->EditValue = FormatNumber($this->monto_igtf->EditValue, -2, -2, -2, -2);
         }
 
+        // pago_premio
+        $this->pago_premio->EditAttrs["class"] = "form-control";
+        $this->pago_premio->EditCustomAttributes = "";
+        $this->pago_premio->EditValue = $this->pago_premio->options(true);
+        $this->pago_premio->PlaceHolder = RemoveHtml($this->pago_premio->caption());
+
+        // igtf_alicuota
+        $this->igtf_alicuota->EditAttrs["class"] = "form-control";
+        $this->igtf_alicuota->EditCustomAttributes = "";
+        $this->igtf_alicuota->EditValue = $this->igtf_alicuota->CurrentValue;
+        $this->igtf_alicuota->PlaceHolder = RemoveHtml($this->igtf_alicuota->caption());
+        if (strval($this->igtf_alicuota->EditValue) != "" && is_numeric($this->igtf_alicuota->EditValue)) {
+            $this->igtf_alicuota->EditValue = FormatNumber($this->igtf_alicuota->EditValue, -2, -2, -2, -2);
+        }
+
         // Call Row Rendered event
         $this->rowRendered();
     }
@@ -2583,6 +2686,7 @@ SORTHTML;
                     $doc->exportCaption($this->igtf);
                     $doc->exportCaption($this->monto_base_igtf);
                     $doc->exportCaption($this->monto_igtf);
+                    $doc->exportCaption($this->pago_premio);
                 } else {
                     $doc->exportCaption($this->tipo_documento);
                     $doc->exportCaption($this->nro_documento);
@@ -2599,9 +2703,12 @@ SORTHTML;
                     $doc->exportCaption($this->tasa_dia);
                     $doc->exportCaption($this->_username);
                     $doc->exportCaption($this->estatus);
+                    $doc->exportCaption($this->pago_divisa);
                     $doc->exportCaption($this->unidades);
                     $doc->exportCaption($this->monto_base_igtf);
                     $doc->exportCaption($this->monto_igtf);
+                    $doc->exportCaption($this->pago_premio);
+                    $doc->exportCaption($this->igtf_alicuota);
                 }
                 $doc->endExportRow();
             }
@@ -2659,6 +2766,7 @@ SORTHTML;
                         $doc->exportField($this->igtf);
                         $doc->exportField($this->monto_base_igtf);
                         $doc->exportField($this->monto_igtf);
+                        $doc->exportField($this->pago_premio);
                     } else {
                         $doc->exportField($this->tipo_documento);
                         $doc->exportField($this->nro_documento);
@@ -2675,9 +2783,12 @@ SORTHTML;
                         $doc->exportField($this->tasa_dia);
                         $doc->exportField($this->_username);
                         $doc->exportField($this->estatus);
+                        $doc->exportField($this->pago_divisa);
                         $doc->exportField($this->unidades);
                         $doc->exportField($this->monto_base_igtf);
                         $doc->exportField($this->monto_igtf);
+                        $doc->exportField($this->pago_premio);
+                        $doc->exportField($this->igtf_alicuota);
                     }
                     $doc->endExportRow($rowCnt);
                 }
@@ -2944,7 +3055,7 @@ SORTHTML;
     	// Enter your code here
     	// To cancel, set return value to FALSE
     	$sql = "SELECT valor1 FROM parametro WHERE codigo = '006' AND valor2 = 'default';";
-    	$moneda = ExecuteScalar($sql);
+    	$moneda =  ExecuteScalar($sql);
     	$rsnew["moneda"] = $moneda;
         $sql = "SELECT tasa FROM tasa_usd
         		WHERE moneda = '$moneda' ORDER BY id DESC LIMIT 0, 1;";
@@ -2970,28 +3081,18 @@ SORTHTML;
     	case "TDCNET":
     		// Se agrega la siguiente línea el 26/12/2020 Junior Sanabria
     		$rsnew["nro_documento"] = str_pad($consecutivo, 7, "0", STR_PAD_LEFT);
+
+    		// Tomo el porcentaje de descuento cashea
+    		if(trim($rsnew["ci_rif"]) == "S") {
+    			$sql = "SELECT valor1 AS descuento FROM parametro WHERE codigo = '056';";
+    			if($row = ExecuteRow($sql)) 
+    				$rsnew["descuento"] = floatval($row["descuento"]);
+    		}
     		break;
     	case "TDCFCV":
-    		// Valido cierre de facturación
-    		$sql = "SELECT DISTINCT cerrado AS cerrado FROM salidas WHERE YEAR(fecha) = " . intval(date("Y")) . " AND MONTH(fecha) = " . intval(date("m")) . ";";
-    		if($row = ExecuteRow($sql)) {
-    			if($row["cerrado"] == "S") {
-    				$this->CancelMessage = "El mes en el que se va a crear la factura est&aacute; cerrado. Verifique!";
-    				return FALSE;
-    			}
-    		}
-
-    		// Tomo el número de días de crédito por defecto
-    		$sql = "SELECT valor1, valor2, valor3 FROM parametro WHERE codigo = '007';";
-    		$row = ExecuteRow($sql);
-    		$nota = "Crédito a " . $row["valor1"] . " " . $row["valor2"];
-    		$rsnew["nota"] = $nota;
-
-    		/*
-    		$sql = "SELECT valor1 FROM parametro WHERE codigo = '006';";
-    		$moneda = ExecuteScalar($sql);
+    		$moneda = "Bs.";
     		$rsnew["moneda"] = $moneda;
-    		*/
+    		$rsnew["igtf_alicuota"] = 3;
     		break;
     	case "TDCASA":
     		$rsnew["nro_documento"] = str_pad($consecutivo, 7, "0", STR_PAD_LEFT);
@@ -3028,6 +3129,7 @@ SORTHTML;
     		ActualizarTotalFacturaVenta($rsnew["id"], $rsnew["tipo_documento"]);
     		break;
     	case "TDCFCV":
+    		/*
     		switch($rsnew["documento"]) {
     		case "FC":
     			$codigo = "003";
@@ -3083,6 +3185,7 @@ SORTHTML;
     		$sql = "UPDATE salidas SET nro_documento='$factura', nro_control = '$facturaCTRL'  
     				WHERE id = '" . $rsnew["id"] . "';";
     		Execute($sql);
+    		*/
     		break;
     	case "TDCASA":
     		break;
@@ -3147,7 +3250,7 @@ SORTHTML;
     				}
     			}
     			else {
-    				$this->CancelMessage = "El moto para aplicar IGTF debe ser mayor a 0.";
+    				$this->CancelMessage = "El monto para aplicar IGTF debe ser mayor a 0.";
     				return FALSE;
     			}
     		}
@@ -3155,6 +3258,8 @@ SORTHTML;
     			$rsnew["monto_igtf"] = 0.00;
     			$rsnew["monto_base_igtf"] = 0.00; 
     		}
+    		$moneda = "Bs.";
+    		$rsnew["moneda"] = $moneda;
     	}
     	if($rsold["tipo_documento"] == "TDCNET") {
     		if($rsold["estatus"] != $rsnew["estatus"]) {
@@ -3340,6 +3445,86 @@ SORTHTML;
                             Execute($sql);
                         }
 
+                        //////////////////////////////////
+                        // *** Busca los excedentes *** //
+                        // *** En Abonos en Bs *** //
+                        $sql = "SELECT
+                                    id, cliente, CURDATE() AS fecha, metodo_pago,
+                                    id AS referencia, monto_moneda, moneda,
+                                    tasa_moneda, monto_bs, tasa_usd, monto_usd, saldo,
+                                    nota, username 
+                                FROM recarga WHERE cobro_cliente_reverso = $idPago";
+                        $rows = ExecuteRows($sql);
+                        foreach ($rows as $key => $row) {
+                        	$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;";
+                        	$nro_recibo = 0; // ExecuteScalar($sql);
+                        	$sql = "INSERT INTO
+                        		abono 
+                        	SET 	
+                        		id = NULL,
+                        		cliente = $cliente,
+                        		fecha = NOW(),
+                        		metodo_pago = NULL,
+                        		nro_recibo = $nro_recibo,
+                        		nota = 'POR ANULACION',
+                        		username = '" . CurrentUserName() . "';";
+                        	Execute($sql);
+                        	$sql = "SELECT LAST_INSERT_ID();";
+                        	$Abono = ExecuteScalar($sql);
+                            $id = $row["cobros_cliente"];
+                            $referencia = $row["referencia"];
+                            $metodo_pago = $row["metodo_pago"];
+                            $moneda = $row["moneda"];
+                            $monto_moneda = $row["monto_moneda"];
+                            $tasa = $row["tasa_moneda"];
+                            $monto_bs = $row["monto_bs"];
+                            $tasa_usd = $row["tasa_usd"];
+                            $monto_usd = $row["monto_usd"];
+                            $username = CurrentUserName();
+                            $sql = "INSERT INTO recarga(
+                                        id,
+                                        cliente,
+                                        fecha,
+                                        metodo_pago,
+                                        monto_moneda,
+                                        moneda,
+                                        tasa_moneda,
+                                        monto_bs,
+                                        tasa_usd,
+                                        monto_usd,
+                                        saldo,
+                                        nota,
+                                        username, reverso, abono)
+                                    VALUES (
+                                        NULL,
+                                        $cliente,
+                                        NOW(),
+                                        '$metodo_pago',
+                                        $monto_moneda,
+                                        '$moneda',
+                                        $tasa,
+                                        (-1)*$monto_bs,
+                                        $tasa_usd,
+                                        (-1)*$monto_usd,
+                                        0,
+                                        'Reverso de abono por elminación de cobro Nro. $id, con referencia de recarga Nro. $referencia, Tipo documento $tipo_documento Nro. $nro_documento.',
+                                        '$username', 'S', $Abono)";
+                            Execute($sql);
+                            $sql = "SELECT LAST_INSERT_ID();";
+                            $id = ExecuteScalar($sql);
+                            $sql = "SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga
+                                    WHERE cliente = $cliente;";
+                            $saldo = ExecuteScalar($sql);
+                            $sql = "UPDATE recarga SET saldo = $saldo WHERE id = $id;";
+                            Execute($sql);
+                            $sql = "SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;";
+                            $monto_abono = ExecuteScalar($sql);
+                            $sql = "UPDATE abono SET pago = $monto_abono WHERE id = $Abono";
+                            Execute($sql);
+                        }
+
+                        //////////////////////////////////
+
                         // *** Busca los excedentes *** //
                         // *** En Abonos en Dolares *** //
                         $sql = "SELECT
@@ -3421,6 +3606,101 @@ SORTHTML;
                         $sql = "DELETE FROM cobros_cliente WHERE id = $idPago;";
                         Execute($sql);
     				}
+
+    				/*** Se evalua si se reversan puntos por la venta de cada articulo en la nota por la anulación de la misma ***/
+    				$nro_documento = $rsold["nro_documento"];
+    				$cliente = $rsold["cliente"];
+    				$sql = "SELECT 
+    							tipo, referencia, puntos, nota
+    						FROM 
+    							puntos 
+    						WHERE 
+    							cliente = $cliente AND nro_documento = '$nro_documento';";
+    				$rows = ExecuteRows($sql);	
+    				foreach ($rows as $key => $value) {
+    					$ref = $value["referencia"];
+    					$puntos = (-1) * intval($value["puntos"]);
+    					$nota = "SE ANULA N.E. " . $value["nota"];
+    					$sql = "INSERT INTO puntos
+    								(id, cliente, fecha, tipo, nro_documento, referencia, puntos, saldo, nota, username)
+    							VALUES
+    								(NULL, $cliente, '" . date("Y-m-d") . "', 'NE', '$nro_documento', '$ref', $puntos, 0, '$nota', '" . CurrentUserName() . "')";
+    					Execute($sql);
+    					$sql = "SELECT IFNULL(SUM(puntos), 0) AS saldo FROM puntos
+    							WHERE cliente = $cliente;";
+    					$saldo = ExecuteScalar($sql);
+    					$sql = "SELECT LAST_INSERT_ID() AS id;";
+    					$id = ExecuteScalar($sql);
+    					$sql = "UPDATE puntos SET saldo = $saldo WHERE id = $id;";
+    					Execute($sql);		
+    				}
+    				////////////////////////////////////////////////////////////////////////////////
+
+    				/*** Se evalua si se reversan puntos por referido en la nota por la anulación de la misma ***/
+    				$nro_documento = $rsold["nro_documento"];
+    				$cliente = $rsold["cliente"];
+    				$sql = "SELECT IFNULL(refiere, 0) AS refiere FROM cliente WHERE id = $cliente;";
+    				$row = ExecuteRow($sql);
+    				$refiere = $row["refiere"];
+    				$sql = "SELECT 
+    							tipo, referencia, puntos, nota
+    						FROM 
+    							puntos 
+    						WHERE 
+    							cliente = $refiere AND nro_documento = '$nro_documento';"; 
+    				$rows = ExecuteRows($sql);	
+    				foreach ($rows as $key => $value) {
+    					$ref = $value["referencia"];
+    					$puntos = (-1) * intval($value["puntos"]);
+    					$nota = "SE ANULA N.E. " . $value["nota"] . " Y DEVUELVE PUNTOS POR REFERIDO";
+    					$sql = "INSERT INTO puntos
+    								(id, cliente, fecha, tipo, nro_documento, referencia, puntos, saldo, nota, username)
+    							VALUES
+    								(NULL, $refiere, '" . date("Y-m-d") . "', 'NE', '$nro_documento', '$ref', $puntos, 0, '$nota', '" . CurrentUserName() . "')";
+    					Execute($sql);
+    					$sql = "SELECT IFNULL(SUM(puntos), 0) AS saldo FROM puntos
+    							WHERE cliente = $refiere;";
+    					$saldo = ExecuteScalar($sql);
+    					$sql = "SELECT LAST_INSERT_ID() AS id;";
+    					$id = ExecuteScalar($sql);
+    					$sql = "UPDATE puntos SET saldo = $saldo WHERE id = $id;";
+    					Execute($sql);		
+    				}
+    				////////////////////////////////////////////////////////////////////////////////
+
+    				/*** Reverso Abono Escala de Exito ***/
+    				$sql = "SELECT id FROM recarga WHERE nota_entrega = " . $rsold["id"] . " AND reverso = 'N';";
+    				if($row = ExecuteRow($sql)) {
+    					$sql = "INSERT INTO abono
+    								(id, cliente, fecha, metodo_pago, nro_recibo, pago, nota, username, pivote, pivote2)
+    							SELECT NULL, cliente, NOW(), metodo_pago, nro_recibo, 0.00, nota, username, pivote, pivote2
+    								FROM abono WHERE id IN (SELECT abono FROM recarga WHERE nota_entrega = " . $rsold["id"] . " AND reverso = 'N');";
+    					Execute($sql);
+                        $sql = "SELECT LAST_INSERT_ID();";
+                        $Abono = ExecuteScalar($sql);
+                        $sql = "INSERT INTO recarga
+                        			(id, cliente, fecha, metodo_pago, referencia, reverso, monto_moneda, moneda, tasa_moneda, monto_bs, tasa_usd, monto_usd, saldo, nota, username, cobro_cliente_reverso, nro_recibo, nota_recepcion, nota_entrega, abono)
+                        		SELECT NULL, cliente, fecha, metodo_pago, referencia, 'S', (-1)*monto_moneda, moneda, tasa_moneda, (-1)*monto_bs, tasa_usd, (-1)*monto_usd, 0, 'REVERSO DE ABONO ESCALA DE EXITO', '" . CurrentUserName() . "', cobro_cliente_reverso, nro_recibo, nota_recepcion, nota_entrega, $Abono
+                        			FROM recarga WHERE nota_entrega = " . $rsold["id"] . " AND reverso = 'N';";
+                        Execute($sql);
+                        $sql = "SELECT LAST_INSERT_ID();";
+                        $id = ExecuteScalar($sql);
+                        $sql = "SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga
+                                WHERE cliente = $cliente;";
+                        $saldo = ExecuteScalar($sql);
+                        $sql = "UPDATE recarga SET saldo = $saldo WHERE id = $id;";
+                        Execute($sql);
+                        $sql = "SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;";
+                        $monto_abono = ExecuteScalar($sql);
+                        $sql = "UPDATE abono SET pago = $monto_abono WHERE id = $Abono";
+                        Execute($sql);
+    				}
+    				/*** --- ***/
+    				$sql = "INSERT INTO pagos_movil_ne
+    								(id, id_documento, nro_documento, fecha, monto_pm, username)
+    						SELECT NULL AS id, id_documento, nro_documento, fecha, (-1)*monto_pm, username
+    						FROM pagos_movil_ne WHERE id_documento = " . $rsold["id"];
+    				Execute($sql);
     			}
     			$sql = "SELECT id FROM cobros_cliente WHERE id_documento = " . $rsold["id"] . ";";
     			if($row = ExecuteRow($sql)) $hay_pagos = true;

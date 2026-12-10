@@ -83,7 +83,7 @@ class Abono extends DbTable
         $this->Fields['nro_recibo'] = &$this->nro_recibo;
 
         // cliente
-        $this->cliente = new DbField('abono', 'abono', 'x_cliente', 'cliente', '`cliente`', '`cliente`', 19, 11, -1, false, '`cliente`', false, false, false, 'FORMATTED TEXT', 'TEXT');
+        $this->cliente = new DbField('abono', 'abono', 'x_cliente', 'cliente', '`cliente`', '`cliente`', 19, 10, -1, false, '`cliente`', false, false, false, 'FORMATTED TEXT', 'TEXT');
         $this->cliente->Required = true; // Required field
         $this->cliente->Sortable = true; // Allow sort
         $this->cliente->Lookup = new Lookup('cliente', 'cliente', false, 'id', ["ci_rif","nombre","codigo",""], [], [], [], [], [], [], '`nombre`', '');
@@ -1023,7 +1023,7 @@ SORTHTML;
 
         // nro_recibo
         $this->nro_recibo->ViewValue = $this->nro_recibo->CurrentValue;
-        $this->nro_recibo->ViewValue = FormatNumber($this->nro_recibo->ViewValue, 0, -2, -2, -2);
+        $this->nro_recibo->ViewValue = FormatNumber($this->nro_recibo->ViewValue, 0, 0, 0, 0);
         $this->nro_recibo->ViewCustomAttributes = "";
 
         // cliente
@@ -1069,7 +1069,7 @@ SORTHTML;
             if ($this->metodo_pago->ViewValue === null) { // Lookup from database
                 $filterWrk = "`valor1`" . SearchString("=", $curVal, DATATYPE_STRING, "");
                 $lookupFilter = function() {
-                    return CurrentPageID() == "add" ? ("codigo = '009' AND valor1 NOT IN " . (CurrentUserLevel() == -1 || CurrentUserLevel() == 6 ? "('RC', 'RD', 'DV')" : "('RC', 'RD', 'DV', 'NC', 'ND', 'PF')")) : "codigo = '009'";
+                    return CurrentPageID() == "add" ? ("codigo = '009' AND valor1 NOT IN " . (CurrentUserLevel() == -1 || CurrentUserLevel() == 6 ? "('RC', 'RD', 'DV')" : "('RC', 'RD', 'DV', 'NC', 'ND', 'PF', 'EE')")) : "codigo = '009'";
                 };
                 $lookupFilter = $lookupFilter->bindTo($this);
                 $sqlWrk = $this->metodo_pago->Lookup->getSql(false, $filterWrk, $lookupFilter, $this, true, true);

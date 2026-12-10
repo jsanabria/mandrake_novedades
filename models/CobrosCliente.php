@@ -2249,100 +2249,140 @@ SORTHTML;
         }
     	/////////
 
-    	/** --- Se evalua los caso para Escala de Exito  --- **/
-    	if((ExecuteScalar("SELECT web FROM cliente WHERE id = $cliente") ?? "S") == "S") {
-    		if((ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '085'") ?? "N") == "S") {
-    			$sql = "SELECT 
-    						SUM(ABS(a.cantidad_movimiento)) AS cantidad 
-    					FROM 
-    						entradas_salidas AS a 
-    						JOIN articulo AS b ON b.id = a.articulo 
-    					WHERE 
-    						a.id_documento = '" . $rsnew["id_documento"] . "'
-    						AND a.tipo_documento = 'TDCNET' 
-    						AND b.codigo_ims NOT LIKE 'CAT-%';";
-    			$cantidad = ExecuteScalar($sql) ?? 0;
+    	/** --- Se evalúa los casos para Escala de Éxito --- **/
+    	asegurarParametrosEscalaExito();
+    	$cliente = intval($rsnew["cliente"]);
+    	$idDocOrigen = intval($rsnew["id_documento"]);
+    	$nroDocOrigen = $nro_documento ?? "";
+    	$username = CurrentUserName();
+    	$tasa_usd = floatval($tasa_usd ?? (ExecuteScalar("SELECT tasa FROM tasa_usd WHERE moneda = 'USD' ORDER BY id DESC LIMIT 0, 1") ?: 1));
+    	$nombre_cliente = ExecuteScalar("SELECT nombre FROM cliente WHERE id = $cliente LIMIT 1") ?: "";
+    	if ((ExecuteScalar("SELECT IFNULL(web, 'N') FROM cliente WHERE id = $cliente") ?? "S") == "S") {
+    		$sqlCant = "SELECT SUM(ABS(a.cantidad_movimiento)) AS cantidad
+    					FROM entradas_salidas AS a
+    					JOIN articulo AS b ON b.id = a.articulo
+    					WHERE a.id_documento = '$idDocOrigen'
+    					  AND a.tipo_documento = 'TDCNET'
+    					  AND b.codigo_ims NOT LIKE 'CAT-%';";
+    		$cantidad = floatval(ExecuteScalar($sqlCant) ?? 0);
+
+    		// CASO A: Reglas actuales (Parámetro 085)
+    		if ((ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '085'") ?? "N") == "S") {
     			$valor_exito = 0;
-    			if($cantidad >= 12 and $cantidad < 19) {
+    			if ($cantidad >= 12 && $cantidad < 19) {
     				$valor_exito = 10;
-    			}
-    			else if($cantidad >= 19 and $cantidad < 36) {
+    			} elseif ($cantidad >= 19 && $cantidad < 36) {
     				$valor_exito = 17;
-    			}
-    			else if($cantidad >= 36) {
+    			} elseif ($cantidad >= 36) {
     				$valor_exito = 35;
     			}
-    			else {
-    				$valor_exito = 0;
-    			}
-    			if($valor_exito > 0) {
+    			if ($valor_exito > 0) {
     				$esPagoMovil = Post("pago_movil_flag");
-    				$porcentajeExito = Post("valor_exito_escala");
+    				$porcentajeExito = Post("valor_exito_escala") ?: $valor_exito;
     				if ($esPagoMovil !== "S") {
-    					$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;";
-    					$nro_recibo = ExecuteScalar($sql);
-    					$sql = "INSERT INTO
-    								abono 
-    							SET 	
+    					$nro_recibo = ExecuteScalar("SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;");
+    					Execute("INSERT INTO abono SET id = NULL, cliente = $cliente, fecha = NOW(), metodo_pago = NULL, nro_recibo = $nro_recibo, nota = 'ABONO POR ESCALA DE EXITO N/E: $nroDocOrigen', username = '$username';");
+    					$Abono = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    					$monto_bs = $valor_exito * $tasa_usd;
+    					Execute("INSERT INTO recarga (id, cliente, fecha, metodo_pago, monto_moneda, moneda, tasa_moneda, monto_bs, tasa_usd, monto_usd, saldo, nota, username, reverso, abono, nota_entrega)
+    							 VALUES (NULL, $cliente, NOW(), 'EE', $valor_exito, 'USD', $tasa_usd, $monto_bs, $tasa_usd, $valor_exito, 0, 'ABONO POR ESCALA DE EXITO N/E: $nroDocOrigen', '$username', 'N', $Abono, $idDocOrigen)");
+    					$idRec = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    					$saldo = ExecuteScalar("SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga WHERE cliente = $cliente;");
+    					Execute("UPDATE recarga SET saldo = $saldo WHERE id = $idRec;");
+    					$monto_abono = ExecuteScalar("SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;");
+    					Execute("UPDATE abono SET pago = $monto_abono WHERE id = $Abono");
+    				} else {
+    					Execute("INSERT INTO pagos_movil_ne (id, id_documento, nro_documento, fecha, monto_pm, username)
+    							 VALUES (NULL, $idDocOrigen, '$nroDocOrigen', '" . date("Y-m-d") . "', $porcentajeExito, '$username')");
+    				}
+    			}
+    		}
+
+    		// CASO B: Reglas nuevas de Premio Artículo (Parámetro 086) — Sin tocar abono ni recarga
+    		if ((ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '086'") ?? "N") == "S") {
+    			$premioArt = obtenerPremioArticuloEscala($cantidad);
+    			if ($premioArt !== null) {
+    				// Bloquear generación si existencia (cantidad_en_mano) es menor o igual a 0
+    				if ($premioArt["existencia"] <= 0) {
+    					$this->setFailureMessage("No se generó la Nota de Entrega de premio de Escala del Éxito porque la referencia " . $premioArt["referencia"] . " tiene existencia menor o igual a 0.");
+    				} else {
+    					$articuloId = $premioArt["id"];
+    					$refArt     = $premioArt["referencia"];
+    					$precio     = $premioArt["ultimo_costo"]; // Monto del premio en USD según ultimo_costo
+    					$monto_bs   = $precio * $tasa_usd;
+
+    					// 1. Crear nueva Nota de Entrega (salidas + entradas_salidas + existencia)
+    					$rowCons = ExecuteRow("SELECT MAX(CAST(IFNULL(nro_documento, 0) AS UNSIGNED)) AS consecutivo FROM salidas WHERE tipo_documento = 'TDCNET';");
+    					$consecutivo = intval($rowCons["consecutivo"] ?? 0) + 1;
+    					$nro_doc_ne = str_pad($consecutivo, 7, "0", STR_PAD_LEFT);
+    					$fechaHoy = date("Y-m-d");
+    					Execute("INSERT INTO salidas
+    							 SET
     								id = NULL,
+    								tipo_documento = 'TDCNET',
+    								username = '" . AdjustSql($username) . "',
+    								fecha = '$fechaHoy',
     								cliente = $cliente,
-    								fecha = NOW(),
-    								metodo_pago = NULL,
-    								nro_recibo = $nro_recibo,
-    								nota = 'ABONO POR ESCALA DE EXITO N/E: $nro_documento',
-    								username = '" . CurrentUserName() . "';";
-    					Execute($sql);
-    					$sql = "SELECT LAST_INSERT_ID();";
-    					$Abono = ExecuteScalar($sql);
-    					$monto_bs = $valor_exito*$tasa_usd;
-    					$sql = "INSERT INTO recarga(
-    								id,
-    								cliente,
-    								fecha,
-    								metodo_pago,
-    								monto_moneda,
-    								moneda,
-    								tasa_moneda,
-    								monto_bs,
-    								tasa_usd,
-    								monto_usd,
-    								saldo,
-    								nota,
-    								username, reverso, abono, nota_entrega)
-    							VALUES (
-    								NULL,
-    								$cliente,
-    								NOW(),
-    								'EE',
-    								$valor_exito,
-    								'USD',
-    								$tasa_usd,
-    								$monto_bs,
-    								$tasa_usd,
-    								$valor_exito,
-    								0,
-    								'ABONO POR ESCALA DE EXITO N/E: $nro_documento',
-    								'$username', 'N', $Abono, " . $rsnew["id_documento"] . ")";
-    					Execute($sql);
-    					$sql = "SELECT LAST_INSERT_ID();";
-    					$id = ExecuteScalar($sql);
-    					$sql = "SELECT IFNULL(SUM(monto_usd), 0) AS saldo FROM recarga
-    							WHERE cliente = $cliente;";
-    					$saldo = ExecuteScalar($sql);
-    					$sql = "UPDATE recarga SET saldo = $saldo WHERE id = $id;";
-    					Execute($sql);
-    					$sql = "SELECT SUM(monto_usd) AS pago FROM recarga WHERE abono = $Abono;";
-    					$monto_abono = ExecuteScalar($sql);
-    					$sql = "UPDATE abono SET pago = $monto_abono WHERE id = $Abono";
-    					Execute($sql);
+    								nro_documento = '$nro_doc_ne',
+    								monto_total = $precio,
+    								alicuota_iva = 0,
+    								iva = 0,
+    								total = $precio,
+    								nota = 'ENTREGA DE PREMIO ESCALA DEL EXITO SEGUN N/E Nro. $nroDocOrigen',
+    								estatus = 'PROCESADO',
+    								moneda = 'USD',
+    								tasa_dia = $tasa_usd,
+    								monto_sin_descuento = 0,
+    								unidades = 1,
+    								factura = 'N',
+    								activo = 'S',
+    								cerrado = 'N',
+    								pago_premio = 'S';");
+    					$newid = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    					Execute("INSERT INTO entradas_salidas
+    							 SET
+    								id = NULL,
+    								tipo_documento = 'TDCNET',
+    								id_documento = $newid,
+    								fabricante = 1,
+    								articulo = $articuloId,
+    								lote = '" . AdjustSql($refArt) . "',
+    								almacen = 'ALM001',
+    								cantidad_articulo = 1,
+    								articulo_unidad_medida = 'UDM001',
+    								cantidad_unidad_medida = 1,
+    								cantidad_movimiento = -1,
+    								costo_unidad = $precio,
+    								costo = $precio,
+    								precio_unidad = $precio,
+    								precio = $precio,
+    								alicuota = 0,
+    								check_ne = 'N';");
+    					ActualizarExitenciaArticulo($articuloId);
+
+    					// 2. Registrar pago de la Nota de Entrega con método EE (ESCALA DE EXITO)
+    					Execute("INSERT INTO cobros_cliente
+    								(id, cliente, id_documento, fecha, pago, moneda, fecha_registro, username)
+    							 VALUES
+    								(NULL, $cliente, $newid, '$fechaHoy', $precio, 'USD', '$fechaHoy', '" . AdjustSql($username) . "')");
+    					$newcobro = ExecuteScalar("SELECT LAST_INSERT_ID();");
+    					Execute("INSERT INTO cobros_cliente_detalle
+    								(id, cobros_cliente, metodo_pago, referencia, monto_moneda, moneda, tasa_moneda, monto_bs, tasa_usd, monto_usd, banco)
+    							 VALUES
+    								(NULL, $newcobro, 'EE', '$nro_doc_ne', $monto_bs, 'Bs.', 1.00, $monto_bs, $tasa_usd, $precio, NULL)");
+
+    					// 3. Registrar gasto en compra
+    					$notaCompra = "POR ENTREGA DE PREMIO ESCALA DEL EXITO A CLIENTE " . AdjustSql($nombre_cliente) . " BAJO NOTA DE ENTREGA # $nro_doc_ne POR UN MONTO DE USD " . number_format($precio, 2, ".", ",");
+    					Execute("INSERT INTO compra
+    								(id, proveedor, documento, nro_control, fecha, descripcion,
+    								 aplica_retencion, monto_exento, monto_gravado, alicuota, monto_iva, monto_total,
+    								 fecha_registro, username, anulado, tipo_documento)
+    							 VALUES
+    								(NULL, 1, '$nro_doc_ne', '$nro_doc_ne', '$fechaHoy', '$notaCompra',
+    								 'N', 0, $precio, 0, 0, $precio,
+    								 '" . date("Y-m-d H:i:s") . "', '" . AdjustSql($username) . "', 'N', 'NE');");
     				}
-    				else {
-    					$sql = "INSERT INTO pagos_movil_ne
-    								(id, id_documento, nro_documento, fecha, monto_pm, username)
-    							VALUES (NULL, " . $rsnew["id_documento"] . ", '$nro_documento', '" . date("Y-m-d") . "', $porcentajeExito, '" . CurrentUserName() . "')";
-    					Execute($sql);
-    				}
-    			} 
+    			}
     		}
     	}
     	/** --- --- **/

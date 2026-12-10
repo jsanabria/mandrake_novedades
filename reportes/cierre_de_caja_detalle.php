@@ -1132,6 +1132,69 @@ $pdf->Cell(158, 5, "Total General: $i registros de abonos", 0, 0, 'R');
 $pdf->Cell(15, 5);
 $pdf->Cell(20, 5, number_format($TotalGTUsd, 2, ".", ","), 0, 0, 'R');
 
+
+/*** PREMIOS ENTREGADOS ESCALA DE EXITO ***/
+$wherePremios = str_replace("xy.", "a.", $where);
+$sql = "SELECT 
+			c.principio_activo AS articulo, 
+			a.nro_documento, 
+			d.nombre AS cliente, 
+			ABS(b.cantidad_movimiento) AS cantidad, 
+			b.precio  
+		FROM 
+			salidas AS a 
+			JOIN entradas_salidas AS b ON b.tipo_documento = a.tipo_documento AND b.id_documento = a.id 
+			LEFT OUTER JOIN articulo AS c ON c.id = b.articulo 
+			LEFT OUTER JOIN cliente AS d ON d.id = a.cliente 
+		WHERE 
+			a.fecha BETWEEN '$fecha 00:00:00' AND '$fecha2 23:59:59' 
+			AND IFNULL(a.pago_premio, 'N') = 'S' 
+			AND a.tipo_documento = 'TDCNET' 
+			AND a.estatus = 'PROCESADO'" . $wherePremios . ";";
+
+$rs = mysqli_query($link, $sql) or die(mysqli_error());
+if(mysqli_num_rows($rs) > 0) {
+	$pdf->Ln(10);
+	$pdf->SetFont('Arial','BI',12);
+	$pdf->Cell(200, 6, "PREMIOS ENTREGADOS ESCALA DE EXITO", 0, 0, 'C');
+	$pdf->Ln();
+	$pdf->SetFont('Arial','BI',8);
+	$pdf->Cell(10, 6);
+	$pdf->Cell(25, 6, "DOCUMENTO", 1, 0, 'L');
+	$pdf->Cell(55, 6, "CLIENTE", 1, 0, 'L');
+	$pdf->Cell(75, 6, "ARTICULO", 1, 0, 'L');
+	$pdf->Cell(18, 6, "CANTIDAD", 1, 0, 'R');
+	$pdf->Cell(20, 6, "PRECIO", 1, 0, 'R');
+	$pdf->Ln(6);
+
+	$pdf->SetFont('Arial','',8);
+	$totCantPremios = 0;
+	$totMontoPremios = 0;
+	while($row = mysqli_fetch_array($rs)) {
+		$cantVal = floatval($row["cantidad"]);
+		$precioVal = floatval($row["precio"]);
+
+		$pdf->Cell(10, 4);
+		$pdf->Cell(25, 4, $row["nro_documento"], 0, 0, 'L');
+		$pdf->Cell(55, 4, utf8_decode(substr($row["cliente"], 0, 32)), 0, 0, 'L');
+		$pdf->Cell(75, 4, utf8_decode(substr($row["articulo"], 0, 42)), 0, 0, 'L');
+		$pdf->Cell(18, 4, number_format($cantVal, 2, ".", ","), 0, 0, 'R');
+		$pdf->Cell(20, 4, number_format($precioVal, 2, ".", ","), 0, 0, 'R');
+		$pdf->Ln();
+
+		$totCantPremios += $cantVal;
+		$totMontoPremios += ($cantVal * $precioVal);
+	}
+
+	$pdf->SetFont('Arial','BI',8);
+	$pdf->Cell(10, 5);
+	$pdf->Cell(155, 5, "Total Premios Entregados:", 0, 0, 'R');
+	$pdf->Cell(18, 5, number_format($totCantPremios, 2, ".", ","), 0, 0, 'R');
+	$pdf->Cell(20, 5, number_format($totMontoPremios, 2, ".", ","), 0, 0, 'R');
+	$pdf->Ln();
+}
+/*** FIN PREMIOS ENTREGADOS ESCALA DE EXITO ***/
+
 /*** Pagos de Premios ***/
 $sql = "SELECT 
 			a.id, DATE_FORMAT(a.fecha, '%d/%m/%Y') AS fecha, c.nombre as cliente, 

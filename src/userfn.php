@@ -222,27 +222,105 @@ function Route_Action($app)
 }
 
 // API Action event
+
+// Asegura que existan los parámetros 085, 086, 087 y 088
+function asegurarParametrosEscalaExito() {
+    $existe085 = intval(ExecuteScalar("SELECT COUNT(*) FROM parametro WHERE codigo = '085'"));
+    if ($existe085 === 0) {
+        Execute("INSERT INTO parametro (`codigo`, `descripcion`, `valor1`, `valor2`) VALUES ('085', 'Activar escala de Exito', 'S', 'ESCALA DE EXITO');");
+    }
+    $existe086 = intval(ExecuteScalar("SELECT COUNT(*) FROM parametro WHERE codigo = '086'"));
+    if ($existe086 === 0) {
+        Execute("INSERT INTO parametro (`codigo`, `descripcion`, `valor1`, `valor2`) VALUES ('086', 'Activar escala de Exito Premios Articulos', 'S', 'ESCALA DE EXITO PREMIO ARTICULO');");
+    }
+    if (intval(ExecuteScalar("SELECT COUNT(*) FROM parametro WHERE codigo = '087'")) === 0) {
+        Execute("INSERT INTO parametro (`codigo`, `descripcion`, `valor1`, `valor2`) VALUES ('087', 'Articulo 1 escala del Exito', '24-423', 'REFERENCIA ARTICULO');");
+    }
+    if (intval(ExecuteScalar("SELECT COUNT(*) FROM parametro WHERE codigo = '088'")) === 0) {
+        Execute("INSERT INTO parametro (`codigo`, `descripcion`, `valor1`, `valor2`) VALUES ('088', 'Articulo 2 escala del Exito', '24-422', 'REFERENCIA ARTICULO');");
+    }
+}
+
+// Evalúa la regla de premio por artículo según cantidad y código de parámetro ('087' o '088')
+function obtenerPremioArticuloEscala($cantidad) {
+    $codigoParam = null;
+    if ($cantidad >= 8 && $cantidad <= 9) {
+        $codigoParam = '087';
+    } elseif ($cantidad >= 10 && $cantidad <= 11) {
+        $codigoParam = '088';
+    }
+    if (!$codigoParam) {
+        return null;
+    }
+    $ref = trim((string)ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '" . AdjustSql($codigoParam) . "' LIMIT 1"));
+    if ($ref === "") {
+        return null;
+    }
+    $art = ExecuteRow("SELECT id, codigo_ims, ultimo_costo, precio, IFNULL(cantidad_en_mano, 0) AS existencia FROM articulo WHERE codigo_ims = '" . AdjustSql($ref) . "' LIMIT 1");
+    if (!$art) {
+        return null;
+    }
+    return [
+        "codigo_param" => $codigoParam,
+        "referencia"   => $ref,
+        "id"           => intval($art["id"]),
+        "ultimo_costo" => floatval($art["ultimo_costo"]),
+        "existencia"   => floatval($art["existencia"])
+    ];
+}
+
+// API Action event
 function Api_Action($app) {
     $app->get('/checkExito', function ($request, $response, $args) {
+        asegurarParametrosEscalaExito();
         $clienteId = Param("cliente");
-        $idCompra = Param("id_compra");
-
-        // 1. Validar Tarifa
+        $idCompra  = Param("id_compra");
         $sanera = ExecuteScalar("SELECT IFNULL(web, 'N') AS sanera FROM cliente WHERE id = '" . AdjustSql($clienteId) . "'") ?: 'S';
-        $parametro = ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '085'") ?: "N";
+        $param085 = ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '085'") ?: "N";
+        $param086 = ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '086'") ?: "N";
         $valorExito = 0;
-        if ($sanera == "S" && $parametro == "S") {
-            $sql = "SELECT SUM(ABS(a.cantidad_movimiento)) FROM entradas_salidas AS a 
-                    JOIN articulo AS b ON b.id = a.articulo 
-                    WHERE a.id_documento = '$idCompra' AND a.tipo_documento = 'TDCNET' AND b.codigo_ims NOT LIKE 'CAT-%'";
-            $cantidad = ExecuteScalar($sql) ?: 0;
-            if ($cantidad >= 12 && $cantidad < 19) $valorExito = 10;
-            elseif ($cantidad >= 19 && $cantidad < 36) $valorExito = 17;
-            elseif ($cantidad >= 36) $valorExito = 35;
-        }
+        $tipoPremio = "NINGUNO"; // "MONTO" | "ARTICULO" | "NINGUNO"
+        $referencia = "";
+        $sinExistencia = false;
+        if ($sanera == "S") {
+            $sql = "SELECT SUM(ABS(a.cantidad_movimiento))
+                    FROM entradas_salidas AS a
+                    JOIN articulo AS b ON b.id = a.articulo
+                    WHERE a.id_documento = '" . AdjustSql($idCompra) . "'
+                      AND a.tipo_documento = 'TDCNET'
+                      AND b.codigo_ims NOT LIKE 'CAT-%'";
+            $cantidad = floatval(ExecuteScalar($sql) ?: 0);
 
-        // Devolvemos el resultado como JSON
-        return $response->withJson(["valor_exito" => $valorExito]);
+            // 1. Reglas actuales (Parámetro 085)
+            if ($param085 == "S") {
+                if ($cantidad >= 12 && $cantidad < 19) $valorExito = 10;
+                elseif ($cantidad >= 19 && $cantidad < 36) $valorExito = 17;
+                elseif ($cantidad >= 36) $valorExito = 35;
+                if ($valorExito > 0) {
+                    $tipoPremio = "MONTO";
+                }
+            }
+
+            // 2. Reglas nuevas de artículo (Parámetro 086)
+            if ($valorExito == 0 && $param086 == "S") {
+                $premioArt = obtenerPremioArticuloEscala($cantidad);
+                if ($premioArt !== null) {
+                    $referencia = $premioArt["referencia"];
+                    if ($premioArt["existencia"] <= 0) {
+                        $sinExistencia = true;
+                    } else {
+                        $valorExito = $premioArt["ultimo_costo"];
+                        $tipoPremio = "ARTICULO";
+                    }
+                }
+            }
+        }
+        return $response->withJson([
+            "valor_exito"    => $valorExito,
+            "tipo_premio"    => $tipoPremio,
+            "referencia"     => $referencia,
+            "sin_existencia" => $sinExistencia
+        ]);
     });
 }
 

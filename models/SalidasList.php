@@ -4641,6 +4641,28 @@ class SalidasList extends Salidas
        		$tipo_name = '<a href="SalidasList?tipo=' . $tipo . '">' . $tipo_name . '</a>';
        		$this->setTableCaption($tipo_name);
         }
+        if($tipo == "TDCNET") {
+    		asegurarParametrosEscalaExito();
+    		if ((ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '086'") ?: "N") == "S") {
+    			$refsAlertar = [];
+    			foreach (['087', '088'] as $cod) {
+    				$ref = trim((string)ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '$cod' LIMIT 1"));
+    				if ($ref !== "") {
+    					$exist = floatval(ExecuteScalar("SELECT IFNULL(cantidad_en_mano, 0) FROM articulo WHERE codigo_ims = '" . AdjustSql($ref) . "' LIMIT 1") ?? 0);
+    					if ($exist <= 0) {
+    						$refsAlertar[] = "$ref (Parámetro $cod, existencia: $exist)";
+    					}
+    				}
+    			}
+    			if (!empty($refsAlertar)) {
+    				CurrentPage()->setWarningMessage(
+    					"Escala del Éxito (Premios): debe reponer inventario para la(s) referencia(s) " .
+    					implode(", ", $refsAlertar) .
+    					" o cambiarlas en los parámetros 087 o 088 por una con existencia actual mayor a 0."
+    				);
+    			}
+    		}
+        }    
     }
 
     // Page Unload event

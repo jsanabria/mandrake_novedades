@@ -1054,7 +1054,7 @@ SORTHTML;
 
         // nro_recibo
         $this->nro_recibo->ViewValue = $this->nro_recibo->CurrentValue;
-        $this->nro_recibo->ViewValue = FormatNumber($this->nro_recibo->ViewValue, 0, -2, -2, -2);
+        $this->nro_recibo->ViewValue = FormatNumber($this->nro_recibo->ViewValue, 0, 0, 0, 0);
         $this->nro_recibo->ViewCustomAttributes = "";
 
         // pago
@@ -1073,7 +1073,7 @@ SORTHTML;
             if ($this->metodo_pago->ViewValue === null) { // Lookup from database
                 $filterWrk = "`valor1`" . SearchString("=", $curVal, DATATYPE_STRING, "");
                 $lookupFilter = function() {
-                    return CurrentPageID() == "add" ? ("codigo = '009' AND valor1 NOT IN " . (CurrentUserLevel() == -1 || CurrentUserLevel() == 6 ? "('RC', 'RD', 'DV', 'PM', 'PC')" : "('RC', 'RD', 'DV', 'PM', 'PC', 'NC', 'ND', 'PF')")) : "codigo = '009'";
+                    return CurrentPageID() == "add" ? ("codigo = '009' AND valor1 NOT IN " . (CurrentUserLevel() == -1 || CurrentUserLevel() == 6 ? "('RC', 'RD', 'DV', 'PM', 'PC')" : "('RC', 'RD', 'DV', 'PM', 'PC', 'NC', 'ND', 'PF', 'EE')")) : "codigo = '009'";
                 };
                 $lookupFilter = $lookupFilter->bindTo($this);
                 $sqlWrk = $this->metodo_pago->Lookup->getSql(false, $filterWrk, $lookupFilter, $this, true, true);

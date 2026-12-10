@@ -392,31 +392,53 @@ loadjs.ready("load", function () {
         var $fobj = $(this).closest("form");
         var cliente = $("#x_cliente").val();
         var id_compra = <?php echo isset($_GET["id_compra"]) ? intval($_GET["id_compra"]) : 0; ?>;
-
-        // Llamamos a nuestra API personalizada
         $.get(ew.API_URL + "checkExito", { "cliente": cliente, "id_compra": id_compra }, function(res) {
-            if (res && res.valor_exito > 0) {
+            if (res && res.sin_existencia) {
                 swal.fire({
-                    title: "Escala de Éxito",
-                    text: "Se detectó una escala de éxito de USD " + res.valor_exito + ". ¿Desea aplicar Abono o Pago Móvil?",
-                    icon: "info",
-                    showCancelButton: true,
-                    confirmButtonText: "Abono Éxito",
-                    cancelButtonText: "Pago Móvil",
-                }).then((result) => {
-                    var flag = result.isConfirmed ? "N" : "S";
-                    // Añadimos la bandera al formulario
-                    if ($("#pago_movil_flag").length) $("#pago_movil_flag").val(flag);
-                    else $fobj.append('<input type="hidden" name="pago_movil_flag" id="pago_movil_flag" value="' + flag + '">');
-                    if ($("#valor_exito_escala").length) $("#valor_exito_escala").val(res.valor_exito);
-                    else $fobj.append('<input type="hidden" name="valor_exito_escala" id="valor_exito_escala" value="' + res.valor_exito + '">');
+                    title: "Sin existencia para premio",
+                    text: "La referencia " + res.referencia + " tiene existencia menor o igual a 0. No se generará la Nota de Entrega de premio.",
+                    icon: "warning",
+                    confirmButtonText: "Continuar con el cobro"
+                }).then(() => {
                     $fobj.submit();
                 });
+                return;
+            }
+            if (res && res.valor_exito > 0) {
+            	if (res.tipo_premio === "ARTICULO") {
+            		swal.fire({
+            			title: "Escala de Éxito - Premio Artículo",
+            			text: "Se detectó premio de Escala del Éxito (referencia " + res.referencia + "). Se generará automáticamente una Nota de Entrega pagada con Escala del Éxito (EE).",
+            			icon: "info",
+            			confirmButtonText: "Generar Nota de Entrega"
+            		}).then(() => {
+            			if ($("#pago_movil_flag").length) $("#pago_movil_flag").val("N");
+            			else $fobj.append('<input type="hidden" name="pago_movil_flag" id="pago_movil_flag" value="N">');
+            			if ($("#valor_exito_escala").length) $("#valor_exito_escala").val(res.valor_exito);
+            			else $fobj.append('<input type="hidden" name="valor_exito_escala" id="valor_exito_escala" value="' + res.valor_exito + '">');
+            			$fobj.submit();
+            		});
+            	} else {
+                    swal.fire({
+                        title: "Escala de Éxito",
+                        text: "Se detectó una escala de éxito de USD " + res.valor_exito + ". ¿Desea aplicar Abono o Pago Móvil?",
+                        icon: "info",
+                        showCancelButton: true,
+                        confirmButtonText: "Abono Éxito",
+                        cancelButtonText: "Pago Móvil",
+                    }).then((result) => {
+                        var flag = result.isConfirmed ? "N" : "S";
+                        if ($("#pago_movil_flag").length) $("#pago_movil_flag").val(flag);
+                        else $fobj.append('<input type="hidden" name="pago_movil_flag" id="pago_movil_flag" value="' + flag + '">');
+                        if ($("#valor_exito_escala").length) $("#valor_exito_escala").val(res.valor_exito);
+                        else $fobj.append('<input type="hidden" name="valor_exito_escala" id="valor_exito_escala" value="' + res.valor_exito + '">');
+                        $fobj.submit();
+                    });
+                }
             } else {
                 $fobj.submit();
             }
         }).fail(function() {
-            // Si algo falla, dejamos que el formulario siga su curso normal
             $fobj.submit();
         });
     });

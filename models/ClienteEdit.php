@@ -2008,6 +2008,9 @@ class ClienteEdit extends Cliente
     public function pageLoad()
     {
         //Log("Page Load");
+        if (!VerificaFuncion('045')) {
+        	$this->activo->Visible = FALSE; // o $this->activo->ReadOnly = TRUE; si prefieres mostrarlo bloqueado
+        }
     }
 
     // Page Unload event

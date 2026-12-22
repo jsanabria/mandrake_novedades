@@ -1418,33 +1418,50 @@ SORTHTML;
     // Row Inserting event
     public function rowInserting($rsold, &$rsnew)
     {
-        // Enter your code here
-        // To cancel, set return value to false
-    	$arr = explode(",-,", $_POST["pagos"]);
-    	if(strlen(trim($rsnew["nota"])) < 10) {
+    	// Enter your code here
+    	// To cancel, set return value to false
+    	$pagos = isset($_POST["pagos"]) ? $_POST["pagos"] : "";
+    	$arr = explode(",-,", $pagos);
+    	if (strlen(trim($rsnew["nota"])) < 10) {
     		$sw = false;
     		foreach ($arr as $key => $value) {
-      			if(trim($value) != "") {
-      				$arr2 = explode("|", $value);	
-      				if(count($arr2) > 2) {
-    					if($arr2[1] == "ND" or $arr2[1] == "NC") {
+    			if (trim($value) != "") {
+    				$arr2 = explode("|", $value);
+    				if (count($arr2) > 2) {
+    					if ($arr2[1] == "ND" or $arr2[1] == "NC") {
     						$sw = true;
     						break;
     					}
     				}
     			}
     		}
-    		if($sw) {
-    			$this->CancelMessage = "Debe indicar por qu&eacute est&aacute; creando este abono tipo Nota de Cr&eacute;dito y/o Nota de D&eacute;bito. M&iacute;nimo colocar 10 caracteres en la nota.";
+    		if ($sw) {
+    			$this->CancelMessage = "Debe indicar por qu&eacute; est&aacute; creando este abono tipo Nota de Cr&eacute;dito y/o Nota de D&eacute;bito. M&iacute;nimo colocar 10 caracteres en la nota.";
     			return false;
     		}
     	}
-        $rsnew["fecha"] = date("Y-m-d");
-        $rsnew["username"] = CurrentUserName();
-        $rsnew["metodo_pago"] = "IMPRIMIR";
-        $sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;";
-        $rsnew["nro_recibo"] = ExecuteScalar($sql);
-        return true;
+
+    	// Validar días sin uso de abonos (regla original de validar_dias_recarga.php)
+    	$clienteId = isset($rsnew["cliente"]) ? intval($rsnew["cliente"]) : 0;
+    	if ($clienteId > 0) {
+    		$diasPermitidos = intval(ExecuteScalar("SELECT valor1 FROM parametro WHERE codigo = '095' LIMIT 1;"));
+    		if ($diasPermitidos <= 0) {
+    			$diasPermitidos = 90;
+    		}
+    		$ultimaFecha = ExecuteScalar("SELECT fecha FROM recarga WHERE cliente = " . $clienteId . " ORDER BY id DESC LIMIT 1;");
+    		if (!empty($ultimaFecha)) {
+    			$dias = (strtotime(date("Y-m-d")) - strtotime($ultimaFecha)) / (60 * 60 * 24);
+    			if ($dias > $diasPermitidos) {
+    				ExecuteStatement("UPDATE cliente SET activo = 'N' WHERE id = " . $clienteId . ";");
+    			}
+    		}
+    	}
+    	$rsnew["fecha"] = date("Y-m-d");
+    	$rsnew["username"] = CurrentUserName();
+    	$rsnew["metodo_pago"] = "IMPRIMIR";
+    	$sql = "SELECT IFNULL(MAX(nro_recibo), 0)+1 AS nro FROM abono WHERE 1;";
+    	$rsnew["nro_recibo"] = ExecuteScalar($sql);
+    	return true;
     }
 
     // Row Inserted event

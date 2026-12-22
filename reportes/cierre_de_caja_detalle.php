@@ -1135,6 +1135,7 @@ $pdf->Cell(20, 5, number_format($TotalGTUsd, 2, ".", ","), 0, 0, 'R');
 
 /*** PREMIOS ENTREGADOS ESCALA DE EXITO ***/
 $wherePremios = str_replace("xy.", "a.", $where);
+/*
 $sql = "SELECT 
 			c.principio_activo AS articulo, 
 			a.nro_documento, 
@@ -1151,6 +1152,30 @@ $sql = "SELECT
 			AND IFNULL(a.pago_premio, 'N') = 'S' 
 			AND a.tipo_documento = 'TDCNET' 
 			AND a.estatus = 'PROCESADO'" . $wherePremios . ";";
+*/
+$sql = "SELECT 
+			c.principio_activo AS articulo, 
+			a.nro_documento, 
+			d.nombre AS cliente, 
+			ABS(b.cantidad_movimiento) AS cantidad, 
+			b.precio  
+		FROM 
+			salidas AS a 
+			JOIN entradas_salidas AS b ON b.tipo_documento = a.tipo_documento AND b.id_documento = a.id 
+			LEFT OUTER JOIN articulo AS c ON c.id = b.articulo 
+			LEFT OUTER JOIN cliente AS d ON d.id = a.cliente 
+		WHERE 
+			a.fecha BETWEEN '$fecha 00:00:00' AND '$fecha2 23:59:59' 
+			AND IFNULL(a.pago_premio, 'N') = 'S' 
+			AND a.tipo_documento = 'TDCNET' 
+			AND a.estatus = 'PROCESADO'
+			AND NOT EXISTS (
+				SELECT 1
+				FROM puntos AS p
+				WHERE p.tipo = 'PP'
+				  AND p.cliente = a.cliente
+				  AND p.nro_documento = a.nro_documento
+			)" . $wherePremios . ";";
 
 $rs = mysqli_query($link, $sql) or die(mysqli_error());
 if(mysqli_num_rows($rs) > 0) {

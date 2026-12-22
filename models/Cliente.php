@@ -2084,37 +2084,44 @@ SORTHTML;
     }
 
     // Row Updating event
+    // Row Updating event
     public function rowUpdating($rsold, &$rsnew) {
-    	// Enter your code here
-    	// To cancel, set return value to FALSE
-    	$rsnew["nombre"] = strtoupper($rsnew["nombre"]);
-    	$rsnew["ci_rif"] = trim(strtoupper($rsnew["ci_rif"]));
-    	$rsnew["email2"] = trim($rsnew["email2"]);
-    	$rsnew["web"] = trim(strtoupper($rsnew["web"]));
-    	if(trim($rsnew["ci_rif"]) != "" and $rsold["ci_rif"] <> $rsnew["ci_rif"]) {
-    		$sql = "SELECT COUNT(ci_rif) AS cantidad FROM cliente WHERE ci_rif = '" . $rsnew["ci_rif"] . "';";
-    		$cantidad = ExecuteScalar($sql);
-    		if($cantidad > 0) {
-    			$this->CancelMessage = "RF /CI \"" . $rsnew["ci_rif"] . "\" ya existe.";
-    			return FALSE;
-    		}
-    	}
-    	if(trim($rsnew["cuenta"]) != "" and $rsnew["cuenta"] != $rsold["cuenta"]) {
-    		$sql = "SELECT COUNT(id) AS cantidad FROM cliente WHERE cuenta = " . $rsnew["cuenta"] . "";
-    		$cantidad = ExecuteScalar($sql);
-    		if($cantidad > 0) {
-    			$this->CancelMessage = "La cuenta seleccionda ya se est&aacute; usando con otro Cliente; verifique";
-    			return FALSE;
-    		}
-    	}
-    	if($rsnew["web"] == "S") {
-    		if($rsold["codigo"] == "000000" or $rsold["codigo"] == "") {
-    			$sql = "SELECT (MAX(CAST(IFNULL(codigo, 0) AS UNSIGNED)) + 1) AS codigo FROM cliente WHERE 1;";
-    			$consecutivo = ExecuteScalar($sql);
-    			$rsnew["codigo"] = str_pad($consecutivo, 6, "0", STR_PAD_LEFT);
-    		}
-    	}
-    	return TRUE;
+        // Si no tiene permiso '045', conservar siempre el estado actual de activo
+        if (!VerificaFuncion('045')) {
+            if (isset($rsnew["activo"]) && $rsnew["activo"] != $rsold["activo"]) {
+                $this->CancelMessage = "No tiene permiso (045) para activar o desactivar clientes.";
+                return FALSE;
+            }
+            $rsnew["activo"] = $rsold["activo"];
+        }
+        $rsnew["nombre"] = strtoupper($rsnew["nombre"]);
+        $rsnew["ci_rif"] = trim(strtoupper($rsnew["ci_rif"]));
+        $rsnew["email2"] = trim($rsnew["email2"]);
+        $rsnew["web"] = trim(strtoupper($rsnew["web"]));
+        if (trim($rsnew["ci_rif"]) != "" and $rsold["ci_rif"] <> $rsnew["ci_rif"]) {
+            $sql = "SELECT COUNT(ci_rif) AS cantidad FROM cliente WHERE ci_rif = '" . AdjustSql($rsnew["ci_rif"]) . "';";
+            $cantidad = ExecuteScalar($sql);
+            if ($cantidad > 0) {
+                $this->CancelMessage = "RF /CI \"" . $rsnew["ci_rif"] . "\" ya existe.";
+                return FALSE;
+            }
+        }
+        if (trim($rsnew["cuenta"]) != "" and $rsnew["cuenta"] != $rsold["cuenta"]) {
+            $sql = "SELECT COUNT(id) AS cantidad FROM cliente WHERE cuenta = " . intval($rsnew["cuenta"]) . "";
+            $cantidad = ExecuteScalar($sql);
+            if ($cantidad > 0) {
+                $this->CancelMessage = "La cuenta seleccionda ya se est&aacute; usando con otro Cliente; verifique";
+                return FALSE;
+            }
+        }
+        if ($rsnew["web"] == "S") {
+            if ($rsold["codigo"] == "000000" or $rsold["codigo"] == "") {
+                $sql = "SELECT (MAX(CAST(IFNULL(codigo, 0) AS UNSIGNED)) + 1) AS codigo FROM cliente WHERE 1;";
+                $consecutivo = ExecuteScalar($sql);
+                $rsnew["codigo"] = str_pad($consecutivo, 6, "0", STR_PAD_LEFT);
+            }
+        }
+        return TRUE;
     }
 
     // Row Updated event
